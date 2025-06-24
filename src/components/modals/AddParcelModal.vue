@@ -55,6 +55,8 @@
                 :maxlength="8"
                 style="width: 195px"
                 placeholder="ເບີໂທ"
+                @input="onPhoneInput"
+                type="number"
               />
             </a-input-group>
           </a-form-item>
@@ -243,18 +245,18 @@
     <!-- Footer -->
     <template #footer>
       <div class="flex justify-end gap-3">
-        <a-button @click="handleCancel" type="primary" class="w-full"
+        <a-button @click="handleCancel" type="primary" class="w-full !bg-orange-600 "
           >ຍົກເລີກ</a-button
         >
         <a-button
           @click="resetForm"
           type="primary"
-          class="!bg-red-500 w-full text-white"
+          class="!bg-orange-400 w-full text-white"
           >ເຄຍຂໍ້ມູນ</a-button
         >
         <a-button
           type="primary"
-          class="export-button w-full"
+          class="export-button w-full !bg-red-600 !text-white"
           @click="submitOrder"
           >ເພີ່ມບິນ</a-button
         >
@@ -441,6 +443,11 @@ const parcelTypeChange = (value: any) => {
   } else {
     form.value.parcelType = "parcel";
   }
+};
+const onPhoneInput = (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  // Remove all non-digit characters
+  form.value.receiverPhone = input.value.replace(/\D/g, "");
 };
 // shipment type
 const updateShipmentPayType = () => {

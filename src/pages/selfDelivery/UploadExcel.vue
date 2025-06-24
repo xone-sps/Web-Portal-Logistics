@@ -10,12 +10,12 @@
           accept=".xls,.xlsx"
       >
         <p class="ant-upload-drag-icon">
-          <FileExcelOutlined class="!text-green-600"/>
+          <FileExcelOutlined class="!text-green-600 text-2xl"/>
         </p>
-        <p class="ant-upload-text !p-3">Click or drag file to this area to upload</p>
+        <p class="ant-upload-text !p-3">Click ອັບໂຫຼດໄຟລ Excel</p>
       </a-upload>
     </div>
-    <div class="flex">
+    <!-- <div class="flex">
       <a-button
           type="primary"
           block
@@ -24,7 +24,7 @@
       >
         Import
       </a-button>
-    </div>
+    </div> -->
   </div>
 </template>
 

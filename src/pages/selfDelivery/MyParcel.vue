@@ -20,7 +20,7 @@
           />
           <a-button
             type="primary"
-            class="search-button !text-white !mr-4"
+            class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
             ຄົ້ນຫາ
@@ -37,7 +37,7 @@
         <div class="flex">
           <a-button
             type="primary"
-            class="export-button !text-white !mr-2"
+            class="export-button !text-white !mr-2 !bg-green-600"
             @click="gotoImportExcel"
           >
             <FileExcelOutlined class="!mr-1" />
@@ -67,12 +67,12 @@
             }}</span>
           </p>
         </div>
-        <Pagination
-          :pagination="outboundStore.pagination"
-          @paginate="handlePaginate"
-        />
         <div class="flex items-center gap-4">
           <!-- Search Input -->
+          <Pagination
+            :pagination="outboundStore.pagination"
+            @paginate="handlePaginate"
+          />
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
@@ -92,7 +92,18 @@
           @click="ConfirmDelete(1, true)"
           class="!mr-2 !bg-red-600 !text-white"
         >
+          <DeleteOutlined class="!mr-1" />
           ລຶບຂໍ້ມູນ
+        </a-button>
+        <a-button
+          type="primary"
+          :disabled="!hasSelected"
+          :loading="state.loading"
+          @click="handlePrint"
+          class="!mr-2 !bg-green-600 !text-white"
+        >
+          <PrinterOutlined class="!mr-1" />
+          ພິມບິນ
         </a-button>
         <span style="margin-left: 8px">
           <template v-if="hasSelected">
@@ -100,6 +111,14 @@
           </template>
         </span>
       </div>
+      <div v-if="hasSelected" class="hidden">
+        <PrintBillView
+          ref="componentRef"
+          :shipmentInfo="selectedRows"
+          v-if="selectedRows?.length > 0"
+        />
+      </div>
+      <!-- Table -->
       <a-table
         :columns="columns"
         :data-source="outboundStore.outboundList"
@@ -119,7 +138,7 @@
               <DeleteOutlined class="!text-red-500 text-xl cursor-pointer" />
             </a-button>
             <a-button type="link" @click="viewDetails(record.shipment_number)">
-              <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
+              <EyeOutlined class="!text-green-600 text-xl cursor-pointer" />
             </a-button>
           </template>
         </template>
@@ -226,6 +245,7 @@ import {
   DeleteOutlined,
   FileExcelOutlined,
   InboxOutlined,
+  PrinterOutlined,
 } from "@ant-design/icons-vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
@@ -238,6 +258,8 @@ import dayjs from "dayjs";
 import { debounce } from "lodash";
 import type { UploadChangeParam } from "ant-design-vue";
 import { v4 as uuidv4 } from "uuid";
+import { useVueToPrint } from "vue-to-print";
+import PrintBillView from "@/components/Print.vue";
 
 const searchQuery = ref("");
 const router = useRouter();
@@ -262,6 +284,7 @@ const state = reactive<{
   selectedRowKeys: [],
   loading: false,
 });
+const selectedRows = ref<any[]>([]);
 
 const handleChange = (info: UploadChangeParam) => {
   const status = info.file.status;
@@ -278,8 +301,11 @@ function handleRemove() {
   fileList.value = [];
 }
 
+
 const onSelectChange = (selectedRowKeys: Key[]) => {
   state.selectedRowKeys = selectedRowKeys;
+    selectedRows.value = outboundStore.outboundList.filter(row => selectedRowKeys.includes(row.id));
+
 };
 
 const hasSelected = computed(() => state.selectedRowKeys.length > 0);
@@ -430,11 +456,31 @@ const clearSearch = () => {
   searchQuery.value = "";
 };
 
-const ConfirmDelete = async (id: any, items:any) => {
+const ConfirmDelete = async (id: any, items: any) => {
   isModalOpen.value = true;
   deleteMore.value = items;
   billId.value = id;
 };
+
+const billRef = ref<HTMLElement | null>(null);
+const PrintBill = async (id: any, items: any) => {
+  // isModalOpen.value = true;
+  // deleteMore.value = items;
+  billId.value = id;
+  console.log("billId.value", billId.value);
+  console.log("billRef.value", billRef.value);
+  if (!billRef.value) {
+    alert("Bill is not ready to print!");
+    return;
+  }
+};
+
+const componentRef = ref();
+const { handlePrint } = useVueToPrint({
+  content: componentRef,
+  documentTitle: "AwesomeFileName",
+  removeAfterPrint: true,
+});
 
 const deleteItemOption = async () => {
   if (deleteMore.value == true) {
@@ -481,7 +527,7 @@ const deleteItem = async () => {
       placement: "topRight",
       duration: 5, // Auto close in 5 seconds
     });
-  }finally {
+  } finally {
     loading.value = false;
   }
 };

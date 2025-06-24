@@ -14,19 +14,19 @@
             <!-- Name and Edit Option -->
             <div class="flex items-center gap-2">
               <p class="text-lg font-semibold">ຜູ້ສົ່ງ</p>
-              <span class="text-blue-500 cursor-pointer flex items-center">
+              <!-- <span class="text-blue-500 cursor-pointer flex items-center">
                 <EditOutlined class="!mr-1" /> ແກ້ໄຂຂໍ້ມູນ
-              </span>
+              </span> -->
             </div>
           </div>
           <!-- Save Button -->
-          <a-button
+          <!-- <a-button
             type="default"
             class="!flex !items-center !gap-2 !bg-gray-100"
           >
             <SaveOutlined />
             <span>ບັນທຶກໄວ້</span>
-          </a-button>
+          </a-button> -->
         </div>
 
         <!-- Sender Details -->
@@ -282,6 +282,12 @@
         <div class="text-right !mt-2">
           <a-button
             type="primary"
+            class="!bg-orange-400 !text-white !mr-4"
+            @click="ClearForm"
+            >ເຄຍຂໍ້ມູນ</a-button
+          >
+          <a-button
+            type="primary"
             class="!bg-red-600 !text-white"
             @click="submitForm"
             >ສ້າງບິນ</a-button
@@ -290,7 +296,7 @@
       </a-card>
 
       <!-- Print Options -->
-      <a-card class="mb-4">
+      <!-- <a-card class="mb-4">
         <h3 class="text-lg font-semibold">ປິ້ນ</h3>
         <div class="flex gap-4 mt-4">
           <a-button>Web View</a-button>
@@ -298,7 +304,7 @@
           <a-button>Sticker Label (4” x 3”)</a-button>
           <a-button>Mobile Printer</a-button>
         </div>
-      </a-card>
+      </a-card> -->
 
       <div class="flex justify-between items-center">
         <!-- Remark Info -->
@@ -309,14 +315,14 @@
           </p>
         </div>
         <!-- Save Button -->
-        <div class="text-right !mt-2">
+        <!-- <div class="text-right !mt-2">
           <a-button
             type="primary"
             class="!bg-red-600 !text-white"
             @click="submitForm"
             >ປິ້ນໃບບິນຕິດ</a-button
           >
-        </div>
+        </div> -->
       </div>
     </a-form>
 
@@ -610,6 +616,35 @@ const submitOrder = async () => {
       });
     }
   }
+};
+const ClearForm = () => {
+  form.value = {
+    senderName: "",
+    senderPhone: "",
+    senderAddress: "",
+    receiverName: "",
+    receiverPhone: "",
+    receiverAddress: "",
+    packageType: "",
+    selectedServices: [],
+    shipmentPayType: "origin_freight_fees",
+    originBranchValue: null,
+    destinationBranchValue: null,
+    parcelType: "",
+    originBranch: [],
+    documentSizeValue: null,
+    parcelCategoryValue: null,
+    parcelDimensions: "",
+    weight: "",
+    codValue: "origin_freight_fees_cod",
+    insuranceValue: "",
+    parcelPrice: "",
+  };
+  isReceiverInfoSaved.value = false;
+  checkCDC.value = false;
+  insuranceValue.value = false;
+  checkCOD.value = false;
+  prefixPhone.value = "020";
 };
 
 // const combinedPhone = computed(() => {

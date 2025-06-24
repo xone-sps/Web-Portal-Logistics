@@ -13,19 +13,19 @@
             <!-- Name and Edit Option -->
             <div class="flex items-center gap-2">
               <p class="text-lg font-semibold">ຜູ້ສົ່ງ</p>
-              <span class="text-blue-500 cursor-pointer flex items-center">
+              <!-- <span class="text-blue-500 cursor-pointer flex items-center">
                 <EditOutlined class="!mr-1" /> ແກ້ໄຂຂໍ້ມູນ
-              </span>
+              </span> -->
             </div>
           </div>
           <!-- Save Button -->
-          <a-button
+          <!-- <a-button
             type="default"
             class="!flex !items-center !gap-2 !bg-gray-100"
           >
             <SaveOutlined />
             <span>ບັນທຶກໄວ້</span>
-          </a-button>
+          </a-button> -->
         </div>
 
         <!-- Sender Details -->
@@ -137,15 +137,13 @@
       </a-card>
     </div>
     <!-- Print Options -->
-    <a-card class="mb-4">
+    <!-- <a-card class="mb-4">
       <h3 class="text-lg font-semibold">ປິ້ນ</h3>
       <div class="flex gap-4 mt-4">
         <a-button>Web View</a-button>
-        <a-button>A6 Sticker Label</a-button>
-        <a-button>Sticker Label (4” x 3”)</a-button>
         <a-button>Mobile Printer</a-button>
       </div>
-    </a-card>
+    </a-card> -->
     <div class="flex justify-between items-center">
       <!-- Remark Info -->
       <div class="flex items-center gap-3">
@@ -155,14 +153,14 @@
         </p>
       </div>
       <!-- Save Button -->
-      <div class="text-right !mt-2">
+      <!-- <div class="text-right !mt-2">
         <a-button
           type="primary"
-          class="!bg-red-600 !text-white"
+          class="!bg-blue-600 !text-white"
           @click="submitForm"
-          >ຢືນຢັນ ແລະ ປິ້ນບິນ</a-button
+          >ປິ້ນບິນ</a-button
         >
-      </div>
+      </div> -->
     </div>
   </div>
   <a-modal

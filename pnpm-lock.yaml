@@ -47,6 +47,9 @@ importers:
       vue-router:
         specifier: ^4.5.0
         version: 4.5.0(vue@3.5.13(typescript@5.7.3))
+      vue-to-print:
+        specifier: ^1.4.0
+        version: 1.4.0(vue@3.5.13(typescript@5.7.3))
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4.0.8
@@ -2422,6 +2425,11 @@ packages:
     peerDependencies:
       vue: ^3.2.0
 
+  vue-to-print@1.4.0:
+    resolution: {integrity: sha512-HNq9BAvB7gTT3eQQasdvVfcsQzBcH/bfokFKToM8ABjZ35+brdKZXda5UCCB+9uiuKP8YEGfMzav8YeD3MtUPg==}
+    peerDependencies:
+      vue: ^3.0.0
+
   vue-tsc@2.2.4:
     resolution: {integrity: sha512-3EVHlxtpMXcb5bCaK7QDFTbEkMusDfVk0HVRrkv5hEb+Clpu9a96lKUXJAeD/akRlkoA4H8MCHgBDN19S6FnzA==}
     hasBin: true
@@ -4782,6 +4790,10 @@ snapshots:
   vue-router@4.5.0(vue@3.5.13(typescript@5.7.3)):
     dependencies:
       '@vue/devtools-api': 6.6.4
+      vue: 3.5.13(typescript@5.7.3)
+
+  vue-to-print@1.4.0(vue@3.5.13(typescript@5.7.3)):
+    dependencies:
       vue: 3.5.13(typescript@5.7.3)
 
   vue-tsc@2.2.4(typescript@5.7.3):
