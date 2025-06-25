@@ -1,10 +1,10 @@
 <template>
-  <div class="">
-
     <div class="container">
       <!-- Hero Section -->
       <div class="relative w-full overflow-hidden">
-        <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-contain" />
+      <div class="w-full h-96 !bg-red-500">
+     <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-fill"/>
+      </div>
       </div>
     </div>
 
@@ -33,11 +33,11 @@
           <div class="flex justify-between text-lg">
             <div>
               <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">5</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
             </div>
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">10</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
             </div>
             <div>
               <p class="text-gray-600">ພັດສະດຸຕີກັບ</p>
@@ -56,11 +56,11 @@
           <div class="flex justify-between text-lg">
             <div>
               <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="text-base sm:text-small md:text-small lg:text-lg">200</p>
+              <p class="text-base sm:text-small md:text-small lg:text-lg">-</p>
             </div>
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">92</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
             </div>
             <div>
               <p class="text-gray-600">ພັດສະດຸຕີກັບ</p>
@@ -92,7 +92,6 @@
         <a-button type="primary" class="!mt-6 px-6 py-3 text-lg rounded-md !h-10 ant-btn-primary" :class="{ 'btn-disabled': codStore.codSummary <= 0 }" @click="openCODModal" :disabled="codStore.codSummary <= 0">ຢືນຢັນຮັບຍອດເງິນ COD</a-button>
       </a-card>
     </div>
-  </div>
 
 </template>
 
@@ -101,7 +100,8 @@ import {onMounted, ref} from 'vue';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 type RangeValue = [Dayjs, Dayjs];
-import cover from "@/assets/images/dashboard-image.png";
+// import cover from "@/assets/images/dashboard-image.png";
+import cover from "@/assets/images/banner.jpg";
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 const date = ref<RangeValue>([dayjs(), dayjs()]);
