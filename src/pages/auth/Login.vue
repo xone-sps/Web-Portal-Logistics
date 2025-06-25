@@ -78,6 +78,7 @@
 import {ref, inject, onMounted} from "vue";
 import {LockOutlined, PhoneOutlined} from "@ant-design/icons-vue";
 import brandImage from "@/assets/images/brandImage.jpg";
+// import brandImage from "@/assets/images/banner.jpg";
 import logo from "@/assets/images/logo.png";
 import {validationRules} from "@/utils/validationRules";
 import {useUserStore} from '@/stores/useUserStore';
@@ -137,5 +138,8 @@ a:hover {
 .login-container {
   max-width: 400px;
   margin: 0 auto;
+}
+.login{
+  background: url('@/assets/images/banner.jpg') no-repeat center center fixed;
 }
 </style>

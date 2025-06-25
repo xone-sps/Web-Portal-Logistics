@@ -2,7 +2,7 @@
     <div class="container">
       <!-- Hero Section -->
       <div class="relative w-full overflow-hidden">
-      <div class="w-full h-96 !bg-red-500">
+      <div class="w-full h-full !bg-red-500">
      <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-fill"/>
       </div>
       </div>
@@ -101,7 +101,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 type RangeValue = [Dayjs, Dayjs];
 // import cover from "@/assets/images/dashboard-image.png";
-import cover from "@/assets/images/banner.jpg";
+import cover from "@/assets/images/cover.jpg";
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 const date = ref<RangeValue>([dayjs(), dayjs()]);
