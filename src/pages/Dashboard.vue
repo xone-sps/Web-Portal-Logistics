@@ -101,7 +101,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 type RangeValue = [Dayjs, Dayjs];
 // import cover from "@/assets/images/dashboard-image.png";
-import cover from "@/assets/images/cover.jpg";
+import cover from "@/assets/images/banner2.png";
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 const date = ref<RangeValue>([dayjs(), dayjs()]);
