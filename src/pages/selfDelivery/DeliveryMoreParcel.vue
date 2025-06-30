@@ -222,6 +222,7 @@ import AddMoreParcel from "@/components/modals/AddParcelModal.vue";
 import { useUserStore } from "@/stores/useUserStore";
 import dayjs, { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
+import { formatDate } from "@/utils/format";
 
 const formRef = ref();
 const isModalOpen = ref(false);
@@ -313,8 +314,8 @@ const handlePaginate = (cursor: string) => {
   outboundStore.fetchOutboundData({
     status: "pending",
     // cursor: cursor,
-    startDate: startDate.value,
-    endDate: endDate.value,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
   });
 };
 
@@ -340,8 +341,8 @@ const submitForm = async () => {
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
     status: "pending",
-    startDate: startDate.value,
-    endDate: endDate.value,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
   });
 });
 const deleteItem = async (id: any, items: any) => {
@@ -364,8 +365,8 @@ const ConfirmDelete = async () => {
     });
     await outboundStore.fetchOutboundData({
       status: "pending",
-      startDate: startDate.value || "",
-      endDate: endDate.value || "",
+      startDate: formatDate(startDate.value) || "",
+      endDate: formatDate(endDate.value) || "",
     });
     isModalOpen.value = false;
   } catch (error) {

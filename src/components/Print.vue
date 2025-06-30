@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { onMounted, ref, toRefs } from "vue";
-import { defineProps } from 'vue';
+import { defineProps } from "vue";
 import logo from "@/assets/images/logo.png";
 import Barcode from "@/components/barcode.vue";
 import { formatDate } from "@/utils/format";
+import { ArrowRightOutlined } from "@ant-design/icons-vue";
 
 // import "./example.css";
 
 const props = defineProps<{
-  shipmentInfo: any[]
+  shipmentInfo: any[];
 }>();
 const canvasEl = ref<HTMLCanvasElement | null>(null);
 const checked = ref(false);
@@ -33,92 +34,90 @@ onMounted(() => {
 
 <template>
   <div class="relativeCSS">
-    <component :is="'style'" type="text/css" media="print"> @page { size: landscape; } </component>
-    <div class="flash"></div>
-   <div class="py-4">
-        <div ref="billRef" class="bg-white bill-capture" v-for="(item, idx) in shipmentInfo" :key="idx">
-          <!-- Header Section -->
-          <div class="flex justify-between items-center pb-3">
-            <div class="flex items-center gap-2">
-              <img :src="logo" alt="Logo" class="w-12 h-12" />
-              <div>
-                <h3 class="font-semibold text-gray-800">
-                  ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ
-                </h3>
-                <p class="text-xs text-gray-500">ໂນ້ຍາດ່ວນ: 1419</p>
-              </div>
+    <component :is="'style'" type="text/css" media="print"></component>
+    <!-- <component :is="'style'" type="text/css" media="print"> @page { size: landscape; } </component> -->
+    <!-- <div class="flash"></div> -->
+    <div>
+      <div
+        ref="billRef"
+        class="bg-white bill-capture"
+        v-for="(item, idx) in shipmentInfo"
+        :key="idx"
+      >
+        <!-- Header Section -->
+        <div class="flex justify-center items-center">
+          <h2 class="text-2xl font-bold">ບິນກອກຂໍ້ມູນລ່ວງໜ້າ</h2>
+        </div>
+        <div class="flex justify-between items-center pb-3">
+          <div class="flex items-center gap-2">
+            <img :src="logo" alt="Logo" class="w-12 h-12" />
+            <div>
+              <h3 class="font-semibold">ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ</h3>
+              <p class="text-xs">ໂນ້ຍາດ່ວນ: 1419</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs">ວັນທີສົ່ງບິນ</p>
+            <p class="font-semibold">
+              {{ formatDate(item.start_date_expected) }}
+            </p>
+          </div>
+        </div>
+        <div class="dashed-line"></div>
+        <!-- Tracking Info -->
+        <div class="my-4">
+          <div class="flex justify-between items-center">
+            <span class="text-sm">ເລກພັດສະດຸ</span>
+            <span class="font-semibold">
+              {{ item.shipment_number }}
+            </span>
+          </div>
+          <div class="flex justify-center my-2">
+            <Barcode :value="item.shipment_number" />
+          </div>
+          <div class="flex justify-between items-center text-sm">
+            <span>
+              {{ item.start_branch.prefix }}-{{ item.start_branch.name }}
+            </span>
+            <ArrowRightOutlined class="" />
+            <span>
+              {{ item.end_branch.prefix }}-{{ item.end_branch.name }}
+            </span>
+          </div>
+        </div>
+
+        <h4
+          class="font-semibold bg-gray-100 mb-2 p-3 rounded text-center"
+        >
+          {{ item.parcel.parcel_category.name }}
+        </h4>
+        <!-- Sender/Receiver Info -->
+        <div class="my-2 py-2">
+          <div class="flex justify-between">
+            <div>
+              <p class="text-sm">ຜູ້ຝາກ</p>
+              <p class="font-semibold">
+                {{ item.sender_customer.name }}
+              </p>
+              <p class="text-sm">
+                {{ item.sender_customer.tel }}
+              </p>
             </div>
             <div class="text-right">
-              <p class="text-xs text-gray-500">ວັນທີສົ່ງບິນ</p>
-              <p class="font-semibold text-gray-800">
-                {{formatDate(item.start_date_expected) }}
+              <p class="text-sm">ຜູ້ຮັບ</p>
+              <p class="font-semibold">
+                {{ item.receiver_customer.name }}
+              </p>
+              <p class="text-sm">
+                {{ item.receiver_customer.tel }}
               </p>
             </div>
           </div>
-          <div class="dashed-line"></div>
-          <!-- Tracking Info -->
-          <div class="my-4">
-            <div class="flex justify-between items-center">
-              <span class="text-gray-500 text-sm">ເລກພັດສະດຸ</span>
-              <span class="font-semibold">
-                {{ item.shipment_number }}
-              </span>
-              <CopyOutlined
-                class="!text-red-500 text-lg cursor-pointer"
-                @click="copyToClipboard(item.shipment_number)"
-              />
-            </div>
-            <div class="flex justify-center my-2">
-              <Barcode :value="item.shipment_number" />
-            </div>
-            <div
-              class="flex justify-between items-center text-gray-500 text-sm"
-            >
-              <span>
-           {{ item.start_branch.prefix }}-{{
-                  item.start_branch.name
-                }}
-              </span>
-              <ArrowRightOutlined class="text-gray-400" />
-              <span>
-          {{ item.end_branch.prefix }}-{{
-                  item.end_branch.name
-                }}
-              </span>
-            </div>
-          </div>
-        
-          <h4
-            class="font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center"
-          >
-            {{ item.parcel.name }}
-          </h4>
-          <!-- Sender/Receiver Info -->
-          <div class="my-2 py-2">
-            <div class="flex justify-between">
-              <div>
-                <p class="text-gray-500 text-sm">ຜູ້ສົ່ງ</p>
-                <p class="font-semibold">
-                  {{ item.sender_customer.name }}
-                </p>
-                <p class="text-gray-500 text-sm">
-                  {{ item.sender_customer.tel }}
-                </p>
-              </div>
-              <div class="text-right">
-                <p class="text-gray-500 text-sm">ຜູ້ຮັບ</p>
-                <p class="font-semibold">
-                  {{ item.receiver_customer.name }}
-                </p>
-                <p class="text-gray-500 text-sm">
-                  {{ item.receiver_customer.tel }}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="dashed-line"></div>
-          <!-- Parcel Details -->
-            <div class="space-y-2 text-sm">
+        </div>
+
+        <!-- <div class="dashed-line"></div> -->
+        <!-- Parcel Details -->
+        <!-- <div class="space-y-2 text-sm">
               <div class="flex justify-between">
                 <span class="text-gray-500">ນ້ຳໜັກ</span>
                 <span class="font-semibold">
@@ -178,15 +177,13 @@ onMounted(() => {
                   LAK
                 </span>
               </div>
-            </div>
-        </div>
+            </div> -->
       </div>
-
+    </div>
   </div>
 </template>
 
 <style scoped>
-
 /* 
 .column1 {
   color: #ff0000;
@@ -220,15 +217,22 @@ onMounted(() => {
 
 @media print {
   .bill-capture {
-    width: 8.5cm;
-    height: 22cm;
+    /* width: 8.5cm;
+    height: 22cm; */
     /* Optional: Remove margins and center on page */
     margin: 0 auto;
     box-sizing: border-box;
     /* Optional: Remove page margins */
     page-break-after: avoid;
+    padding-left: 8px;
+    padding-right: 8px;
   }
-
+  @page {
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0.5cm;   /* optional: set side margins as needed */
+    margin-right: 0.5cm;
+  }
   body {
     margin: 0 !important;
     padding: 0 !important;

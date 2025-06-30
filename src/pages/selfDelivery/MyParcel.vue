@@ -260,6 +260,7 @@ import type { UploadChangeParam } from "ant-design-vue";
 import { v4 as uuidv4 } from "uuid";
 import { useVueToPrint } from "vue-to-print";
 import PrintBillView from "@/components/Print.vue";
+import { formatDate } from "@/utils/format";
 
 const searchQuery = ref("");
 const router = useRouter();
@@ -353,9 +354,7 @@ const columns = [
     title: "ວັນທີສົ່ງບິນ",
     dataIndex: "start_date_actual",
     key: "start_date_actual",
-    sorter: (a, b) =>
-      new Date(a.start_date_actual).getTime() -
-      new Date(b.start_date_actual).getTime(),
+
   },
   {
     title: "ລາຍລະອຽດ",
@@ -374,8 +373,8 @@ const gotoImportExcel = () => {
 
 const handleExport = async () => {
   await exportStore.exportExcel({
-    startDate: startDate.value,
-    endDate: endDate.value,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
     status: "pending",
     query: "",
   });
@@ -426,17 +425,17 @@ const handlePaginate = (cursor: string) => {
   outboundStore.fetchOutboundData({
     status: "pending",
     // cursor: cursor,
-    startDate: startDate.value,
-    endDate: endDate.value,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
   });
 };
 const handleSearch = () => {
-  if (startDate.value != "" && endDate.value != "") {
+  if (startDate.value != null && endDate.value != null) {
     outboundStore.fetchOutboundData({
       status: "pending",
       query: searchQuery.value,
-      startDate: startDate.value,
-      endDate: endDate.value,
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
     });
   }
 };
@@ -555,8 +554,8 @@ const deleteItems = async () => {
     isModalOpen.value = false;
     await outboundStore.fetchOutboundData({
       status: "pending",
-      startDate: startDate.value || "",
-      endDate: endDate.value || "",
+      startDate: formatDate(startDate.value) || "",
+      endDate: formatDate(endDate.value) || "",
     });
   } catch (error) {
   } finally {
@@ -567,17 +566,13 @@ const deleteItems = async () => {
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
     status: "pending",
-    startDate: startDate.value,
-    endDate: endDate.value,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
   });
 });
 </script>
 
 <style scoped>
-:deep(.ant-tabs-tab-active) {
-  /*font-weight: bold !important;*/
-}
-
 :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: #e00c16 !important; /* Custom active tab color */
   font-size: 15px !important;
