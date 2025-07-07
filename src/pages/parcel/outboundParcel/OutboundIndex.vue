@@ -1,7 +1,7 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange" class="custom-tab">
-      <a-tab-pane key="" tab="ກໍາລັງຈັສົ່ງ"/>
+      <a-tab-pane key="" tab="ກໍາລັງຈັດສົ່ງ"/>
       <a-tab-pane key="arrived" tab="ຮອດສາຂາປາຍທາງ"/>
       <a-tab-pane key="delivered" tab="ຈັດສົ່ງສໍາເລັດ"/>
       <a-tab-pane key="return" tab="ຕີກັບ"/>
@@ -39,10 +39,6 @@ const handleTabChange = (key: string) => {
 
 
 <style scoped>
-:deep(.ant-tabs-tab-active) {
-  /*font-weight: bold !important;*/
-}
-
 :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: #E00C16 !important; /* Custom active tab color */
   font-size: 15px !important;

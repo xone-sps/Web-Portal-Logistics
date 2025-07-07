@@ -1,17 +1,16 @@
 <template>
-  <div class="p-6">
-    <a-card class="max-w-lg mx-auto">
-      <p v-if="userStore.isLoading">Loading...</p>
-      <p v-else-if="userStore.user">
-        Welcome, {{ userStore.user.name }} ({{ userStore.user.email }})
-      </p>
-      <p v-else>No user data</p>
-      <a-button type="primary" @click="userStore.fetchUser">Fetch User</a-button>
-    </a-card>
+  <div>
+  <SearchTracking />
+  <!-- Our Service -->
+  <Services />
+  <DownloadApp/>
   </div>
 </template>
 
 <script setup lang="ts">
+import SearchTracking from "@/pages/clients/SearchTracking.vue";
+import Services from "@/pages/clients/Services.vue";
+import DownloadApp from "@/pages/clients/DownloadApp.vue";
 import { useUserStore } from "@/stores/useUserStore";
 const userStore = useUserStore();
 

@@ -302,11 +302,11 @@ function handleRemove() {
   fileList.value = [];
 }
 
-
 const onSelectChange = (selectedRowKeys: Key[]) => {
   state.selectedRowKeys = selectedRowKeys;
-    selectedRows.value = outboundStore.outboundList.filter(row => selectedRowKeys.includes(row.id));
-
+  selectedRows.value = outboundStore.outboundList.filter((row) =>
+    selectedRowKeys.includes(row.id)
+  );
 };
 
 const hasSelected = computed(() => state.selectedRowKeys.length > 0);
@@ -354,7 +354,6 @@ const columns = [
     title: "ວັນທີສົ່ງບິນ",
     dataIndex: "start_date_actual",
     key: "start_date_actual",
-
   },
   {
     title: "ລາຍລະອຽດ",

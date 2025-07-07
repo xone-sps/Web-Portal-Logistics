@@ -42,8 +42,8 @@
     <div class="!mb-4 !mt-6">
       <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ເມນູ</p>
       <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
-        <a-menu-item key="/">
-          <router-link to="/" class="flex items-center gap-2">
+        <a-menu-item key="/dashboard">
+          <router-link to="/dashboard" class="flex items-center gap-2">
             <img :src="dashboard_data" alt="Dashboard" class="w-6 h-6"/>
             <span v-if="!collapsed" class="text-menu">ແດຊບອດ</span>
           </router-link>

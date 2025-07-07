@@ -66,7 +66,7 @@
               <a-button
                 type="primary"
                 class="!bg-blue-400 !text-white"
-                @click="openAddModal"
+                @click="gotoImportExcel"
               >
                 <FileExcelOutlined
                   class="!text-white text-l cursor-pointer pr-1"
@@ -317,6 +317,9 @@ const handlePaginate = (cursor: string) => {
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
+};
+const gotoImportExcel = () => {
+  router.push({ name: "import-excel" });
 };
 
 const rules = ref(validationRules); // Assign imported rules

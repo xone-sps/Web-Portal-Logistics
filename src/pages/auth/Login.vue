@@ -107,7 +107,7 @@ const onSubmit = async () => {
     );
 
     // ✅ Redirect AFTER state updates
-    await router.push('/');
+    await router.push('/dashboard');
   } catch (error: any) {
     if (error.response && error.response.data.errors) {
       const backendErrors = error.response.data.errors;

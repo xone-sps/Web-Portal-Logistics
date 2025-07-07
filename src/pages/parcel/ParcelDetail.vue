@@ -153,7 +153,7 @@ const latestIndex = computed(() => {
               <LinkOutlined class="text-2xl !text-blue-600" />
             </a>
             <a
-              :href="`https://wa.me/${inboundStore.shipmentInfo.receiver_phone_number}`"
+              :href="`https://wa.me/+856020${inboundStore.shipmentInfo.receiver_phone_number}`"
               target="_blank"
               rel="noopener"
             >
