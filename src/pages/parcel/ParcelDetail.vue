@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watchEffect, ref, computed } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute,useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import Breadcrumb from "@/components/breadcrumb.vue";
 import Barcode from "@/components/barcode.vue";
@@ -19,6 +19,7 @@ const billRef = ref<HTMLElement | null>(null);
 
 const inboundStore = useInboundParcelStore();
 const route = useRoute();
+const router = useRouter();
 const copyToClipboard = async (value: string) => {
   if (!value) {
     message.warning(" No value to copy");
@@ -42,8 +43,12 @@ const reversedTrackingEvent = computed(() => {
   return inboundStore.trackingEvent.slice().reverse();
 });
 const trackingParcel = (billNumber: string) => {
-  const trackingUrl = `https://hal-logistics.la/tracking/${billNumber}`;
-  window.open(trackingUrl, "_blank");
+  // Generate the route URL for parcelDetail
+  const url = router.resolve({
+    name: "parcelDetail",
+    params: { trackingNumber: billNumber },
+  }).href;
+  window.open(url, "_blank");
 };
 
 const saveBill = async () => {

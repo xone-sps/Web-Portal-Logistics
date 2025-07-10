@@ -1,7 +1,7 @@
 <template>
-  <a-layout-footer class="footer !px-7 h-full">
+  <a-layout-footer class="footer !px-7 h-full max-h-[222px] bottom-0 ">
     <a-layout-content>
-      <div class="flex mb-4">
+      <div class="flex pb-2">
         <img
           :src="logo"
           class="w-16 h-16 rounded-full object-contain"
@@ -41,12 +41,15 @@
         </div>
 
         <div class="py-2 text-right justify-end items-end flex-1">
-                <div class="flex flex-col items-center">
-        <img src="/icons/qr_code.svg" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class="w-full h-40 mb-2" />
-      </div>
+          <div class="flex flex-col items-center">
+            <img
+              src="/icons/qr_code.svg"
+              alt="ກອກຂໍ້ມູນລ່ວງໜ້າ"
+              class="w-full h-40 mb-2"
+            />
+          </div>
         </div>
       </div>
-      <p>HAL Logistics ©2025</p>
     </a-layout-content>
   </a-layout-footer>
 </template>

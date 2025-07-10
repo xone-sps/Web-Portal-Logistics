@@ -27,11 +27,13 @@ const breadcrumbMap: Record<string, string> = {
   "/cod/summary": "ສະຫຼຸບຍອດ COD",
   "/cod/pending": "ລໍຖ້າການໂອນ",
   "/cod/completed": "ໂອນສຳເລັດ",
-  "/parcel": "ພັດສະດຸ",
+  "user/parcel": "ພັດສະດຸ",
   "/parcel/outbound": "ພັດສະດຸ ຂາອອກ",
   "/parcel/inbound": "ພັດສະດຸ ຂາເຂົ້າ",
   "/parcel/outbound/detail": "ລາຍລະອຽດ ພັດສະດຸຂາອອກ",
   "/parcel/inbound/detail": "ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ",
+ "/": "ໜ້າຫຼັກ",
+  "/parcel": "ພັດສະດຸ",
 };
 
 // ✅ Generate breadcrumbs dynamically

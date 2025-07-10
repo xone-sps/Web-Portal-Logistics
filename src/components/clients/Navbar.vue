@@ -18,9 +18,9 @@
 <!-- Menu Bar -->
 <div class="w-[70%] flex justify-end items-center">
       <div class="flex space-x-6 py-2 px-4 rounded-full">
-    <a class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ບໍລິການ</a>
-    <a class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ກ່ຽວກັບພວກເຮົາ</a>
-    <a class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white">ຕິດຕາມພັດສະດຸ</a>
+    <a href="services" class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ບໍລິການ</a>
+    <a href="/aboutus" class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ກ່ຽວກັບພວກເຮົາ</a>
+    <a href="/parcel" class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white">ຕິດຕາມພັດສະດຸ</a>
   </div>
   <div class="flex items-center space-x-2 py-2 px-4">
       <!-- <button class="text-white text-sm px-2 py-1 rounded hover:bg-[#c2000f]">LA - Lao ▼</button>| -->
