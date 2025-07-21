@@ -12,6 +12,7 @@ export const useManageOrderStore = defineStore('manageOrderStore', {
         villages: [],
         packages:[],
         orderData:null,
+        currentShipmentId: null as string | null,
         loading: false,
         pagination: {
             nextPageUrl: null,
@@ -23,6 +24,10 @@ export const useManageOrderStore = defineStore('manageOrderStore', {
         },
     }),
     actions: {
+        clearOrderData() {
+            this.orderData = null;
+            this.currentShipmentId = null;
+        },
         async fetchOriginBranch() {
             this.loading = true;
             try {
@@ -30,11 +35,11 @@ export const useManageOrderStore = defineStore('manageOrderStore', {
                 if (response.data && !response.data.error) {
                     this.originBranches = response.data.map(item => ({
                         label: item.name, // Map "name" to "label"
-                        value: item.id // Map "id" to "value"
+                        value: item.id.toString() // Convert ID to string for consistency
                     }));
                     this.destinationBranches = response.data.map(item => ({
                         label: item.name, // Map "name" to "label"
-                        value: item.id // Map "id" to "value"
+                        value: item.id.toString() // Convert ID to string for consistency
                     }));
                 }
             } catch (error) {
@@ -66,7 +71,7 @@ export const useManageOrderStore = defineStore('manageOrderStore', {
                 if (response.data && !response.data.error) {
                     this.parcelCategories = response.data.listParcelCategories.map(item => ({
                         label: item.name, // Map "name" to "label"
-                        value: item.id // Map "id" to "value"
+                        value: item.id.toString() // Convert ID to string for consistency
                     }));
                 }
             } catch (error) {
@@ -135,6 +140,22 @@ export const useManageOrderStore = defineStore('manageOrderStore', {
                 this.loading = false;
             }
         },
+        // Update preorder
+        async updateOrder(orderData: any) {
+            console.log("Updating order with data:", orderData);
+            try {
+                const response = await api.post('/v1/auth/users/me/shipments/orders/update/pre-order', orderData);
+                if (response.data) {
+                    this.orderData = response.data;
+                    return response.data;
+                }
+            } catch (error) {
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
+
         async deleteParcel(data:any) {
             this.loading = true;
             try {
@@ -173,6 +194,46 @@ export const useManageOrderStore = defineStore('manageOrderStore', {
                 this.loading = false;
             }
         },
+        async fetchPreOrderDetail(shipmentId: string) {
+            if (!shipmentId) {
+                throw new Error("Shipment ID is required");
+            }
+            
+            // If we're already loading the same shipment, don't reload
+            if (this.currentShipmentId === shipmentId && this.orderData) {
+                return this.orderData;
+            }
+            
+            this.loading = true;
+            try {
+                console.log("Fetching details for shipment:", shipmentId);
+                const response = await api.get(`v1/auth/users/me/shipments/orders/${shipmentId}/details`);
+                console.log("API Response:", response);
 
+                if (response?.data) {
+                    // Clear previous data first
+                    this.orderData = null;
+                    this.currentShipmentId = shipmentId;
+                    // Store new data
+                    this.orderData = response.data;
+                    return response.data;
+                }
+                throw new Error("No data received from API");
+            } catch (error: any) {
+                console.error("Error fetching preorder detail:", error);
+                const errorMessage = error.response?.data?.message || error.message || "Failed to fetch order details";
+                notification.error({
+                    message: "ຜິດພາດ!",
+                    description: errorMessage,
+                    placement: "topRight",
+                    duration: 3,
+                });
+                // Clear data on error
+                this.clearOrderData();
+                throw error;
+            } finally {
+                this.loading = false;
+            }
+        },
     },
 });

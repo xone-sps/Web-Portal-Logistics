@@ -1,54 +1,84 @@
 <script setup lang="ts">
-import { watchEffect, ref, computed } from "vue";
+import { watchEffect, computed } from "vue";
 import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
 import Breadcrumb from "@/components/breadcrumb.vue";
-import Barcode from "@/components/barcode.vue";
-import logo from "@/assets/images/logo.png";
-import html2canvas from "html2canvas";
 import {
   CopyOutlined,
-  ArrowRightOutlined,
   WhatsAppOutlined,
   LinkOutlined,
-  SaveOutlined,
 } from "@ant-design/icons-vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 
-const trackingNumber = ref("VTE59295174437");
+// Type definitions
+interface TrackingEvent {
+  delivery_state: number;
+  date: string;
+  place: string;
+  message: string;
+}
+
+interface ShipmentInfo {
+  bill_number: string;
+  from_branch: string;
+  from_branch_code: string;
+  from_branch_prefix: string;
+  destination_branch: string;
+  destination_branch_code: string;
+  destination_branch_prefix: string;
+  pickup_date: string;
+  parcel_category_name: string;
+  sender_phone_number: string;
+  sender_name: string;
+  receiver_phone_number: string;
+  receiver_name: string;
+  total_weight: number;
+  weight_unit: string;
+  item_count: number;
+  total_dimension_length: number;
+  volume_unit: string;
+  total_price: number | null;
+  total_freight: number | null;
+}
 
 const inboundStore = useInboundParcelStore();
 const route = useRoute();
-const copyToClipboard = async (value: string) => {
+
+const copyToClipboard = async (value: string): Promise<void> => {
   if (!value) {
-    message.warning(" No value to copy");
+    message.warning("No value to copy");
     return;
   }
   try {
     await navigator.clipboard.writeText(value);
-    message.success(" Copied bill number!");
+    message.success("Copied bill number!");
   } catch (err) {
-    message.error(" Failed to copy");
+    message.error("Failed to copy");
   }
 };
+
 watchEffect(async () => {
-  const trackingId = route.params.trackingId as string;
-  if (trackingNumber.value) {
-    await inboundStore.fetchTrackingParcel(trackingNumber.value);
+  const trackingNumber = route.params.trackingNumber as string;
+  if (trackingNumber) {
+    await inboundStore.fetchTrackingParcel(trackingNumber);
   }
 });
+
 // ✅ Reverse order of tracking event (latest at the bottom)
-const reversedTrackingEvent = computed(() => {
+const reversedTrackingEvent = computed((): TrackingEvent[] => {
   return inboundStore.trackingEvent.slice().reverse();
 });
-const trackingParcel = (billNumber: string) => {
+
+const trackingParcel = (billNumber: string): void => {
   const trackingUrl = `https://hal-logistics.la/tracking/${billNumber}`;
   window.open(trackingUrl, "_blank");
 };
 
 // ✅ Get latest index based on highest delivery_state (in reversed order)
-const latestIndex = computed(() => {
+const latestIndex = computed((): number => {
   const reversed = inboundStore.trackingEvent.slice().reverse();
+  if (reversed.length === 0) return 0;
+  
   return reversed.reduce((maxIndex, item, index) => {
     return item.delivery_state > reversed[maxIndex].delivery_state
       ? index
@@ -226,24 +256,24 @@ const latestIndex = computed(() => {
 
         <!-- Sender/Receiver Info -->
 
-<div class="my-4 py-3">
-  <div class="flex justify-between">
-    <div class="w-1/2 text-left">
-      <p class="text-gray-500 text-sm pb-2">ຜູ້ຝາກ:</p>
-      <p class="font-semibold text-black">
-        {{ inboundStore.shipmentInfo.sender_phone_number }} -
-        {{ inboundStore.shipmentInfo.sender_name }}
-      </p>
-    </div>
-    <div class="w-1/2 text-right">
-      <p class="text-gray-500 text-sm pb-2">ຜູ້ຮັບ:</p>
-      <p class="font-semibold text-black">
-        {{ inboundStore.shipmentInfo.receiver_phone_number }} -
-        {{ inboundStore.shipmentInfo.receiver_name }}
-      </p>
-    </div>
-  </div>
-</div>
+        <div class="my-4 py-3">
+          <div class="flex justify-between">
+            <div class="w-1/2 text-left">
+              <p class="text-gray-500 text-sm pb-2">ຜູ້ຝາກ:</p>
+              <p class="font-semibold text-black">
+                {{ inboundStore.shipmentInfo.sender_phone_number }} -
+                {{ inboundStore.shipmentInfo.sender_name }}
+              </p>
+            </div>
+            <div class="w-1/2 text-right">
+              <p class="text-gray-500 text-sm pb-2">ຜູ້ຮັບ:</p>
+              <p class="font-semibold text-black">
+                {{ inboundStore.shipmentInfo.receiver_phone_number }} -
+                {{ inboundStore.shipmentInfo.receiver_name }}
+              </p>
+            </div>
+          </div>
+        </div>
 
         <div class="dashed-line"></div>
         <!-- Parcel Details -->

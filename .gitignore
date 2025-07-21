@@ -28,3 +28,7 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Vue/Volar generated files
+*.vue.js
+*.vue.d.ts

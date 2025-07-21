@@ -134,11 +134,14 @@
         <template #bodyCell="{ column, record }">
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'action'">
-            <a-button type="link" @click="ConfirmDelete(record.id, false)">
-              <DeleteOutlined class="!text-red-500 text-xl cursor-pointer" />
+            <a-button type="link" @click="Edit(record.shipment_number)" class="!px-2">
+              <EditOutlined class="!text-green-600 text-lg cursor-pointer" />
             </a-button>
-            <a-button type="link" @click="viewDetails(record.shipment_number)">
-              <EyeOutlined class="!text-green-600 text-xl cursor-pointer" />
+              <a-button type="link" @click="viewDetails(record.shipment_number)" class="!px-2">
+              <EyeOutlined class="!text-green-600 text-lg cursor-pointer" />
+            </a-button>
+            <a-button type="link" @click="ConfirmDelete(record.id, false)" class="!px-2">
+              <DeleteOutlined class="!text-red-500 text-lg cursor-pointer" />
             </a-button>
           </template>
         </template>
@@ -235,21 +238,28 @@
         </div>
       </div>
     </a-modal>
+      <EditParcel 
+        v-model="openDrawer" 
+        :editData="selectedParcel"
+        @update="handleUpdate"
+        title="ແກ້ໄຂລາຍການພັດສະດຸ"
+      />
+
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, reactive, computed } from "vue";
+import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
+import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
+import { notification, message } from "ant-design-vue";
 import {
   EyeOutlined,
   DeleteOutlined,
   FileExcelOutlined,
-  InboxOutlined,
+  EditOutlined,
   PrinterOutlined,
 } from "@ant-design/icons-vue";
-import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
-import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
-import { notification } from "ant-design-vue";
 import type { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
 import { useExportStore } from "@/stores/useExportStore";
@@ -261,12 +271,37 @@ import { v4 as uuidv4 } from "uuid";
 import { useVueToPrint } from "vue-to-print";
 import PrintBillView from "@/components/Print.vue";
 import { formatDate } from "@/utils/format";
-
-const searchQuery = ref("");
-const router = useRouter();
+import EditParcel from "@/components/modals/EditParcelModal.vue";
 
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
+// Initialize store actions
+const {
+  fetchPreOrderDetail,
+  deleteParcel,
+  deleteParcels,
+  clearOrderData
+} = manageOrderStore;
+
+// Type definitions
+interface ApiResponse {
+  data: {
+    message: string;
+  };
+}
+
+interface ErrorResponse {
+  response?: {
+    data?: {
+      message?: string;
+    };
+  };
+}
+
+type Key = string | number;
+
+const searchQuery = ref("");
+const router = useRouter();
 const exportStore = useExportStore();
 const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
 const endDate = ref<Dayjs>(dayjs());
@@ -274,10 +309,11 @@ const isModalOpen = ref(false);
 const isModalImportExcel = ref(false);
 const deleteMore = ref(false);
 const billId = ref("");
+const selectedParcel = ref("");
 const fileList = ref([]);
 const loading = ref(false);
+const openDrawer = ref(false);
 
-type Key = string | number;
 const state = reactive<{
   selectedRowKeys: Key[];
   loading: boolean;
@@ -287,18 +323,16 @@ const state = reactive<{
 });
 const selectedRows = ref<any[]>([]);
 
-const handleChange = (info: UploadChangeParam) => {
+const handleChange = (info: UploadChangeParam): void => {
   const status = info.file.status;
-  if (status !== "uploading") {
-    console.log(info.file, info.fileList);
-  }
   if (status === "done") {
     message.success(`${info.file.name} file uploaded successfully.`);
   } else if (status === "error") {
     message.error(`${info.file.name} file upload failed.`);
   }
 };
-function handleRemove() {
+
+function handleRemove(): void {
   fileList.value = [];
 }
 
@@ -357,32 +391,58 @@ const columns = [
   },
   {
     title: "ລາຍລະອຽດ",
+    width: "170px",
     key: "action",
     align: "center",
   },
 ];
 
-const viewDetails = (trackingId: string) => {
+const Edit = async (shipmentNumber: string): Promise<void> => {
+  try {
+    if (!shipmentNumber) {
+      throw new Error("Shipment number is required");
+    }
+
+    // Clear previous data
+    clearOrderData();
+    selectedParcel.value = "";
+    openDrawer.value = false;
+    // Fetch the data using try/catch to get more detailed error info
+    try {
+      const response = await fetchPreOrderDetail(shipmentNumber);
+      
+      if (response) {
+        // Update the state and open drawer
+        selectedParcel.value = shipmentNumber;
+        openDrawer.value = true;
+      }
+    } catch (fetchError) {
+      throw fetchError;
+    }
+    
+  } catch (error) {
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: typeof error === 'string' ? error : "ບໍ່ສາມາດດຶງຂໍ້ມູນໄດ້",
+      placement: "topRight",
+      duration: 3,
+    });
+  }
+};
+
+const viewDetails = (trackingId: string): void => {
   router.push({ name: "parcel-detail", params: { trackingId } });
 };
 
-const gotoImportExcel = () => {
+const gotoImportExcel = (): void => {
   router.push({ name: "import-excel" });
 };
 
-const handleExport = async () => {
-  await exportStore.exportExcel({
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-    status: "pending",
-    query: "",
-  });
-};
-function handleUpload() {
+function handleUpload(): void {
   ImportExcel();
 }
 
-const ImportExcel = async () => {
+const ImportExcel = async (): Promise<void> => {
   const importId = uuidv4();
   try {
     const payload = {
@@ -392,35 +452,48 @@ const ImportExcel = async () => {
       download: true,
     };
     const res = await exportStore.importExcel(payload);
-    if (res) {
+    const response = res as unknown as ApiResponse;
+    if (response?.data?.message) {
       notification.success({
         message: "ສຳເລັດ!",
-        description: res.data.message || "ດາວໂຫຼດສສໍາເລັດ",
-        placement: "topRight", // Show at top right
-        duration: 3, // Auto close in 5 seconds
+        description: response.data.message || "ດາວໂຫຼດສສໍາເລັດ",
+        placement: "topRight",
+        duration: 3,
       });
     }
   } catch (e) {
-    console.error("Error downloading the Excel template:", e);
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ເກີດຂໍ້ຜິດພາດໃນການນໍາເຂົ້າໄຟລ໌",
+      placement: "topRight",
+      duration: 3,
+    });
   }
 };
-const exportTemplate = async () => {
+const exportTemplate = async (): Promise<void> => {
   try {
     const res = await exportStore.exportTemplate();
-    if (res) {
+    const response = res as unknown as ApiResponse;
+    if (response?.data?.message) {
       notification.success({
         message: "ສຳເລັດ!",
-        description: res.data.message || "ດາວໂຫຼດສສໍາເລັດ",
-        placement: "topRight", // Show at top right
-        duration: 3, // Auto close in 5 seconds
+        description: response.data.message || "ດາວໂຫຼດສສໍາເລັດ",
+        placement: "topRight",
+        duration: 3,
       });
     }
   } catch (e) {
-    console.error("Error downloading the Excel template:", e);
+
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template",
+      placement: "topRight",
+      duration: 3,
+    });
   }
 };
 
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string): void => {
   outboundStore.fetchOutboundData({
     status: "pending",
     // cursor: cursor,
@@ -428,7 +501,8 @@ const handlePaginate = (cursor: string) => {
     endDate: formatDate(endDate.value),
   });
 };
-const handleSearch = () => {
+
+const handleSearch = (): void => {
   if (startDate.value != null && endDate.value != null) {
     outboundStore.fetchOutboundData({
       status: "pending",
@@ -439,7 +513,7 @@ const handleSearch = () => {
   }
 };
 
-const debouncedSearch = debounce(async () => {
+const debouncedSearch = debounce(async (): Promise<void> => {
   if (searchQuery.value.trim()) {
     await outboundStore.fetchOutboundData({
       status: "pending",
@@ -448,29 +522,16 @@ const debouncedSearch = debounce(async () => {
   }
 }, 300);
 
-const clearSearch = () => {
-  startDate.value = <Dayjs>dayjs();
-  endDate.value = <Dayjs>dayjs();
+const clearSearch = (): void => {
+  startDate.value = dayjs();
+  endDate.value = dayjs();
   searchQuery.value = "";
 };
 
-const ConfirmDelete = async (id: any, items: any) => {
+const ConfirmDelete = async (id: any, items: any): Promise<void> => {
   isModalOpen.value = true;
   deleteMore.value = items;
   billId.value = id;
-};
-
-const billRef = ref<HTMLElement | null>(null);
-const PrintBill = async (id: any, items: any) => {
-  // isModalOpen.value = true;
-  // deleteMore.value = items;
-  billId.value = id;
-  console.log("billId.value", billId.value);
-  console.log("billRef.value", billRef.value);
-  if (!billRef.value) {
-    alert("Bill is not ready to print!");
-    return;
-  }
 };
 
 const componentRef = ref();
@@ -480,7 +541,7 @@ const { handlePrint } = useVueToPrint({
   removeAfterPrint: true,
 });
 
-const deleteItemOption = async () => {
+const deleteItemOption = async (): Promise<void> => {
   if (deleteMore.value == true) {
     await deleteItems();
   } else {
@@ -488,62 +549,64 @@ const deleteItemOption = async () => {
   }
 };
 
-const ImportExcelModal = () => {
-  isModalImportExcel.value = true;
-};
-
-const Cancel = () => {
+const Cancel = (): void => {
   isModalOpen.value = false;
   billId.value = "";
 };
-const deleteItem = async () => {
+const deleteItem = async (): Promise<void> => {
   loading.value = true;
   try {
     const data = {
       id: billId.value,
     };
-    const response = await manageOrderStore.deleteParcel(data);
-    notification.success({
-      message: "ສຳເລັດ!",
-      description: response.data.message,
-      placement: "topRight", // Show at top right
-      duration: 3, // Auto close in 5 seconds
-    });
+    const response = await deleteParcel(data);
+    const apiResponse = response as unknown as ApiResponse;
+    if (apiResponse?.data?.message) {
+      notification.success({
+        message: "ສຳເລັດ!",
+        description: apiResponse.data.message,
+        placement: "topRight",
+        duration: 3,
+      });
+    }
     await outboundStore.fetchOutboundData({
       status: "pending",
-      startDate: startDate.value || "",
-      endDate: endDate.value || "",
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
     });
     isModalOpen.value = false;
-  } catch (error) {
-    // Show error notification if delete fails
+  } catch (error: unknown) {
+    const errorResponse = error as ErrorResponse;
     notification.error({
       message: "ຜິດພາດ!",
       description:
-        error.response?.data?.message ||
+        errorResponse.response?.data?.message ||
         "An error occurred while deleting the item.",
       placement: "topRight",
-      duration: 5, // Auto close in 5 seconds
+      duration: 5,
     });
   } finally {
     loading.value = false;
   }
 };
 
-const deleteItems = async () => {
+const deleteItems = async (): Promise<void> => {
   if (state.selectedRowKeys.length === 0) return;
   state.loading = true;
   try {
     const data = {
       ids: state.selectedRowKeys,
     };
-    const response = await manageOrderStore.deleteParcels(data);
-    notification.success({
-      message: "ສຳເລັດ!",
-      description: response.data.message || "ລຶບລາຍການສຳເລັດ",
-      placement: "topRight", // Show at top right
-      duration: 3, // Auto close in 5 seconds
-    });
+    const response = await deleteParcels(data);
+    const apiResponse = response as unknown as ApiResponse;
+    if (apiResponse?.data?.message) {
+      notification.success({
+        message: "ສຳເລັດ!",
+        description: apiResponse.data.message || "ລຶບລາຍການສຳເລັດ",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
     // ✅ Remove deleted items from the table
     outboundStore.outboundList = outboundStore.outboundList.filter(
       (item) => !state.selectedRowKeys.includes(item.id)
@@ -553,13 +616,42 @@ const deleteItems = async () => {
     isModalOpen.value = false;
     await outboundStore.fetchOutboundData({
       status: "pending",
-      startDate: formatDate(startDate.value) || "",
-      endDate: formatDate(endDate.value) || "",
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
     });
-  } catch (error) {
+  } catch (error: unknown) {
+    const errorResponse = error as ErrorResponse;
+    notification.error({
+      message: "ຜິດພາດ!",
+      description:
+        errorResponse.response?.data?.message ||
+        "An error occurred while deleting items.",
+      placement: "topRight",
+      duration: 5,
+    });
   } finally {
     state.loading = false;
   }
+};
+
+const handleUpdate = async (): Promise<void> => {
+  // Refresh the list after successful update
+  await outboundStore.fetchOutboundData({
+    status: "pending",
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  });
+  
+  // Close the modal
+  openDrawer.value = false;
+  selectedParcel.value = "";
+  
+  notification.success({
+    message: "ສຳເລັດ!",
+    description: "ອັບເດດຂໍ້ມູນສຳເລັດແລ້ວ",
+    placement: "topRight",
+    duration: 3,
+  });
 };
 
 onMounted(async () => {

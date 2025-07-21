@@ -1,0 +1,18 @@
+{
+  "typescript": {
+    "preferences": {
+      "suppressImplicitAnyIndexWarnings": true,
+      "disableSuggestions": true
+    }
+  },
+  "volar": {
+    "typescript": {
+      "enabled": true,
+      "suppressExtraneousPropertyCheck": true
+    },
+    "template": {
+      "enabled": true,
+      "suppressInvalidTemplateTypeCheck": true
+    }
+  }
+}

@@ -7,6 +7,21 @@ import {
 } from "@ant-design/icons-vue";
 import Breadcrumb from "@/components/breadcrumb.vue";
 
+interface Parcel {
+  status: string;
+  statusColor: string;
+  statusText: string;
+  date: string;
+  code: string;
+  name: string;
+  from: string;
+  to: string;
+  cod: string | null;
+  codColor: string;
+  icon: string;
+  progress: number;
+}
+
 const router = useRouter();
 const trackingNumber = ref("52202014");
 
@@ -14,15 +29,14 @@ function onSearch() {
   // Implement your search logic here
   alert(`Searching for: ${trackingNumber.value}`);
 }
-const parcelDetail = () => {
-  console.log("Parcel Detail Clicked", trackingNumber.value);
+const parcelDetail = (code: string) => {
   router.push({
     name: "parcelDetail",
-    params: { trackingNumber: trackingNumber.value },
+    params: { trackingNumber: code },
   });
 };
 
-const parcels = ref([
+const parcels = ref<Parcel[]>([
   {
     status: "ຈັດສົ່ງສຳເລັດ",
     statusColor: "bg-green-100 text-green-600",
@@ -60,7 +74,7 @@ const parcels = ref([
     name: "ອຸປະກອນເສີມໂທລະສັບ/ຄອມ",
     from: "0013VTE - ທົ່ງສາງນາງ",
     to: "0171VTE - ສີບຸນທອງ",
-    cod: "",
+    cod: null,
     codColor: "text-red-500",
     icon: "/icons/box_parcel.svg",
     progress: 50,
@@ -74,7 +88,7 @@ const parcels = ref([
     name: "ອຸປະກອນເສີມໂທລະສັບ/ຄອມ",
     from: "0013VTE - ທົ່ງສາງນາງ",
     to: "0171VTE - ສີບຸນທອງ",
-    cod: "",
+    cod: null,
     codColor: "text-red-500",
     icon: "/icons/box_parcel.svg",
     progress: 100,
@@ -132,7 +146,7 @@ const parcels = ref([
       </div>
       <a-card
         v-for="(parcel, idx) in parcels"
-        @click="parcelDetail(parcelDetail.code)"
+        @click="parcelDetail(parcel.code)"
         :key="idx"
         class="bg-white !rounded-2xl !mb-2 cursor-pointer"
       >
@@ -215,7 +229,7 @@ const parcels = ref([
               <circle cx="7.37175" cy="21.3337" r="2.66667" fill="#262626" />
               <path
                 d="M16.0381 0C18.9835 2.6843e-06 21.3709 2.38764 21.3711 5.33301V21.333H5.37109C2.42573 21.3328 0.0380862 18.9454 0.0380859 16L0.0380859 5.33301C0.0382646 2.38775 2.42584 0.000176276 5.37109 0L16.0381 0ZM26.1631 5.66699C27.3367 5.66705 28.435 6.24628 29.0977 7.21484L31.751 11.0918C32.1555 11.6831 32.372 12.3832 32.3721 13.0996V18.667C32.3719 20.1395 31.1777 21.333 29.7051 21.333H21.3721V5.66699H26.1631Z"
-                fill="url(#paint0_radial_189_121)"
+                :fill="`url(#paint0_radial_189_121_${idx})`"
               />
               <path
                 d="M26.0276 7.11084H23.7605C23.2696 7.11084 22.8716 7.50881 22.8716 7.99973V12.4442C22.8716 12.9351 23.2696 13.3331 23.7605 13.3331H29.0938C29.5847 13.3331 29.9827 12.9351 29.9827 12.4442V11.6926C29.9827 11.5442 29.9455 11.3981 29.8746 11.2677L28.3699 8.5028C27.9029 7.64486 27.0043 7.11084 26.0276 7.11084Z"
@@ -232,7 +246,7 @@ const parcels = ref([
               />
               <defs>
                 <radialGradient
-                  id="paint0_radial_189_121"
+                  :id="`paint0_radial_189_121_${idx}`"
                   cx="0"
                   cy="0"
                   r="1"
@@ -245,7 +259,7 @@ const parcels = ref([
               </defs>
             </svg>
           </div>
-<!-- Destinaiton icon -->
+          <!-- Destinaiton icon -->
           <svg
             width="18"
             height="20"
@@ -269,18 +283,15 @@ const parcels = ref([
           </div>
         </div>
 
-       <div class="dashed-line" v-if="parcel.cod"></div>
+        <div class="dashed-line" v-if="parcel.cod"></div>
 
         <div class="flex items-center justify-between" v-if="parcel.cod">
-          <div
-          
-            :class="['text-xs font-semibold', parcel.codColor]"
-          >
+          <div :class="['text-xs font-semibold', parcel.codColor]">
             {{ parcel.cod }}
           </div>
           <div
             class="text-xs text-green-600"
-            v-if="parcel.statusText === 'ຈັດສົ່ງສຳເລັດ'"
+            v-if="parcel.statusText === 'ສຳເລັດແລ້ວ'"
           >
             ຈັດສົ່ງສຳເລັດ
           </div>
@@ -292,7 +303,7 @@ const parcels = ref([
           </div>
           <div
             class="text-xs text-red-500"
-            v-else-if="parcel.statusText === 'ພັດສະດຸຮອດແລ້ວ'"
+            v-else-if="parcel.statusText === 'ຮັບແລ້ວ'"
           >
             ພັດສະດຸຮອດແລ້ວ
           </div>
