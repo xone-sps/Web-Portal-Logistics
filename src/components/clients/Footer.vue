@@ -37,7 +37,8 @@
           <p class="text-sm py-1">ສ້າງບິນເອງ</p>
           <p class="text-sm py-1">ເກັບເງິນຄ່າປາຍທາງ</p>
           <p class="text-sm py-1">ເອີ້ນຮັບເຄື່ອງ</p>
-          <p class="text-sm py-1">ສ້າງບິນເອງ</p>
+          <p class="text-sm py-1">ຄິດໄລ່ຄ່າຂົນສົ່ງ</p>
+          <p class="text-sm py-1">ຂໍ້ກໍານົດ ແລະ ເງື່ອນໄຂ</p>
         </div>
 
         <div class="py-2 text-right justify-end items-end flex-1">

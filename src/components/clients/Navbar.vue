@@ -1,39 +1,111 @@
 <template>
-  <a-layout-header class="nav-bg a-layout-header flex !px-7">
-   <!-- Navbar -->
-<div class="w-[30%] flex bg-[#E60012]">
-  <div class="flex items-left justify-between py-2 px-4">
-    <!-- Left: Logo and Company Name -->
-    <div class="flex items-center space-x-3">
-      <img :src="logo" alt="HAL Logistics" class="w-12 h-12 rounded-full bg-white p-1" />
-      <div class="text-white font-bold text-lg leading-tight">
-        HAL Logistics<br />
-        <span class="text-xs font-normal">ຮຸ່ງອາລຸນ ສົ່ງດ່ວນ</span>
+  <a-layout-header class="nav-bg a-layout-header flex !px-4 md:!px-7">
+    <!-- Desktop Navbar -->
+    <div class="hidden md:flex w-full">
+      <!-- Left: Logo and Company Name -->
+      <div class="w-[30%] flex bg-[#E60012]">
+        <div class="flex items-left justify-between py-2 px-4">
+          <router-link to="/" class="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity">
+            <img :src="logo" alt="HAL Logistics" class="w-12 h-12 rounded-full bg-white p-1" />
+            <div class="text-white font-bold text-lg leading-tight">
+              HAL Logistics<br />
+              <span class="text-xs font-normal">ຮຸ່ງອາລຸນ ສົ່ງດ່ວນ</span>
+            </div>
+          </router-link>
+        </div>
+      </div>
+
+      <!-- Menu Bar -->
+      <div class="w-[70%] flex justify-end items-center">
+        <div class="flex space-x-6 py-2 px-4 rounded-full">
+          <a href="/" class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ບໍລິການ</a>
+          <a href="/aboutus" class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ກ່ຽວກັບພວກເຮົາ</a>
+          <a href="/parcel" class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white">ຕິດຕາມພັດສະດຸ</a>
+        </div>
+        <div class="flex items-center space-x-2 py-2 px-4">
+          <a class="!text-white text-sm px-2 py-1 rounded hover:bg-[#c2000f]" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
+          <a class="!text-white text-sm px- py-1 rounded-full !ml-2" href="/register"> ລົງທະບຽນ</a>
+        </div>
       </div>
     </div>
-    <!-- Right: Language and Auth Buttons -->
-  </div>
-</div>
 
-<!-- Menu Bar -->
-<div class="w-[70%] flex justify-end items-center">
-      <div class="flex space-x-6 py-2 px-4 rounded-full">
-    <a href="services" class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ບໍລິການ</a>
-    <a href="/aboutus" class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ກ່ຽວກັບພວກເຮົາ</a>
-    <a href="/parcel" class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white">ຕິດຕາມພັດສະດຸ</a>
-  </div>
-  <div class="flex items-center space-x-2 py-2 px-4">
-      <!-- <button class="text-white text-sm px-2 py-1 rounded hover:bg-[#c2000f]">LA - Lao ▼</button>| -->
-      <a class="!text-white text-sm px-2 py-1 rounded hover:bg-[#c2000f]" href="/login">ເຂົ້າລະບົບ</a>|
-      <a class="!text-white text-sm px- py-1 rounded-full !ml-2" href="/register"> ລົງທະບຽນ</a>
+    <!-- Mobile Navbar -->
+    <div class="md:hidden flex w-full justify-between items-center">
+      <!-- Left: Logo -->
+      <router-link to="/" class="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity">
+        <img :src="logo" alt="HAL Logistics" class="w-10 h-10 rounded-full bg-white p-1" />
+        <div class="text-white font-bold text-base leading-tight">
+          HAL Logistics
+        </div>
+      </router-link>
+
+      <!-- Right: Hamburger Menu -->
+      <button 
+        @click="toggleMobileMenu" 
+        class="text-white p-2 rounded-md hover:bg-[#c2000f] transition-colors"
+        aria-label="Toggle mobile menu"
+      >
+        <svg v-if="!isMobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
     </div>
-</div>
+
+    <!-- Mobile Menu Dropdown -->
+    <div 
+      v-if="isMobileMenuOpen" 
+      class="md:hidden absolute top-full left-0 w-full bg-[#E60012] shadow-lg z-50 border-t border-[#f4f6f6]"
+    >
+      <div class="flex flex-col">
+        <a 
+          href="services" 
+          class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
+          @click="closeMobileMenu"
+        >
+          ບໍລິການ
+        </a>
+        <a 
+          href="/aboutus" 
+          class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
+          @click="closeMobileMenu"
+        >
+          ກ່ຽວກັບພວກເຮົາ
+        </a>
+        <a 
+          href="/parcel" 
+          class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
+          @click="closeMobileMenu"
+        >
+          ຕິດຕາມພັດສະດຸ
+        </a>
+        <div class="flex items-center px-6 space-x-2">
+          <a 
+            class="!text-white text-sm py-2 pr-3 rounded hover:bg-[#c2000f] transition-colors text-center"
+            href="/login"
+            @click="closeMobileMenu"
+          >
+            ເຂົ້າສູ່ລະບົບ
+          </a> 
+          <span class="!text-white flex items-center justify-center"> | </span>
+          <a 
+            class="!text-white text-sm py-2 px-3 rounded hover:bg-[#c2000f] transition-colors text-center"
+            href="/register"
+            @click="closeMobileMenu"
+          >
+            ລົງທະບຽນ
+          </a>
+        </div>
+      </div>
+    </div>
   </a-layout-header>
 
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { LogoutOutlined } from "@ant-design/icons-vue";
 import router from "@/router";
@@ -42,10 +114,23 @@ import logo from "@/assets/images/logo.png";
 
 const route = useRoute();
 const userStore = useUserStore();
+
+// Mobile menu state
+const isMobileMenuOpen = ref(false);
+
 // Dynamically update the title from meta
 const pageTitle = computed(() => route.meta.title || "HAL Logistics");
 // Get page description from meta
 const pageDescription = computed(() => route.meta.description || "");
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
+
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false;
+};
+
 const Logout = () =>{
   userStore.logout();
   router.push({
@@ -62,8 +147,32 @@ const Logout = () =>{
   display: flex;
   align-items: center;
   color: #fff;
+  position: relative;
+  line-height: 52px;
 }
+
+@media (max-width: 768px) {
+  .a-layout-header {
+    height: 70px;
+  }
+}
+
 .nav-bg {
   background-color: #E00C16;
+}
+
+/* Ensure mobile menu appears above other content */
+.mobile-menu {
+  z-index: 1000;
+}
+
+/* Smooth transitions for menu items */
+.menu-item-transition {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Hide scrollbar when mobile menu is open */
+body.mobile-menu-open {
+  overflow: hidden;
 }
 </style>
