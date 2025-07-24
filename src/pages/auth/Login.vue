@@ -82,7 +82,7 @@ import brandImage from "@/assets/images/brandImage.jpg";
 import logo from "@/assets/images/logo.png";
 import {validationRules} from "@/utils/validationRules";
 import {useUserStore} from '@/stores/useUserStore';
-import {useRouter} from "vue-router";
+import {useRouter, useRoute} from "vue-router";
 import {Form} from 'ant-design-vue';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 
@@ -96,6 +96,8 @@ const form = ref({
   password: ""
 });
 const router = useRouter();
+const route = useRoute();
+
 const onSubmit = async () => {
   try {
     loading.value = true;
@@ -106,8 +108,16 @@ const onSubmit = async () => {
         "ເຂົ້າສູ່ລະບົບສຳເລັດ"
     );
 
-    // ✅ Redirect AFTER state updates
-    await router.push('/dashboard');
+    // ✅ Check for redirect URL from query params
+    const redirectTo = route.query.redirect as string;
+    
+    if (redirectTo) {
+      // Redirect to the original path the user wanted to access
+      await router.push(redirectTo);
+    } else {
+      // Default redirect to dashboard
+      await router.push('/dashboard');
+    }
   } catch (error: any) {
     if (error.response && error.response.data.errors) {
       const backendErrors = error.response.data.errors;

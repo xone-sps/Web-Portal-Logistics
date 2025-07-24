@@ -8,6 +8,18 @@ export const useUserStore = defineStore('user', {
         refreshToken: localStorage.getItem('refresh_token') || '',
         permissions: [],
     }),
+    getters: {
+        // Check if user is authenticated by verifying token exists
+        isAuthenticated: (state) => {
+            return !!state.token && state.token.length > 0;
+        },
+        // Get current user info
+        currentUser: (state) => state.user,
+        // Check if user has specific permission
+        hasPermission: (state) => (permission: string) => {
+            return state.permissions.some((p: any) => p.name === permission);
+        }
+    },
     actions: {
         async signIn(data: { phone: string; password: string }) {
             try {
