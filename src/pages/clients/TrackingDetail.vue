@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { watchEffect, computed } from "vue";
+import { watchEffect, computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
+import { useTracking } from "@/composables/useTracking";
 import Breadcrumb from "@/components/breadcrumb.vue";
 import {
   CopyOutlined,
   WhatsAppOutlined,
   LinkOutlined,
 } from "@ant-design/icons-vue";
-import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 
 // Type definitions
 interface TrackingEvent {
@@ -16,6 +16,7 @@ interface TrackingEvent {
   date: string;
   place: string;
   message: string;
+  delivery_state_name: string;
 }
 
 interface ShipmentInfo {
@@ -27,6 +28,7 @@ interface ShipmentInfo {
   destination_branch_code: string;
   destination_branch_prefix: string;
   pickup_date: string;
+  delivery_date: string;
   parcel_category_name: string;
   sender_phone_number: string;
   sender_name: string;
@@ -39,10 +41,41 @@ interface ShipmentInfo {
   volume_unit: string;
   total_price: number | null;
   total_freight: number | null;
+  status: string;
 }
 
-const inboundStore = useInboundParcelStore();
 const route = useRoute();
+const shipmentInfo = ref<ShipmentInfo>({} as ShipmentInfo);
+const trackingEvent = ref<TrackingEvent[]>([]);
+
+// Use the tracking composable
+const { loading, fetchTracking, formatDate } = useTracking();
+
+// Load tracking data using the composable
+async function loadTrackingData(trackingNumber: string) {
+  try {
+    const response = await fetchTracking(trackingNumber);
+    
+    if (response) {
+      console.log("Tracking API response:", response);
+      
+      // Set shipment info
+      if (response.shipment_info) {
+        shipmentInfo.value = response.shipment_info;
+      }
+      
+      // Set tracking events
+      if (response.tracking_events) {
+        trackingEvent.value = response.tracking_events;
+      }
+      
+      return response;
+    }
+  } catch (error) {
+    // Error is already handled in useTracking composable
+    console.error("Failed to load tracking data:", error);
+  }
+}
 
 const copyToClipboard = async (value: string): Promise<void> => {
   if (!value) {
@@ -60,13 +93,13 @@ const copyToClipboard = async (value: string): Promise<void> => {
 watchEffect(async () => {
   const trackingNumber = route.params.trackingNumber as string;
   if (trackingNumber) {
-    await inboundStore.fetchTrackingParcel(trackingNumber);
+    await loadTrackingData(trackingNumber);
   }
 });
 
 // ✅ Reverse order of tracking event (latest at the bottom)
 const reversedTrackingEvent = computed((): TrackingEvent[] => {
-  return inboundStore.trackingEvent.slice().reverse();
+  return trackingEvent.value.slice().reverse();
 });
 
 const trackingParcel = (billNumber: string): void => {
@@ -76,7 +109,7 @@ const trackingParcel = (billNumber: string): void => {
 
 // ✅ Get latest index based on highest delivery_state (in reversed order)
 const latestIndex = computed((): number => {
-  const reversed = inboundStore.trackingEvent.slice().reverse();
+  const reversed = trackingEvent.value.slice().reverse();
   if (reversed.length === 0) return 0;
   
   return reversed.reduce((maxIndex, item, index) => {
@@ -104,8 +137,8 @@ const latestIndex = computed((): number => {
           <div class="flex items-center gap-2">
             <div>
               <h3 class="font-semibold text-gray-800">
-                ສາຂາ{{ inboundStore.shipmentInfo.from_branch }} -
-                <span class="text-green-600">ຈັດສົ່ງສໍາເລັດ</span>
+                ສາຂາ{{ shipmentInfo.from_branch }} -
+                <span class="text-green-600">{{ shipmentInfo.status || 'ຈັດສົ່ງສໍາເລັດ' }}</span>
               </h3>
               <p class="text-xs text-gray-500">
                 ສໍາເລັດການຮັບຝາກ ຂອບໃຈທີ່ໃຊ້ບໍລິການ
@@ -115,7 +148,7 @@ const latestIndex = computed((): number => {
           <div class="text-right">
             <p class="text-xs text-gray-500">ວັນທີສົ່ງບິນ</p>
             <p class="font-semibold text-gray-800">
-              {{ inboundStore.shipmentInfo.pickup_date }}
+              {{ formatDate(shipmentInfo.pickup_date) }}
             </p>
           </div>
         </div>
@@ -128,18 +161,18 @@ const latestIndex = computed((): number => {
                 <img src="/icons/box_parcel.svg" class="w-6 h-6" />
               </div>
               <span class="text-sm text-gray-800">{{
-                inboundStore.shipmentInfo.parcel_category_name
+                shipmentInfo.parcel_category_name
               }}</span>
             </div>
 
             <div class="flex items-center gap-2">
               <p class="text-sm text-gray-800">
-                {{ inboundStore.shipmentInfo.bill_number }}
+                {{ shipmentInfo.bill_number }}
               </p>
 
               <CopyOutlined
                 class="!text-red-500 text-lg cursor-pointer"
-                @click="copyToClipboard(inboundStore.shipmentInfo.bill_number)"
+                @click="copyToClipboard(shipmentInfo.bill_number)"
               />
             </div>
           </div>
@@ -148,9 +181,9 @@ const latestIndex = computed((): number => {
         <div class="flex items-center mb-2">
           <div>
             <span class="font-semibold text-gray-700">
-              {{ inboundStore.shipmentInfo.from_branch_code
-              }}{{ inboundStore.shipmentInfo.from_branch_prefix }}-{{
-                inboundStore.shipmentInfo.from_branch
+              {{ shipmentInfo.from_branch_code
+              }}{{ shipmentInfo.from_branch_prefix }}-{{
+                shipmentInfo.from_branch
               }}
             </span>
           </div>
@@ -225,9 +258,9 @@ const latestIndex = computed((): number => {
           </svg>
           <div class="ml-2">
             <span class="font-semibold text-gray-700 justify-end items-end">
-              {{ inboundStore.shipmentInfo.destination_branch_code
-              }}{{ inboundStore.shipmentInfo.destination_branch_prefix }}-{{
-                inboundStore.shipmentInfo.destination_branch
+              {{ shipmentInfo.destination_branch_code
+              }}{{ shipmentInfo.destination_branch_prefix }}-{{
+                shipmentInfo.destination_branch
               }}
             </span>
           </div>
@@ -238,7 +271,7 @@ const latestIndex = computed((): number => {
           <SaveOutlined class="text-2xl !text-gray-600" />
         </a> -->
           <a
-            @click="trackingParcel(inboundStore.shipmentInfo.bill_number)"
+            @click="trackingParcel(shipmentInfo.bill_number)"
             target="_blank"
             rel="noopener"
             class="!mr-3"
@@ -246,7 +279,7 @@ const latestIndex = computed((): number => {
             <LinkOutlined class="text-2xl !text-blue-600" />
           </a>
           <a
-            :href="`https://wa.me/+856020${inboundStore.shipmentInfo.receiver_phone_number}`"
+            :href="`https://wa.me/+856020${shipmentInfo.receiver_phone_number}`"
             target="_blank"
             rel="noopener"
           >
@@ -261,15 +294,15 @@ const latestIndex = computed((): number => {
             <div class="w-1/2 text-left">
               <p class="text-gray-500 text-sm pb-2">ຜູ້ຝາກ:</p>
               <p class="font-semibold text-black">
-                {{ inboundStore.shipmentInfo.sender_phone_number }} -
-                {{ inboundStore.shipmentInfo.sender_name }}
+                {{ shipmentInfo.sender_phone_number }} -
+                {{ shipmentInfo.sender_name }}
               </p>
             </div>
             <div class="w-1/2 text-right">
               <p class="text-gray-500 text-sm pb-2">ຜູ້ຮັບ:</p>
               <p class="font-semibold text-black">
-                {{ inboundStore.shipmentInfo.receiver_phone_number }} -
-                {{ inboundStore.shipmentInfo.receiver_name }}
+                {{ shipmentInfo.receiver_phone_number }} -
+                {{ shipmentInfo.receiver_name }}
               </p>
             </div>
           </div>
@@ -282,29 +315,29 @@ const latestIndex = computed((): number => {
             <div class="flex justify-between">
               <span class="text-gray-500">ນ້ຳໜັກ</span>
               <span class="font-semibold">
-                {{ inboundStore.shipmentInfo.total_weight }}
-                {{ inboundStore.shipmentInfo.weight_unit }}
+                {{ shipmentInfo.total_weight }}
+                {{ shipmentInfo.weight_unit }}
               </span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">ຈຳນວນ</span>
               <span class="font-semibold">
-                {{ inboundStore.shipmentInfo.item_count }}
+                {{ shipmentInfo.item_count }}
               </span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">ຂະໜາດ</span>
               <span class="font-semibold">
-                {{ inboundStore.shipmentInfo.total_dimension_length }}
-                {{ inboundStore.shipmentInfo.volume_unit }}</span
+                {{ shipmentInfo.total_dimension_length }}
+                {{ shipmentInfo.volume_unit }}</span
               >
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">COD</span>
               <span class="font-semibold">
                 {{
-                  inboundStore.shipmentInfo.total_price != null
-                    ? inboundStore.shipmentInfo.total_price.toLocaleString()
+                  shipmentInfo.total_price != null
+                    ? shipmentInfo.total_price.toLocaleString()
                     : "-"
                 }}
                 LAK</span
@@ -314,8 +347,8 @@ const latestIndex = computed((): number => {
               <span class="text-gray-500">ຄ່າຂົນສົ່ງ</span>
               <span class="font-semibold">
                 {{
-                  inboundStore.shipmentInfo.total_freight != null
-                    ? inboundStore.shipmentInfo.total_freight.toLocaleString()
+                  shipmentInfo.total_freight != null
+                    ? shipmentInfo.total_freight.toLocaleString()
                     : "-"
                 }}
                 LAK</span
@@ -328,11 +361,11 @@ const latestIndex = computed((): number => {
               <span class="font-semibold text-red-500">
                 {{
                   (
-                    (inboundStore.shipmentInfo.total_freight != null
-                      ? inboundStore.shipmentInfo.total_freight
+                    (shipmentInfo.total_freight != null
+                      ? shipmentInfo.total_freight
                       : 0) +
-                    (inboundStore.shipmentInfo.total_price != null
-                      ? inboundStore.shipmentInfo.total_price
+                    (shipmentInfo.total_price != null
+                      ? shipmentInfo.total_price
                       : 0)
                   ).toLocaleString() || "-"
                 }}

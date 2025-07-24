@@ -252,6 +252,7 @@
 import { ref, onMounted, reactive, computed } from "vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
+import { storeToRefs } from 'pinia';
 import { notification, message } from "ant-design-vue";
 import {
   EyeOutlined,
@@ -325,6 +326,8 @@ const selectedRows = ref<any[]>([]);
 
 const handleChange = (info: UploadChangeParam): void => {
   const status = info.file.status;
+  if (status !== "uploading") {
+  }
   if (status === "done") {
     message.success(`${info.file.name} file uploaded successfully.`);
   } else if (status === "error") {
@@ -438,6 +441,15 @@ const gotoImportExcel = (): void => {
   router.push({ name: "import-excel" });
 };
 
+const handleExport = async (): Promise<void> => {
+  await exportStore.exportExcel({
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+    status: "pending",
+    query: "",
+  });
+};
+
 function handleUpload(): void {
   ImportExcel();
 }
@@ -462,6 +474,7 @@ const ImportExcel = async (): Promise<void> => {
       });
     }
   } catch (e) {
+    console.error("Error importing Excel file:", e);
     notification.error({
       message: "ຜິດພາດ!",
       description: "ເກີດຂໍ້ຜິດພາດໃນການນໍາເຂົ້າໄຟລ໌",
@@ -483,7 +496,7 @@ const exportTemplate = async (): Promise<void> => {
       });
     }
   } catch (e) {
-
+    console.error("Error downloading the Excel template:", e);
     notification.error({
       message: "ຜິດພາດ!",
       description: "ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template",
@@ -534,6 +547,14 @@ const ConfirmDelete = async (id: any, items: any): Promise<void> => {
   billId.value = id;
 };
 
+const billRef = ref<HTMLElement | null>(null);
+const PrintBill = async (id: any, items: any): Promise<void> => {
+  billId.value = id;
+  if (!billRef.value) {
+    return;
+  }
+};
+
 const componentRef = ref();
 const { handlePrint } = useVueToPrint({
   content: componentRef,
@@ -547,6 +568,10 @@ const deleteItemOption = async (): Promise<void> => {
   } else {
     await deleteItem();
   }
+};
+
+const ImportExcelModal = (): void => {
+  isModalImportExcel.value = true;
 };
 
 const Cancel = (): void => {
@@ -632,26 +657,6 @@ const deleteItems = async (): Promise<void> => {
   } finally {
     state.loading = false;
   }
-};
-
-const handleUpdate = async (): Promise<void> => {
-  // Refresh the list after successful update
-  await outboundStore.fetchOutboundData({
-    status: "pending",
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-  });
-  
-  // Close the modal
-  openDrawer.value = false;
-  selectedParcel.value = "";
-  
-  notification.success({
-    message: "ສຳເລັດ!",
-    description: "ອັບເດດຂໍ້ມູນສຳເລັດແລ້ວ",
-    placement: "topRight",
-    duration: 3,
-  });
 };
 
 onMounted(async () => {

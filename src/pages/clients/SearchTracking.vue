@@ -1,7 +1,7 @@
 <template>
   <!-- Tracking Parcel -->
   <section
-    class="w-full flex flex-col items-center justify-center py-10 bg-gradient-to-b from-[#fff0f0] to-white px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4"
+    class="w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#fff0f0] to-white px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4"
   >
     <div class="text-center mb-6">
       <h2 class="text-3xl font-bold text-[#E60012] mb-2">
@@ -18,9 +18,17 @@
       />
       <button
         @click="onSearch"
-        class="absolute top-2 right-3 h-10 px-6 rounded-xl bg-[#E60012] !text-white font-semibold text-base shadow hover:bg-[#c2000f] transition"
+        :disabled="loading"
+        class="absolute top-2 right-3 h-10 px-6 rounded-xl bg-[#E60012] !text-white font-semibold text-base shadow hover:bg-[#c2000f] transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        ຄົ້ນຫາພັດສະດຸ
+        <span v-if="loading" class="flex items-center">
+          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          ກຳລັງຄົ້ນຫາ...
+        </span>
+        <span v-else>ຄົ້ນຫາພັດສະດຸ</span>
       </button>
     </div>
   </section>
@@ -28,12 +36,31 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useTracking } from "@/composables/useTracking";
 
+const router = useRouter();
 const trackingNumber = ref("");
 
-function onSearch() {
-  // Implement your search logic here
-  alert(`Searching for: ${trackingNumber.value}`);
+// Use the tracking composable
+const { loading, fetchTracking } = useTracking();
+
+async function onSearch() {
+  try {
+    const result = await fetchTracking(trackingNumber.value);
+    
+    if (result) {
+      // Navigate to Parcel page with tracking data and search query
+      router.push({
+        name: 'parcel', // Make sure this matches your route name
+        query: {
+          search: trackingNumber.value.trim(),
+        }
+      });
+    }
+  } catch (error) {
+    // Error is already handled in useTracking composable
+  }
 }
 </script>
 

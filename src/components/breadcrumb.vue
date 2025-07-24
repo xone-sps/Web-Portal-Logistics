@@ -33,7 +33,7 @@ const breadcrumbMap: Record<string, string> = {
   "/parcel/outbound/detail": "ລາຍລະອຽດ ພັດສະດຸຂາອອກ",
   "/parcel/inbound/detail": "ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ",
  "/": "ໜ້າຫຼັກ",
-  "/parcel": "ພັດສະດຸ",
+  "/parcel": "ພັດສະດຸ ",
 };
 
 // ✅ Generate breadcrumbs dynamically

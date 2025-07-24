@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref, onMounted } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useTracking } from "@/composables/useTracking";
 import {
   UnorderedListOutlined,
   CloseCircleFilled,
@@ -23,12 +24,103 @@ interface Parcel {
 }
 
 const router = useRouter();
-const trackingNumber = ref("52202014");
+const route = useRoute();
+const trackingNumber = ref("");
+const parcels = ref<Parcel[]>([]);
 
-function onSearch() {
-  // Implement your search logic here
-  alert(`Searching for: ${trackingNumber.value}`);
+// Use the tracking composable
+const { 
+  loading, 
+  fetchTracking,
+  getStatusColor: getComposableStatusColor,
+  getStatusText: getComposableStatusText,
+  getProgressFromState: getComposableProgress,
+  formatDate: composableFormatDate
+} = useTracking();
+
+// Search for tracking data using the composable
+async function onSearch() {
+  console.log("Search triggered with trackingNumber:", trackingNumber.value);
+  
+  if (!trackingNumber.value.trim()) {
+    console.log("No tracking number provided");
+    return;
+  }
+
+  try {
+    console.log("Calling fetchTracking...");
+    const result = await fetchTracking(trackingNumber.value.trim());
+    console.log("fetchTracking result:", result);
+    
+    if (result) {
+      console.log("Transforming and displaying data...");
+      transformAndDisplayData(result);
+    } else {
+      console.log("No result from fetchTracking");
+      parcels.value = [];
+    }
+  } catch (error) {
+    console.error("Search error:", error);
+    // Error is already handled in useTracking composable
+    parcels.value = [];
+  }
 }
+
+// Transform API data to display format
+function transformAndDisplayData(apiData: any) {
+  console.log("transformAndDisplayData called with:", apiData);
+  const transformedData: Parcel[] = [];
+  
+  if (apiData.shipment_info) {
+    console.log("Found shipment_info:", apiData.shipment_info);
+    const shipment = apiData.shipment_info;
+    const lastEvent = apiData.tracking_events?.[apiData.tracking_events.length - 1];
+    
+    // Get status information from the latest tracking event
+    const currentMessage = lastEvent?.message || shipment.status;
+    const statusForMapping = currentMessage || lastEvent?.delivery_state;
+    
+    transformedData.push({
+      status: shipment.status,
+      statusColor: getComposableStatusColor(shipment.status),
+      statusText: getComposableStatusText(shipment.status),
+      date: composableFormatDate(lastEvent?.date || shipment.pickup_date),
+      code: shipment.bill_number,
+      name: shipment.parcel_name || shipment.parcel_category_name || "ພັດສະດຸ",
+      from: `${shipment.from_branch_prefix || ''} - ${shipment.from_branch}`.trim(),
+      to: `${shipment.destination_branch_prefix || ''} - ${shipment.destination_branch}`.trim(),
+      cod: shipment.shipment_pay_type === 'destination_freight_fees' 
+        ? `COD ${shipment.total_price?.toLocaleString()} ${shipment.freight_currency?.toUpperCase()}` 
+        : null,
+      codColor: "text-red-500",
+      icon: "/icons/box_parcel.svg",
+      progress: getComposableProgress(shipment.status)
+    });
+  } else {
+    console.log("No shipment_info found, using fallback");
+    // Fallback for unexpected data structure
+    transformedData.push({
+      status: "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້",
+      statusColor: "bg-gray-50 text-gray-600",
+      statusText: "ບໍ່ຮູ້ສະຖານະ",
+      date: new Date().toLocaleDateString(),
+      code: trackingNumber.value,
+      name: "ພັດສະດຸ",
+      from: "ບໍ່ລະບຸ",
+      to: "ບໍ່ລະບຸ",
+      cod: null,
+      codColor: "text-red-500",
+      icon: "/icons/box_parcel.svg",
+      progress: 0
+    });
+  }
+  
+  console.log("Transformed data:", transformedData);
+  console.log("Setting parcels.value to:", transformedData);
+  parcels.value = transformedData;
+  console.log("parcels.value is now:", parcels.value);
+}
+
 const parcelDetail = (code: string) => {
   router.push({
     name: "parcelDetail",
@@ -36,72 +128,71 @@ const parcelDetail = (code: string) => {
   });
 };
 
-const parcels = ref<Parcel[]>([
-  {
-    status: "ຈັດສົ່ງສຳເລັດ",
-    statusColor: "bg-green-100 text-green-600",
-    statusText: "ສຳເລັດແລ້ວ",
-    date: "17/05/2024 | 14:23",
-    code: "VTE1827363724",
-    name: "ອຸປະກອນເສີມໂທລະສັບ/ຄອມ",
-    from: "0013VTE - ທົ່ງສາງນາງ",
-    to: "0171VTE - ສີບຸນທອງ",
-    cod: "COD 120,000 LAK",
-    codColor: "text-red-500",
-    icon: "/icons/box_parcel.svg",
-    progress: 100,
-  },
-  {
-    status: "ລອດສາຍປາຍທາງ 10 ນີ້",
-    statusColor: "bg-green-50 text-green-600",
-    statusText: "ລໍຖ້າສົ່ງ",
-    date: "17/05/2024 | 14:23",
-    code: "VTE1827363724",
-    name: "ພັດສະດຸ 002",
-    from: "0013VTE - ທົ່ງສາງນາງ",
-    to: "0171VTE - ສີບຸນທອງ",
-    cod: "COD 120,000 LAK",
-    codColor: "text-red-500",
-    icon: "/icons/box_parcel.svg",
-    progress: 80,
-  },
-  {
-    status: "ກຳລັງຈັດສົ່ງ",
-    statusColor: "bg-orange-50 text-orange-500",
-    statusText: "ກຳລັງຈັດສົ່ງ",
-    date: "17/05/2024 | 14:23",
-    code: "VTE1827363724",
-    name: "ອຸປະກອນເສີມໂທລະສັບ/ຄອມ",
-    from: "0013VTE - ທົ່ງສາງນາງ",
-    to: "0171VTE - ສີບຸນທອງ",
-    cod: null,
-    codColor: "text-red-500",
-    icon: "/icons/box_parcel.svg",
-    progress: 50,
-  },
-  {
-    status: "ພັດສະດຸຮອດແລ້ວ",
-    statusColor: "bg-red-50 text-red-500",
-    statusText: "ຮັບແລ້ວ",
-    date: "17/05/2024 | 14:23",
-    code: "VTE1827363724",
-    name: "ອຸປະກອນເສີມໂທລະສັບ/ຄອມ",
-    from: "0013VTE - ທົ່ງສາງນາງ",
-    to: "0171VTE - ສີບຸນທອງ",
-    cod: null,
-    codColor: "text-red-500",
-    icon: "/icons/box_parcel.svg",
-    progress: 100,
-  },
-]);
+// Handle incoming data from SearchTracking page
+onMounted(async () => {
+  // Check if we have search query and data from navigation
+  const searchQuery = route.query.search as string;
+  const searchData = route.query.data as string;
+  
+  if (searchQuery) {
+    trackingNumber.value = searchQuery;
+    // If we have a search query but no data, fetch it
+    if (!searchData) {
+      try {
+        const result = await fetchTracking(searchQuery);
+        if (result) {
+          transformAndDisplayData(result);
+        }
+      } catch (error) {
+        console.error("Error fetching search data:", error);
+        loadDefaultData();
+      }
+    }
+  }
+  
+  if (searchData) {
+    try {
+      const parsedData = JSON.parse(searchData);
+      transformAndDisplayData(parsedData);
+    } catch (error) {
+      console.error("Error parsing search data:", error);
+      loadDefaultData();
+    }
+  } else if (!searchQuery) {
+    // Load default/demo data if no search data or query provided
+    loadDefaultData();
+  }
+});
+
+// Load default demo data
+function loadDefaultData() {
+  parcels.value = [
+    {
+      status: "ກຳລັງຈັດສົ່ງ",
+      statusColor: "bg-orange-50 text-orange-500",
+      statusText: "ກຳລັງຈັດສົ່ງ",
+      date: new Date().toLocaleDateString(),
+      code: "DEMO001",
+      name: "ພັດສະດຸຕົວຢ່າງ",
+      from: "VTE - ວຽງຈັນ",
+      to: "LPB - ຫລວງພະບາງ",
+      cod: null,
+      codColor: "text-red-500",
+      icon: "/icons/box_parcel.svg",
+      progress: 70
+    }
+  ];
+}
 </script>
 
 <template>
-  <div class="flex mx-auto left-8">
+  <!-- <div class="flex mx-auto left-8">
     <Breadcrumb />
-  </div>
-
-  <div class="w-full flex flex-col items-center justify-center">
+  </div> -->
+<section
+    class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4"
+  >
+  <div class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-4 sm:py-2 md:py-6 lg:py-4">
     <div class="text-center mb-6">
       <h2 class="text-3xl font-bold text-[#E60012] mb-2">
         ພວກເຮົາຈະ <span class="text-[#E60012]">ຂົນສົ່ງ</span>
@@ -118,14 +209,22 @@ const parcels = ref<Parcel[]>([
       <!-- Close icon: set right-24 to place it before the button -->
       <CloseCircleFilled
         v-if="trackingNumber"
-        class="absolute top-4 right-32 h-10 w-10 flex items-center justify-center !text-gray-400 text-xl cursor-pointer"
+        class="absolute top-2 right-34 h-10 w-10 flex items-center justify-center !text-gray-400 text-xl cursor-pointer"
         @click="trackingNumber = ''"
       />
       <button
         @click="onSearch"
-        class="absolute top-2 right-3 h-10 px-6 rounded-xl bg-[#E60012] !text-white font-semibold text-base shadow hover:bg-[#c2000f] transition"
+        :disabled="loading"
+        class="absolute top-2 right-3 h-10 px-6 rounded-xl bg-[#E60012] !text-white font-semibold text-base shadow hover:bg-[#c2000f] transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        ຄົ້ນຫາພັດສະດຸ
+        <span v-if="loading" class="flex items-center">
+          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          ກຳລັງຄົ້ນຫາ...
+        </span>
+        <span v-else>ຄົ້ນຫາພັດສະດຸ</span>
       </button>
     </div>
   </div>
@@ -314,4 +413,5 @@ const parcels = ref<Parcel[]>([
       </a-card>
     </div>
   </div>
+</section>
 </template>
