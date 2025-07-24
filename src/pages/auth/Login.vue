@@ -65,9 +65,9 @@
 
         <!-- Forgot Password & Register -->
         <div class="text-center mt-4">
-          <a class="!text-blue-500 cursor-pointer">ລືມລະຫັດຜ່ານ?</a>
+          <span class="text-gray-600">ຍັງບໍ່ທັນມີບັນຊີ ?</span>
           <span class="!mx-2 text-gray-400">|</span>
-          <a class="!text-blue-500 cursor-pointer">ສະໝັກສະມາຊິກ</a>
+          <a class="!text-red-600 cursor-pointer" href="/register">ສະໝັກສະມາຊິກ</a>
         </div>
       </div>
     </div>

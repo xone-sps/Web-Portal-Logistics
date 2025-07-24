@@ -1,8 +1,10 @@
 import { RouteRecordRaw } from "vue-router";
 import ClientLayout from "@/layouts/ClientLayout.vue";
+import AuthLayout from "@/layouts/AuthLayout.vue";
 import Home from "@/pages/HomeView.vue";
 import Parcel from "@/pages/clients/Parcel.vue";
 import ParcelDetail from "@/pages/clients/TrackingDetail.vue";
+import Register from "@/pages/clients/Register.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
@@ -13,7 +15,7 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "home",
                 component: Home,
-                meta: {title: "Dashboard", description: "ສະຖິຕິພາບລວມການເຄື່ອນໄຫວພັດສະດຸຂອງທ່ານ" },
+                meta: {title: "Home", description: "HAL Logistics" },
             },
         ],
     }, 
@@ -32,6 +34,18 @@ export const clientRoutes: RouteRecordRaw[] = [
                 name: "parcelDetail",
                 component: ParcelDetail,
                 meta: {title: "Parcel", description: "ຕິດຕາມພັດສະດຸ" },
+            },
+        ],
+    }, 
+        {
+        path: "/register",
+        component: AuthLayout,
+        children: [
+            {
+                path: "",
+                name: "register",
+                component: Register,
+                meta: {title: "Register", description: "ສະໝັກສະມາຊິກ" },
             },
         ],
     }, 
