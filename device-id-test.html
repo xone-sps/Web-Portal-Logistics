@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device ID Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .info-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+        }
+        .device-id {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .reset-btn {
+            background: #dc3545;
+        }
+        .reset-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🆔 Device ID Test</h1>
+        <p>This page tests the device ID functionality that will be used in your HAL Portal app.</p>
+        
+        <div id="deviceInfo">
+            <!-- Device info will be populated here -->
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <button onclick="refreshInfo()">🔄 Refresh Info</button>
+            <button onclick="resetDeviceId()" class="reset-btn">🗑️ Reset Device ID</button>
+            <button onclick="testConsole()">📝 Log to Console</button>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 4px;">
+            <strong>✅ How to verify:</strong>
+            <ol>
+                <li>Check that the Device ID is in UUID v4 format</li>
+                <li>Refresh the page - Device ID should stay the same</li>
+                <li>Click "Reset Device ID" - Should generate a new one</li>
+                <li>Open browser console (F12) to see detailed logs</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Device ID utility functions (copied from your deviceInfo.ts)
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function getDeviceId() {
+            const existingDeviceId = localStorage.getItem('hal_device_id');
+            if (existingDeviceId) {
+                return existingDeviceId;
+            }
+
+            // Generate new UUID v4 if none exists
+            const uuid = generateUUIDv4();
+            localStorage.setItem('hal_device_id', uuid);
+            console.log('🆔 Generated new device ID:', uuid);
+            
+            return uuid;
+        }
+
+        function resetDeviceId() {
+            localStorage.removeItem('hal_device_id');
+            return getDeviceId();
+        }
+
+        function getDeviceInfo() {
+            return {
+                deviceId: getDeviceId(),
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                language: navigator.language,
+                cookieEnabled: navigator.cookieEnabled,
+                onLine: navigator.onLine,
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        function logDeviceInfo() {
+            const info = getDeviceInfo();
+            console.log('📱 Device Information:', info);
+            return info;
+        }
+
+        // UI functions
+        function displayDeviceInfo() {
+            const info = getDeviceInfo();
+            const container = document.getElementById('deviceInfo');
+            
+            container.innerHTML = `
+                <div class="info-item">
+                    <strong>Device ID:</strong><br>
+                    <span class="device-id">${info.deviceId}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Platform:</strong> ${info.platform}
+                </div>
+                <div class="info-item">
+                    <strong>Language:</strong> ${info.language}
+                </div>
+                <div class="info-item">
+                    <strong>Online Status:</strong> ${info.onLine ? 'Online' : 'Offline'}
+                </div>
+                <div class="info-item">
+                    <strong>Cookies Enabled:</strong> ${info.cookieEnabled ? 'Yes' : 'No'}
+                </div>
+                <div class="info-item">
+                    <strong>Timestamp:</strong> ${info.timestamp}
+                </div>
+                <div class="info-item">
+                    <strong>User Agent:</strong><br>
+                    <small>${info.userAgent}</small>
+                </div>
+            `;
+        }
+
+        function refreshInfo() {
+            displayDeviceInfo();
+            console.log('🔄 Device info refreshed');
+        }
+
+        function resetDeviceId() {
+            const oldId = getDeviceId();
+            const newId = resetDeviceId();
+            console.log('🔄 Device ID reset:', { old: oldId, new: newId });
+            displayDeviceInfo();
+        }
+
+        function testConsole() {
+            logDeviceInfo();
+            alert('Check the browser console (F12) for detailed device information logs');
+        }
+
+        // UUID validation
+        function validateUUID(uuid) {
+            const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+            return uuidPattern.test(uuid);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            displayDeviceInfo();
+            
+            const deviceId = getDeviceId();
+            const isValidUUID = validateUUID(deviceId);
+            
+            console.log('🧪 Device ID Validation:');
+            console.log('Device ID:', deviceId);
+            console.log('Is valid UUID v4:', isValidUUID);
+            
+            if (!isValidUUID) {
+                console.warn('⚠️ Generated device ID is not a valid UUID v4 format');
+            } else {
+                console.log('✅ Device ID is valid UUID v4 format');
+            }
+        });
+    </script>
+</body>
+</html>
