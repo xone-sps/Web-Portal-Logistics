@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { watchEffect, ref, computed } from "vue";
-import { useRoute,useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import Breadcrumb from "@/components/breadcrumb.vue";
 import Barcode from "@/components/barcode.vue";
+import TrackingView from "@/components/modals/TrackingView.vue";
 import logo from "@/assets/images/logo.png";
 import html2canvas from "html2canvas";
 import {
@@ -12,10 +13,12 @@ import {
   WhatsAppOutlined,
   LinkOutlined,
   SaveOutlined,
+  EyeOutlined,
 } from "@ant-design/icons-vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 
 const billRef = ref<HTMLElement | null>(null);
+const showTrackingDrawer = ref(false);
 
 const inboundStore = useInboundParcelStore();
 const route = useRoute();
@@ -80,6 +83,11 @@ const latestIndex = computed(() => {
       : maxIndex;
   }, 0);
 });
+
+// Function to open tracking drawer
+const openTrackingDrawer = () => {
+  showTrackingDrawer.value = true;
+};
 </script>
 
 <template>
@@ -146,6 +154,9 @@ const latestIndex = computed(() => {
             </div>
           </div>
           <div class="flex justify-end py-2">
+            <a @click="openTrackingDrawer" class="!mr-3 cursor-pointer">
+              <EyeOutlined class="text-2xl !text-blue-600" title="View Details" />
+            </a>
            <!-- <a @click="saveBill" target="_blank" rel="noopener" class="!mr-3">
           <SaveOutlined class="text-2xl !text-gray-600" />
         </a> -->
@@ -277,20 +288,22 @@ const latestIndex = computed(() => {
             >
               <div class="!flex !flex-col !items-start min-w-[120px]">
                 <!-- Move Date and Time to Left -->
-                <span class="text-sm font-semibold text-gray-800">{{
-                  item.date
-                }}</span>
+                <span class="text-sm font-semibold text-gray-800">
+                                    {{ item.message }}
+                </span>
               </div>
 
               <div>
-                <div class="font-semibold text-gray-800">
+                <!-- <div class="font-semibold text-gray-800">
                   {{ item.place }}
                   <span v-if="index === latestIndex" class="ml-1 text-green-500"
                     >●</span
                   >
-                </div>
+                </div> -->
                 <div class="text-sm text-gray-600">
-                  {{ item.message }}
+                                    {{
+                  item.date
+                }}
                 </div>
               </div>
             </a-timeline-item>
@@ -299,6 +312,14 @@ const latestIndex = computed(() => {
       </div>
     </div>
   </div>
+
+  <!-- Tracking Details Drawer -->
+  <TrackingView
+    v-model="showTrackingDrawer"
+    title="ລາຍລະອຽດພັດສະດຸ"
+    :parcel-data="inboundStore.shipmentInfo"
+    :tracking-events="inboundStore.trackingEvent"
+  />
 </template>
 <style scoped>
 .bill-capture * {

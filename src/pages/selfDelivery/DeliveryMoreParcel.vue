@@ -65,13 +65,13 @@
               </a-button>
               <a-button
                 type="primary"
-                class="!bg-blue-400 !text-white"
+                class="!bg-green-600 !text-white"
                 @click="gotoImportExcel"
               >
                 <FileExcelOutlined
                   class="!text-white text-l cursor-pointer pr-1"
                 />
-                ນໍາຂໍ້ມູນເຂົ້າ
+                ຝາກຫຼາຍພັດສະດຸ
               </a-button>
             </div>
           </div>
@@ -112,11 +112,11 @@
           <template #bodyCell="{ column, record }">
             <!-- Customize Detail Column -->
             <template v-if="column.key === 'action'">
-              <a-button type="link" @click="viewDetails(record.shipment_number)">
-                <EyeOutlined class="text-[#16A34A] text-xl cursor-pointer" />
+              <a-button type="link" @click="openTrackingEvent(record.shipment_number)" class="!px-2">
+                <EyeOutlined class="!text-green-600 text-lg cursor-pointer" />
               </a-button>
-              <a-button type="link" @click="deleteItem(record.id, false)">
-                <DeleteOutlined class="!text-red-500 text-xl cursor-pointer" />
+              <a-button type="link" @click="deleteItem(record.id, false)" class="!px-2">
+                <DeleteOutlined class="!text-red-500 text-lg cursor-pointer" />
               </a-button>
             </template>
           </template>
@@ -200,6 +200,13 @@
   <!-- Use the modal component -->
   <AddMoreParcel v-model="openDrawer" title="ເພີ່ມລາຍການພັດສະດຸ">
   </AddMoreParcel>
+  <ViewTracking 
+    v-model="openTracking" 
+    title="ລາຍລະອຽດການຕິດຕາມ"
+    :parcel-data="outboundStore.shipmentInfo"
+    :tracking-events="outboundStore.trackingEvent"
+    debug
+  />
 </template>
 
 <script setup lang="ts">
@@ -219,6 +226,7 @@ import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 import { notification } from "ant-design-vue";
 import empty_box from "@/assets/icons/empty.svg";
 import AddMoreParcel from "@/components/modals/AddParcelModal.vue";
+import ViewTracking from "@/components/modals/TrackingView.vue";
 import { useUserStore } from "@/stores/useUserStore";
 import dayjs, { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
@@ -227,6 +235,7 @@ import { formatDate } from "@/utils/format";
 const formRef = ref();
 const isModalOpen = ref(false);
 const openDrawer = ref(false);
+const openTracking = ref(false);
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
 const userStore = useUserStore();
@@ -304,9 +313,38 @@ const columns = [
   {
     title: "ຈັດການຂໍ້ມູນ",
     key: "action",
+    width:"140px",
     align: "center",
   },
 ];
+const openTrackingEvent = async (trackingNumber: string) => {
+  try {
+    console.log('Opening tracking for:', trackingNumber);
+    if (trackingNumber) {
+      // Fetch tracking data for the specific parcel
+      await outboundStore.fetchTrackingParcel(trackingNumber);
+      console.log('Tracking data:', outboundStore.trackingEvent);
+      console.log('Shipment info:', outboundStore.shipmentInfo);
+      openTracking.value = true;
+    } else {
+      notification.warning({
+        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
+        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
+  } catch (error) {
+    console.error('Error fetching tracking data:', error);
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ບໍ່ສາມາດດຶງຂໍ້ມູນການຕິດຕາມໄດ້",
+      placement: "topRight",
+      duration: 3,
+    });
+  }
+};
+
 const openAddModal = () => {
   openDrawer.value = true;
 };

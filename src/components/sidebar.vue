@@ -56,8 +56,8 @@
           </router-link>
         </a-menu-item>
 
-        <a-menu-item key="/self-service/one-parcel">
-          <router-link to="/self-service/one-parcel" class="flex items-center gap-2">
+        <a-menu-item key="/self-service">
+          <router-link to="/self-service/multiple-parcel" class="flex items-center gap-2">
             <img :src="self_delivery" alt="Self Delivery" class="w-6 h-6"/>
             <span v-if="!collapsed" class="text-menu">ຝາກເຄື່ອງເອງ</span>
           </router-link>
@@ -150,16 +150,21 @@ watchEffect(() => {
   } else if (path.startsWith("/parcel/inbound")) {
     selectedKeys.value = ["/parcel/inbound"];
   } else if (path.startsWith("/profile")) {
-    selectedKeys.value = ["/profile"];
-  }
-  else {
-    selectedKeys.value = ["/"];
+    selectedKeys.value = ["profile"];
+  } else if (path.startsWith("/address")) {
+    selectedKeys.value = ["address"];
+  } else if (path.startsWith("/change-password")) {
+    selectedKeys.value = ["change-password"];
+  } else if (path === "/dashboard") {
+    selectedKeys.value = ["/dashboard"];
+  } else {
+    selectedKeys.value = [path];
   }
 });
 
 const selfDelivery = () =>{
   router.push({
-    name: "one-parcel",
+    name: "multiple-parcel",
   });
 }
 </script>

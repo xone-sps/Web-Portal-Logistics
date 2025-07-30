@@ -41,7 +41,7 @@
             @click="gotoImportExcel"
           >
             <FileExcelOutlined class="!mr-1" />
-            Import Excel
+            ຝາກຫຼາຍພັດສະດຸ
           </a-button>
           <a-button
             type="primary"
@@ -50,7 +50,7 @@
             :loading="exportStore.isExportTemplate"
           >
             <FileExcelOutlined class="!mr-1" />
-            Export Template
+            ຟອມສ້າງຂໍ້ມູນ
           </a-button>
         </div>
       </div>

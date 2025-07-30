@@ -142,25 +142,25 @@ export const userRoutes: RouteRecordRaw[] = [
                         path: "multiple-parcel", // ✅ Correct relative path
                         name: "multiple-parcel",
                         component: DeliveryMoreParcel,
-                        meta: {requiresAuth: true, title: "ຝາກເຄື່ອງເອງ - ຝາກຫຼາຍພັດສະດຸ", description: "" },
+                        meta: {requiresAuth: true, title: "ຝາກເຄື່ອງເອງ", description: "" },
                     },
                     {
                         path: "my-parcel", // ✅ Correct relative path
                         name: "my-parcel",
                         component: MyParcel,
-                        meta: {requiresAuth: true, title: "ຝາກເຄື່ອງເອງ", description: "" },
+                        meta: {requiresAuth: true, title: "ຝາກເຄື່ອງເອງ - ບິນສ້າງເອງ", description: "" },
                     },
                     {
                         path: "import-excel", // ✅ Correct relative path
                         name: "import-excel",
                         component: ImportExcel,
-                        meta: {requiresAuth: true, title: "Import Excel", description: "" },
+                        meta: {requiresAuth: true, title: "ເພີ່ມໄຟລຂໍ້ມູນ (Excel)", description: "" },
                     },
                     {
                         path: "import-excel/upload-preview", // ✅ Correct relative path
                         name: "import-excel-preview",
                         component: ImportPreview,
-                        meta: {requiresAuth: true, title: "Import Excel Preview", description: "" },
+                        meta: {requiresAuth: true, title: "ກວດສອບຂໍ້ມູນກ່ອນອັບໂຫລດ", description: "" },
                     },
                     {
                         path: "import-excel/upload-success", // ✅ Correct relative path

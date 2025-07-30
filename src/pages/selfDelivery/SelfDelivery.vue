@@ -65,14 +65,8 @@
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-2 mt-4">
-          <a-form-item label="ຊື່" name="receiverName" class="!mr-2">
-            <a-input
-              placeholder="ຊື່ຜູ້ຮັບ"
-              v-model:value="form.receiverName"
-            />
-          </a-form-item>
 
-          <a-form-item label="ເບີໂທ" name="receiverPhone">
+                    <a-form-item label="ເບີໂທ" name="receiverPhone">
             <a-input-group compact>
               <!-- Prefix Select -->
               <a-form-item-rest>
@@ -91,6 +85,13 @@
               />
             </a-input-group>
           </a-form-item>
+          <a-form-item label="ຊື່" name="receiverName" class="!mr-2">
+            <a-input
+              placeholder="ຊື່ຜູ້ຮັບ"
+              v-model:value="form.receiverName"
+            />
+          </a-form-item>
+
 
           <a-form-item label="ທີ່ຢູ່ຜູ້ຮັບ" name="receiverAddress">
             <a-input
