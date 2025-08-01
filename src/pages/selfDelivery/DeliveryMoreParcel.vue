@@ -6,26 +6,11 @@
         <div class="flex justify-between items-center">
           <!-- Sender Info -->
           <div class="flex items-center gap-3">
-            <!-- Avatar -->
-            <a-avatar size="small" class="!bg-red-500 text-white font-bold"
-              >S</a-avatar
-            >
-            <!-- Name and Edit Option -->
+            <a-avatar size="small" class="!bg-red-500 text-white font-bold">S</a-avatar>
             <div class="flex items-center gap-2">
               <p class="text-lg font-semibold">ຜູ້ສົ່ງ</p>
-              <!-- <span class="text-blue-500 cursor-pointer flex items-center">
-                <EditOutlined class="!mr-1" /> ແກ້ໄຂຂໍ້ມູນ
-              </span> -->
             </div>
           </div>
-          <!-- Save Button -->
-          <!-- <a-button
-            type="default"
-            class="!flex !items-center !gap-2 !bg-gray-100"
-          >
-            <SaveOutlined />
-            <span>ບັນທຶກໄວ້</span>
-          </a-button> -->
         </div>
 
         <!-- Sender Details -->
@@ -108,6 +93,7 @@
           :data-source="outboundStore.outboundList"
           :pagination="false"
           :locale="{ emptyText: $emptyText() }"
+          :loading="outboundStore.loading"
         >
           <template #bodyCell="{ column, record }">
             <!-- Customize Detail Column -->
@@ -136,31 +122,13 @@
         </div>
       </a-card>
     </div>
-    <!-- Print Options -->
-    <!-- <a-card class="mb-4">
-      <h3 class="text-lg font-semibold">ປິ້ນ</h3>
-      <div class="flex gap-4 mt-4">
-        <a-button>Web View</a-button>
-        <a-button>Mobile Printer</a-button>
-      </div>
-    </a-card> -->
     <div class="flex justify-between items-center">
-      <!-- Remark Info -->
       <div class="flex items-center gap-3">
         <p>
           <span class="text-red-500">ໝາຍເຫດ: </span>
           ຄ່າບໍລິການແມ່ນຕ້ອງອ້າງອີງຕາມການຄິດໄລ່ຕົວຈິງຂອງພະນັກງານຮຸ່ງອາລຸນ
         </p>
       </div>
-      <!-- Save Button -->
-      <!-- <div class="text-right !mt-2">
-        <a-button
-          type="primary"
-          class="!bg-blue-600 !text-white"
-          @click="submitForm"
-          >ປິ້ນບິນ</a-button
-        >
-      </div> -->
     </div>
   </div>
   <a-modal
@@ -202,23 +170,20 @@
   </AddMoreParcel>
   <ViewTracking 
     v-model="openTracking" 
-    title="ລາຍລະອຽດການຕິດຕາມ"
+    title="ລາຍລະອຽດພັດສະດຸ"
     :parcel-data="outboundStore.shipmentInfo"
     :tracking-events="outboundStore.trackingEvent"
-    debug
+  
   />
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
-import { validationRules } from "@/utils/validationRules";
 import {
   EyeOutlined,
-  SaveOutlined,
   PlusOutlined,
   FileExcelOutlined,
   DeleteOutlined,
-  EditOutlined
 } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
@@ -246,23 +211,6 @@ const deleteMore = ref(false);
 const billId = ref("");
 const loading = ref(false);
 const router = useRouter();
-// const form = ref({
-//   senderName: "",
-//   senderPhone: "",
-//   senderAddress: "",
-//   receiverName: "",
-//   receiverPhone: "",
-//   receiverAddress: "",
-//   packageType: "",
-//   selectedServices: [],
-//   originValue: undefined,
-//   destinationValue: undefined,
-//   parcelType: "",
-//   originBranch: [],
-//   parcelCategoryValue: undefined,
-//   parcelDimensions: "",
-//   weight: "",
-// });
 const columns = [
   { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
   {
@@ -313,18 +261,14 @@ const columns = [
   {
     title: "ຈັດການຂໍ້ມູນ",
     key: "action",
-    width:"140px",
+    width: "140px",
     align: "center",
   },
 ];
 const openTrackingEvent = async (trackingNumber: string) => {
   try {
-    console.log('Opening tracking for:', trackingNumber);
     if (trackingNumber) {
-      // Fetch tracking data for the specific parcel
       await outboundStore.fetchTrackingParcel(trackingNumber);
-      console.log('Tracking data:', outboundStore.trackingEvent);
-      console.log('Shipment info:', outboundStore.shipmentInfo);
       openTracking.value = true;
     } else {
       notification.warning({
@@ -335,7 +279,6 @@ const openTrackingEvent = async (trackingNumber: string) => {
       });
     }
   } catch (error) {
-    console.error('Error fetching tracking data:', error);
     notification.error({
       message: "ຜິດພາດ!",
       description: "ບໍ່ສາມາດດຶງຂໍ້ມູນການຕິດຕາມໄດ້",
@@ -360,25 +303,6 @@ const gotoImportExcel = () => {
   router.push({ name: "import-excel" });
 };
 
-const rules = ref(validationRules); // Assign imported rules
-const submitForm = async () => {
-  try {
-    await formRef.value.validate();
-    notification.success({
-      message: "ສຳເລັດ!",
-      description: "ຂໍ້ມູນຂອງທ່ານຖືກບັນທຶກສຳເລັດ",
-      placement: "topRight", // Show at top right
-      duration: 5, // Auto close in 5 seconds
-    });
-  } catch (error) {
-    notification.error({
-      message: "ຜິດພາດ!",
-      description: "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
-      placement: "topRight", // Show at top right
-      duration: 5, // Auto close in 5 seconds
-    });
-  }
-};
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
     status: "pending",
@@ -386,11 +310,13 @@ onMounted(async () => {
     endDate: formatDate(endDate.value),
   });
 });
+
 const deleteItem = async (id: any, items: any) => {
   isModalOpen.value = true;
   deleteMore.value = items;
   billId.value = id;
 };
+
 const ConfirmDelete = async () => {
   loading.value = true;
   try {
@@ -401,8 +327,8 @@ const ConfirmDelete = async () => {
     notification.success({
       message: "ສຳເລັດ!",
       description: response.data.message,
-      placement: "topRight", // Show at top right
-      duration: 3, // Auto close in 5 seconds
+      placement: "topRight",
+      duration: 3,
     });
     await outboundStore.fetchOutboundData({
       status: "pending",
@@ -411,27 +337,23 @@ const ConfirmDelete = async () => {
     });
     isModalOpen.value = false;
   } catch (error) {
-    // Show error notification if delete fails
     notification.error({
       message: "ຜິດພາດ!",
       description:
         error.response?.data?.message ||
         "An error occurred while deleting the item.",
       placement: "topRight",
-      duration: 5, // Auto close in 5 seconds
+      duration: 5,
     });
   } finally {
     loading.value = false;
   }
 };
-const viewDetails = (trackingId: string) => {
-  router.push({ name: "parcel-detail", params: { trackingId } });
-};
 </script>
 
 <style scoped>
 .custom-avatar {
-  font-size: 14px !important; /* Adjust icon size */
+  font-size: 14px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -443,7 +365,6 @@ const viewDetails = (trackingId: string) => {
 }
 
 .arrow-button {
-  /*height: 40px;*/
   margin-top: 6px;
   padding: 0px 16px;
   border-radius: 40%;

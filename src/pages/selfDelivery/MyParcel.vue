@@ -137,9 +137,9 @@
             <a-button type="link" @click="Edit(record.shipment_number)" class="!px-2">
               <EditOutlined class="!text-green-600 text-lg cursor-pointer" />
             </a-button>
-              <a-button type="link" @click="viewDetails(record.shipment_number)" class="!px-2">
-              <EyeOutlined class="!text-green-600 text-lg cursor-pointer" />
-            </a-button>
+                 <a-button type="link" @click="openTrackingEvent(record.shipment_number)" class="!px-2">
+                <EyeOutlined class="!text-green-600 text-lg cursor-pointer" />
+              </a-button>
             <a-button type="link" @click="ConfirmDelete(record.id, false)" class="!px-2">
               <DeleteOutlined class="!text-red-500 text-lg cursor-pointer" />
             </a-button>
@@ -160,12 +160,6 @@
       <div class="p-2">
         <div class="flex flex-col items-center text-center p-6">
           <DeleteOutlined class="!text-red-600 text-5xl !mb-4" />
-          <!--          <div class="mt-4 space-y-2 flex justify-between rounded-lg bg-gray-100">-->
-          <!--            <p class="p-3 text-gray-500 text-center">ທ່ານຈະໄດ້ຮັບເຄື່ອງພາຍໃນ</p>-->
-          <!--            <div class="p-3 font-semibold text-center">-->
-          <!--              2-5 ວັນ-->
-          <!--            </div>-->
-          <!--          </div>-->
         </div>
         <div class="flex">
           <a-button
@@ -227,14 +221,6 @@
           >
             Import
           </a-button>
-          <!--          <a-button-->
-          <!--              type="primary"-->
-          <!--              block-->
-          <!--              class="!mt-6 !bg-red-600 !text-white !text-lg w-full !h-10 !mr-2"-->
-          <!--              @click="deleteItemOption"-->
-          <!--          >-->
-          <!--            ລຶບ-->
-          <!--          </a-button>-->
         </div>
       </div>
     </a-modal>
@@ -244,7 +230,13 @@
         @update="handleUpdate"
         title="ແກ້ໄຂລາຍການພັດສະດຸ"
       />
-
+  <ViewTracking 
+    v-model="openTracking" 
+    title="ລາຍລະອຽດພັດສະດຸ"
+    :parcel-data="outboundStore.shipmentInfo"
+    :tracking-events="outboundStore.trackingEvent"
+  
+  />
   </div>
 </template>
 
@@ -252,7 +244,6 @@
 import { ref, onMounted, reactive, computed } from "vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
-import { storeToRefs } from 'pinia';
 import { notification, message } from "ant-design-vue";
 import {
   EyeOutlined,
@@ -265,6 +256,7 @@ import type { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
 import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
+import ViewTracking from "@/components/modals/TrackingView.vue";
 import dayjs from "dayjs";
 import { debounce } from "lodash";
 import type { UploadChangeParam } from "ant-design-vue";
@@ -274,6 +266,7 @@ import PrintBillView from "@/components/Print.vue";
 import { formatDate } from "@/utils/format";
 import EditParcel from "@/components/modals/EditParcelModal.vue";
 
+const openTracking = ref(false);
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
 // Initialize store actions
@@ -338,7 +331,6 @@ const handleChange = (info: UploadChangeParam): void => {
 function handleRemove(): void {
   fileList.value = [];
 }
-
 const onSelectChange = (selectedRowKeys: Key[]) => {
   state.selectedRowKeys = selectedRowKeys;
   selectedRows.value = outboundStore.outboundList.filter((row) =>
@@ -433,8 +425,27 @@ const Edit = async (shipmentNumber: string): Promise<void> => {
   }
 };
 
-const viewDetails = (trackingId: string): void => {
-  router.push({ name: "parcel-detail", params: { trackingId } });
+const openTrackingEvent = async (trackingNumber: string) => {
+  try {
+    if (trackingNumber) {
+      await outboundStore.fetchTrackingParcel(trackingNumber);
+      openTracking.value = true;
+    } else {
+      notification.warning({
+        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
+        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
+  } catch (error) {
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ບໍ່ສາມາດດຶງຂໍ້ມູນການຕິດຕາມໄດ້",
+      placement: "topRight",
+      duration: 3,
+    });
+  }
 };
 
 const gotoImportExcel = (): void => {
@@ -632,11 +643,9 @@ const deleteItems = async (): Promise<void> => {
         duration: 3,
       });
     }
-    // ✅ Remove deleted items from the table
     outboundStore.outboundList = outboundStore.outboundList.filter(
       (item) => !state.selectedRowKeys.includes(item.id)
     );
-    // ✅ Clear selection
     state.selectedRowKeys = [];
     isModalOpen.value = false;
     await outboundStore.fetchOutboundData({

@@ -1,6 +1,6 @@
 <template>
   <a-drawer
-    :visible="modelValue"
+    :open="modelValue"
     :width="680"
     placement="right"
     :closable="false"
@@ -21,7 +21,7 @@
     <div class="">
       <a-form layout="horizontal" ref="formRef" :model="form" :rules="rules">
         <!-- Receiver Info -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 !mb-2">
           <!-- Avatar -->
           <a-avatar size="small" class="u-receiver text-white font-bold"
             >R</a-avatar
@@ -32,35 +32,45 @@
             <h3 class="text-lg font-semibold">ຂໍ້ມູນຜູ້ຮັບ</h3>
           </div>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-2 mt-4">
-          <a-form-item label="ຊື່" name="receiverName" class="!mr-2">
-            <a-input
-              placeholder="ຊື່ຜູ້ຮັບ"
-              v-model:value="form.receiverName"
-            />
-          </a-form-item>
-          <a-form-item label="ເບີໂທ" name="receiverPhone">
-            <a-input-group compact>
-              <!-- Prefix Select -->
-              <a-form-item-rest>
-                <a-select v-model:value="prefixPhone" style="width: 70px">
-                  <a-select-option value="020">020</a-select-option>
-                  <a-select-option value="030">030</a-select-option>
-                </a-select>
-              </a-form-item-rest>
+        <a-form-item label="ເບີໂທ" name="receiverPhone">
+          <a-input-group compact>
+            <!-- Prefix Select -->
+            <a-form-item-rest>
+              <a-select v-model:value="prefixPhone" style="width: 70px">
+                <a-select-option value="020">020</a-select-option>
+                <a-select-option value="030">030</a-select-option>
+              </a-select>
+            </a-form-item-rest>
 
-              <!-- Phone Number Input -->
-              <a-input
-                v-model:value="form.receiverPhone"
-                :maxlength="8"
-                style="width: 195px"
-                placeholder="ເບີໂທ"
-                @input="onPhoneInput"
-                type="number"
-              />
-            </a-input-group>
-          </a-form-item>
-        </div>
+            <!-- Phone Number Input -->
+            <a-input
+              v-model:value="form.receiverPhone"
+              :maxlength="8"
+              style="width: calc(100% - 115px)"
+              placeholder="ເບີໂທ"
+              @keydown.enter="searchReceiverByPhone"
+              @input="onPhoneInput"
+              type="number"
+            />
+            
+            <!-- Search Button -->
+            <a-button 
+              type="primary" 
+              @click="openSearchModal"
+              class="!bg-blue-500 hover:!bg-blue-600"
+              style="width: 45px"
+            >
+              <SearchOutlined />
+            </a-button>
+          </a-input-group>
+        </a-form-item>
+
+        <a-form-item label="ຊື່" name="receiverName">
+          <a-input
+            placeholder="ຊື່ຜູ້ຮັບ"
+            v-model:value="form.receiverName"
+          />
+        </a-form-item>
         <a-form-item label="ທີ່ຢູ່ຜູ້ຮັບ" name="receiverAddress">
           <a-input
             placeholder="ທີ່ຢູ່ຜູ້ຮັບ"
@@ -72,6 +82,48 @@
             >ບັນທຶກຂໍ້້ມູນຜູ້ຮັບ</a-checkbox
           >
         </div>
+
+          <div class="flex items-center">
+          <!-- Origin Branch Select -->
+          <a-form-item
+            label="ສາຂາຕົ້ນທາງ"
+            class="w-full !mr-2"
+            name="originBranchValue"
+          >
+            <a-select
+              v-model:value="form.originBranchValue"
+              placeholder="ເລືອກສາຂາຕົ້ນທາງ"
+              show-search
+              :options="manageOrderStore.originBranches"
+              :filter-option="filterOptionOriginBranch"
+              class="w-full custom-select"
+            ></a-select>
+          </a-form-item>
+
+          <!-- Centered Arrow Icon with Reduced Space -->
+          <!--          <div class="justify-center arrow-button px-2">-->
+          <!--            <a-avatar size="default" class="custom-avatar !bg-red-500 flex items-center justify-center">-->
+          <!--              <ArrowRightOutlined class="text-white text-base"/>-->
+          <!--            </a-avatar>-->
+          <!--          </div>-->
+
+          <!-- Destination Branch Select -->
+          <a-form-item
+            label="ສາຂາປາຍທາງ"
+            class="w-full"
+            name="destinationBranchValue"
+          >
+            <a-select
+              v-model:value="form.destinationBranchValue"
+              placeholder="ເລືອກສາຂາປາຍທາງ"
+              show-search
+              :options="manageOrderStore.destinationBranches"
+              :filter-option="filterOptionDestinationBranch"
+              class="w-full custom-select"
+            ></a-select>
+          </a-form-item>
+        </div>
+        
         <div class="flex items-center gap-3 !my-6">
           <!-- Avatar -->
           <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6" />
@@ -262,16 +314,25 @@
         >
       </div>
     </template>
+
+    <ModalSearchCustomer
+      :isModalOpen="isSearchModalOpen"
+      @close="isSearchModalOpen = false"
+      @selectReceiver="handleReceiverSelect"
+      :selectedReceiverPhoneNumber="receiverPhone"
+      :selectedReceiverAddress="form.receiverAddress"
+    />
   </a-drawer>
 </template>
 
 <script setup lang="ts">
+import { CloseOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 import { notification } from "ant-design-vue";
 import { validationRules } from "@/utils/validationRules";
+import ModalSearchCustomer from "@/components/modals/ModalSearchCustomer.vue";
 import box_fill from "@/assets/icons/box-fill.svg";
-import { CloseOutlined } from "@ant-design/icons-vue";
 import { debounce } from "lodash";
 import dayjs, { Dayjs } from "dayjs";
 
@@ -298,6 +359,8 @@ const formRef = ref();
 const rules = ref(validationRules);
 const emit = defineEmits(["update:modelValue", "confirm", "update"]);
 const prefixPhone = ref<string>("020");
+const isSearchModalOpen = ref(false);
+const receiverPhone = ref<string>("");
 
 // Form state
 interface ParcelForm {
@@ -407,6 +470,9 @@ const handleCancel = () => {
     shipmentPayType: "origin_freight_fees",
     documentSizeValue: null,
   };
+  receiverPhone.value = "";
+  prefixPhone.value = "020";
+  isSearchModalOpen.value = false;
   emit("update:modelValue", false); // Close the modal
 };
 
@@ -420,9 +486,73 @@ const parcelTypeChange = (value: any) => {
 };
 const onPhoneInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
-  // Remove all non-digit characters
   form.value.receiverPhone = input.value.replace(/\D/g, "");
+  
+  if (form.value.receiverPhone.length === 8) {
+    searchReceiverByPhone();
+  }
 };
+
+const openSearchModal = () => {
+  receiverPhone.value = form.value.receiverPhone;
+  isSearchModalOpen.value = true;
+};
+
+const handleReceiverSelect = (receiverData) => {
+  form.value.receiverName = receiverData.receiverName;
+  form.value.receiverPhone = receiverData.receiverPhone;
+  form.value.receiverAddress = receiverData.receiverAddress;
+  
+  if (receiverData.originBranchId) {
+    form.value.originBranchValue = receiverData.originBranchId.toString();
+  }
+  if (receiverData.destinationBranchId) {
+    form.value.destinationBranchValue = receiverData.destinationBranchId.toString();
+  }
+  
+  isSearchModalOpen.value = false;
+  
+  notification.success({
+    message: "ສຳເລັດ!",
+    description: "ໄດ້ເລືອກຂໍ້ມູນຜູ້ຮັບແລ້ວ",
+    placement: "topRight",
+    duration: 2,
+  });
+};
+
+const searchReceiverByPhone = debounce(async () => {
+  if (form.value.receiverPhone && form.value.receiverPhone.length >= 8) {
+    try {
+      const fullPhoneNumber = form.value.receiverPhone;
+      const response = await manageOrderStore.searchReceiverByPhone(fullPhoneNumber);
+
+      if (response && response.length > 0) {
+        const latestOrder = response[0];
+        
+        if (latestOrder.receiver_customer) {
+          form.value.receiverName = latestOrder.receiver_customer.name || "";
+          form.value.receiverAddress = latestOrder.receiver_customer.location || "";
+        }
+
+        if (latestOrder.start_branch) {
+          form.value.originBranchValue = latestOrder.start_branch.id.toString();
+        }
+        if (latestOrder.end_branch) {
+          form.value.destinationBranchValue = latestOrder.end_branch.id.toString();
+        }
+
+        notification.success({
+          message: "ພົບຂໍ້ມູນ!",
+          description: "ໄດ້ເຕີມຂໍ້ມູນຜູ້ຮັບແລະບໍລິການທີ່ໃຊ້ຄັ້ງລ່າສຸດແລ້ວ",
+          placement: "topRight",
+          duration: 2,
+        });
+      }
+    } catch (error) {
+      console.error("Error searching receiver:", error);
+    }
+  }
+}, 500);
 // shipment type
 const updateShipmentPayType = () => {
   if (checkCDC.value && checkCOD.value) {

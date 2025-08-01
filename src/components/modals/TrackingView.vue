@@ -24,15 +24,13 @@
     <div v-if="parcelData && Object.keys(parcelData).length > 0">
       <div class="px-1 py-2">
         <!-- Header Section -->
-        <div class="flex justify-between">
+        <div class="flex justify-between h-full">
           <!-- Billing Information Section -->
-          <div class="w-[50%]">
-            <div class="mb-6">
-              <div class="p-4 bg-white rounded-lg">
+          <div class="w-[50%] flex flex-col">
+            <div class="mb-6 flex-1">
+              <div class="p-4 bg-white rounded-lg h-full flex flex-col">
                 <!-- Header Section -->
-                <div
-                  class="flex justify-between items-center pb-3 mb-3 border-b"
-                >
+                <div class="flex justify-between items-center">
                   <div class="flex items-center gap-2">
                     <img :src="logo" alt="Logo" class="w-10 h-10" />
                     <div>
@@ -53,6 +51,7 @@
                     </p>
                   </div>
                 </div>
+                <div class="dashed-line !my-4"></div>
 
                 <!-- Tracking Info -->
                 <div class="mb-4">
@@ -102,29 +101,44 @@
                       }}
                     </span>
                   </div>
-
-                  <h5
-                    class="font-semibold text-gray-700 bg-white mb-3 p-2 rounded text-center border"
-                  >
-                    {{
-                      parcelData.parcel_category_name ||
-                      parcelData.parcel?.parcel_category?.name ||
-                      "ບໍ່ລະບຸ"
-                    }}
-                  </h5>
                 </div>
-
+                <div class="flex justify-end py-2">
+                  <a
+                    @click="trackingParcel(parcelData.bill_number || parcelData.shipment_number)"
+                    class="!mr-3 cursor-pointer"
+                  >
+                    <LinkOutlined class="text-2xl !text-blue-600" />
+                  </a>
+                  <a
+                    :href="`https://wa.me/+856020${parcelData.receiver_phone_number}`"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <WhatsAppOutlined class="text-2xl !text-green-600" />
+                  </a>
+                </div>
+                <h4
+                  class="font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center"
+                >
+                  {{
+                    parcelData.parcel_category_name ||
+                    parcelData.parcel?.parcel_category?.name ||
+                    "ບໍ່ລະບຸ"
+                  }}
+                </h4>
                 <!-- Sender/Receiver Info -->
-                <div class="mb-4 pb-3 border-b">
-                  <div class="grid grid-cols-2 gap-4">
+                <div class="py-2">
+                  <div class="flex justify-between">
                     <div>
                       <p class="text-gray-500 text-sm">ຜູ້ສົ່ງ</p>
-                      <p class="font-semibold">{{ parcelData.sender_name }}</p>
+                      <p class="font-semibold">
+                        {{ parcelData.sender_name }}
+                      </p>
                       <p class="text-gray-500 text-sm">
                         {{ parcelData.sender_phone_number }}
                       </p>
                     </div>
-                    <div>
+                    <div class="text-right">
                       <p class="text-gray-500 text-sm">ຜູ້ຮັບ</p>
                       <p class="font-semibold">
                         {{ parcelData.receiver_name }}
@@ -136,8 +150,10 @@
                   </div>
                 </div>
 
+                <div class="dashed-line !my-4"></div>
+
                 <!-- Parcel Details -->
-                <div class="space-y-2 text-sm">
+                <div class="space-y-2 text-sm flex-1">
                   <div class="flex justify-between">
                     <span class="text-gray-500">ນ້ຳໜັກ</span>
                     <span class="font-semibold"
@@ -169,6 +185,7 @@
                       LAK
                     </span>
                   </div>
+
                   <div class="flex justify-between">
                     <span class="text-gray-500">ຄ່າຂົນສົ່ງ</span>
                     <span class="font-semibold">
@@ -180,7 +197,8 @@
                       LAK
                     </span>
                   </div>
-                  <div class="border-t pt-2 mt-2">
+                  <div class="dashed-line !my-4"></div>
+                  <div class="mt-auto">
                     <div class="flex justify-between">
                       <span class="text-gray-500 font-semibold"
                         >ຍອດທີ່ຕ້ອງຈ່າຍ</span
@@ -201,25 +219,38 @@
             </div>
           </div>
           <!-- Tracking Timeline -->
-          <div class="w-[50%] ml-4 !bg-white p-4 rounded-lg">
-            <div v-if="trackingEvents && trackingEvents.length > 0" class="p-4 !rounded-lg">
-              <h4 class="text-md font-semibold !mb-4 text-gray-800">
-                ການເຄື່ອນໄຫວຂອງພັດສະດຸ
-              </h4>
-              <a-timeline>
-                <a-timeline-item
-                  v-for="(item, index) in reversedTrackingEvents"
-                  :key="index"
-                  :color="index === latestEventIndex ? 'green' : 'gray'"
-                >
-                  <div class="flex flex-col">
-                    <span class="text-sm font-semibold text-gray-800 mb-1">{{
-                      item.message
-                    }}</span>
-                    <span class="text-xs text-gray-600">{{ item.date }}</span>
-                  </div>
-                </a-timeline-item>
-              </a-timeline>
+          <div class="w-[50%] ml-4 flex flex-col">
+            <div class="!bg-white p-4 rounded-lg flex flex-col">
+              <div
+                v-if="trackingEvents && trackingEvents.length > 0"
+                class="flex-1 flex flex-col"
+              >
+                <h4 class="text-md font-semibold !mb-4 text-gray-800">
+                  ການເຄື່ອນໄຫວຂອງພັດສະດຸ
+                </h4>
+                <div class="flex-1">
+                  <a-timeline>
+                    <a-timeline-item
+                      v-for="(item, index) in reversedTrackingEvents"
+                      :key="index"
+                      :color="index === latestEventIndex ? 'green' : 'gray'"
+                    >
+                      <div class="flex flex-col">
+                        <span
+                          class="text-sm font-semibold text-gray-800 mb-1"
+                          >{{ item.message }}</span
+                        >
+                        <span class="text-xs text-gray-600">{{
+                          item.date
+                        }}</span>
+                      </div>
+                    </a-timeline-item>
+                  </a-timeline>
+                </div>
+              </div>
+              <div v-else class="flex-1 flex items-center justify-center">
+                <p class="text-gray-500">ບໍ່ມີຂໍ້ມູນການຕິດຕາມ</p>
+              </div>
             </div>
           </div>
         </div>
@@ -245,10 +276,15 @@ import {
   CloseOutlined,
   CopyOutlined,
   ArrowRightOutlined,
+  LinkOutlined,
+  WhatsAppOutlined,
 } from "@ant-design/icons-vue";
-import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import { computed } from "vue";
 import { message } from "ant-design-vue";
 import logo from "@/assets/images/logo.png";
+
+const router = useRouter();
 
 const props = defineProps({
   modelValue: {
@@ -293,6 +329,15 @@ const copyToClipboard = async (value: string) => {
 const reversedTrackingEvents = computed(() => {
   return props.trackingEvents ? props.trackingEvents.slice().reverse() : [];
 });
+
+// Open tracking parcel in new tab
+const trackingParcel = (billNumber: string) => {
+  const url = router.resolve({
+    name: "parcelDetail",
+    params: { trackingNumber: billNumber },
+  }).href;
+  window.open(url, "_blank");
+};
 
 // Get latest event index
 const latestEventIndex = computed(() => {

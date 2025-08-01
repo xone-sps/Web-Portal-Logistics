@@ -63,7 +63,7 @@ const saveBill = async () => {
 
   const canvas = await html2canvas(billRef.value, {
     backgroundColor: "#fff", // ensures white background
-    useCORS: true,           // if you have images from other domains
+    useCORS: true, // if you have images from other domains
   });
 
   // Revert color if you changed it
@@ -155,9 +155,12 @@ const openTrackingDrawer = () => {
           </div>
           <div class="flex justify-end py-2">
             <a @click="openTrackingDrawer" class="!mr-3 cursor-pointer">
-              <EyeOutlined class="text-2xl !text-blue-600" title="View Details" />
+              <EyeOutlined
+                class="text-2xl !text-blue-600"
+                title="View Details"
+              />
             </a>
-           <!-- <a @click="saveBill" target="_blank" rel="noopener" class="!mr-3">
+            <!-- <a @click="saveBill" target="_blank" rel="noopener" class="!mr-3">
           <SaveOutlined class="text-2xl !text-gray-600" />
         </a> -->
             <a
@@ -289,7 +292,7 @@ const openTrackingDrawer = () => {
               <div class="!flex !flex-col !items-start min-w-[120px]">
                 <!-- Move Date and Time to Left -->
                 <span class="text-sm font-semibold text-gray-800">
-                                    {{ item.message }}
+                  {{ item.message }}
                 </span>
               </div>
 
@@ -301,9 +304,7 @@ const openTrackingDrawer = () => {
                   >
                 </div> -->
                 <div class="text-sm text-gray-600">
-                                    {{
-                  item.date
-                }}
+                  {{ item.date }}
                 </div>
               </div>
             </a-timeline-item>
