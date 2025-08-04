@@ -183,59 +183,16 @@
       </div>
     </a-modal>
 
-    <!--Import Excel-->
-    <a-modal
-      v-model:open="isModalImportExcel"
-      :footer="null"
-      title="ນໍາຂໍ້ມູນເຂົ້າ"
-      centered
-      :maskClosable="false"
-      :closable="true"
-    >
-      <div class="divider"></div>
-      <div class="p-2">
-        <div class="flex flex-col items-center text-center p-6">
-          <a-upload-dragger
-            :max-count="1"
-            v-model:fileList="fileList"
-            name="file"
-            :multiple="false"
-            @change="handleChange"
-            @drop="handleRemove"
-            :custom-request="handleUpload"
-          >
-            <p class="ant-upload-drag-icon">
-              <FileExcelOutlined class="!text-green-600" />
-            </p>
-            <p class="ant-upload-text !p-3">
-              Click or drag file to this area to upload
-            </p>
-          </a-upload-dragger>
-        </div>
-        <div class="flex">
-          <a-button
-            type="primary"
-            block
-            class="!mt-6 !text-white !text-lg w-full !h-10"
-            @click="ImportExcel"
-          >
-            Import
-          </a-button>
-        </div>
-      </div>
-    </a-modal>
       <EditParcel 
         v-model="openDrawer" 
         :editData="selectedParcel"
-        @update="handleUpdate"
         title="ແກ້ໄຂລາຍການພັດສະດຸ"
       />
   <ViewTracking 
     v-model="openTracking" 
     title="ລາຍລະອຽດພັດສະດຸ"
-    :parcel-data="outboundStore.shipmentInfo"
-    :tracking-events="outboundStore.trackingEvent"
-  
+    :parcel-data="shipmentInfo"
+    :tracking-events="trackingEvents"
   />
   </div>
 </template>
@@ -256,7 +213,6 @@ import type { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
 import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
-import ViewTracking from "@/components/modals/TrackingView.vue";
 import dayjs from "dayjs";
 import { debounce } from "lodash";
 import type { UploadChangeParam } from "ant-design-vue";
@@ -265,8 +221,10 @@ import { useVueToPrint } from "vue-to-print";
 import PrintBillView from "@/components/Print.vue";
 import { formatDate } from "@/utils/format";
 import EditParcel from "@/components/modals/EditParcelModal.vue";
+import { useTracking } from "@/composables/useTracking";
+import { outboundParcelColumns, myParcelColumns } from "@/utils/tableColumns";
 
-const openTracking = ref(false);
+const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
 // Initialize store actions
@@ -340,57 +298,7 @@ const onSelectChange = (selectedRowKeys: Key[]) => {
 
 const hasSelected = computed(() => state.selectedRowKeys.length > 0);
 
-const columns = [
-  { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
-  {
-    title: "ປະເພດພັດສະດຸ",
-    dataIndex: ["parcel", "parcel_category", "name"],
-    key: "parcel_category",
-  },
-  {
-    title: "ລາຄາຂົນສົ່ງ",
-    dataIndex: "total_freight",
-    key: "total_freight",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  {
-    title: "ລາຄາ COD",
-    dataIndex: "total_price",
-    key: "cod",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  {
-    title: "ສາຂາຕົ້ນທາງ",
-    key: "start_branch",
-    customRender: ({ record }: any) => {
-      return `${record.start_branch?.name || ""} (${
-        record.start_branch?.tel || ""
-      })`;
-    },
-  },
-  {
-    title: "ສາຂາປາຍທາງ",
-    key: "end_branch",
-    customRender: ({ record }: any) => {
-      return `${record.end_branch?.name || ""} (${
-        record.end_branch?.tel || ""
-      })`;
-    },
-  },
-  {
-    title: "ວັນທີສົ່ງບິນ",
-    dataIndex: "start_date_actual",
-    key: "start_date_actual",
-  },
-  {
-    title: "ລາຍລະອຽດ",
-    width: "170px",
-    key: "action",
-    align: "center",
-  },
-];
+const columns = myParcelColumns;
 
 const Edit = async (shipmentNumber: string): Promise<void> => {
   try {
@@ -428,7 +336,10 @@ const Edit = async (shipmentNumber: string): Promise<void> => {
 const openTrackingEvent = async (trackingNumber: string) => {
   try {
     if (trackingNumber) {
-      await outboundStore.fetchTrackingParcel(trackingNumber);
+      // Use the composable's fetchTracking method
+      await fetchTracking(trackingNumber);
+      // The composable automatically updates shipmentInfo and trackingEvents
+      // Open the modal manually
       openTracking.value = true;
     } else {
       notification.warning({
@@ -439,12 +350,8 @@ const openTrackingEvent = async (trackingNumber: string) => {
       });
     }
   } catch (error) {
-    notification.error({
-      message: "ຜິດພາດ!",
-      description: "ບໍ່ສາມາດດຶງຂໍ້ມູນການຕິດຕາມໄດ້",
-      placement: "topRight",
-      duration: 3,
-    });
+    // Error handling is already done in the composable
+    console.error("Tracking error:", error);
   }
 };
 
@@ -581,9 +488,6 @@ const deleteItemOption = async (): Promise<void> => {
   }
 };
 
-const ImportExcelModal = (): void => {
-  isModalImportExcel.value = true;
-};
 
 const Cancel = (): void => {
   isModalOpen.value = false;

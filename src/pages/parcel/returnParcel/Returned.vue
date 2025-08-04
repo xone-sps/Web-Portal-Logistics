@@ -77,7 +77,7 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'details'">
-            <a-button type="link" @click="viewDetails(record.shipment_number)">
+            <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
               <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
             </a-button>
           </template>
@@ -85,6 +85,12 @@
       </a-table>
     </a-card>
   </div>
+  <ViewTracking
+    v-model="openTracking"
+    title="ລາຍລະອຽດພັດສະດຸ"
+    :parcel-data="shipmentInfo"
+    :tracking-events="trackingEvents"
+  />
 </template>
 
 <script setup lang="ts">
@@ -96,6 +102,10 @@ import { useRouter } from "vue-router";
 import dayjs, { Dayjs } from "dayjs";
 import { debounce } from "lodash";
 import Pagination from "@/components/Pagination.vue";
+import { formatDate } from "@/utils/format";
+import { returnParcelColumns } from "@/utils/tableColumns";
+import { useTracking } from "@/composables/useTracking";
+import { notification } from "ant-design-vue";
 
 const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
@@ -103,54 +113,9 @@ const router = useRouter();
 const searchQuery = ref("");
 const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
 const endDate = ref<Dayjs>(dayjs());
-import { formatDate } from "@/utils/format";
+const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
-const columns = [
-  { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
-  {
-    title: "ປະເພດພັດສະດຸ",
-    dataIndex: ["parcel", "parcel_category", "name"],
-    key: "parcel_category",
-  },
-  {
-    title: "ລາຄາຂົນສົ່ງ",
-    dataIndex: "total_freight",
-    key: "total_freight",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  {
-    title: "ລາຄາ COD",
-    dataIndex: "total_price",
-    key: "cod",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  {
-    title: "ສາຂາຕົ້ນທາງ",
-    key: "start_branch",
-    customRender: ({ record }: any) => {
-      return `${record.start_branch?.name || ""} (${
-        record.start_branch?.tel || ""
-      })`;
-    },
-  },
-  {
-    title: "ສາຂາປາຍທາງ",
-    key: "end_branch",
-    customRender: ({ record }: any) => {
-      return `${record.end_branch?.name || ""} (${
-        record.end_branch?.tel || ""
-      })`;
-    },
-  },
-  // {title: "ວັນທີສົ່ງບິນ", dataIndex: "start_date_actual", key: "start_date_actual"},
-  {
-    title: "ລາຍລະອຽດ",
-    key: "details",
-    align: "center",
-  },
-];
+const columns = returnParcelColumns;
 
 // Disable dates for the Start Date picker
 const disableStartDate = (current: Date) => {
@@ -170,6 +135,28 @@ const disableEndDate = (current: Date) => {
 
 const viewDetails = (trackingId: string) => {
   router.push({ name: "parcel-detail", params: { trackingId } });
+};
+
+const openTrackingEvent = async (trackingNumber: string) => {
+  try {
+    if (trackingNumber) {
+      // Use the composable's fetchTracking method
+      await fetchTracking(trackingNumber);
+      // The composable automatically updates shipmentInfo and trackingEvents
+      // Open the modal manually
+      openTracking.value = true;
+    } else {
+      notification.warning({
+        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
+        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
+  } catch (error) {
+    // Error handling is already done in the composable
+    console.error("Tracking error:", error);
+  }
 };
 
 const handlePaginate = (cursor: string) => {

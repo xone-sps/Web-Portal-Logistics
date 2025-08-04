@@ -50,6 +50,9 @@ export function useTracking() {
   const shipmentInfo = ref<ShipmentInfo | null>(null)
   const trackingEvents = ref<TrackingEvent[]>([])
   const error = ref<string | null>(null)
+  
+  // Modal state for ViewTracking component
+  const openTracking = ref(false)
 
   // Main tracking API function
   async function fetchTracking(trackingNumber: string): Promise<TrackingResponse | null> {
@@ -73,21 +76,11 @@ export function useTracking() {
         // Update reactive state
         shipmentInfo.value = response.data.shipment_info || null
         trackingEvents.value = response.data.tracking_events || []
-        
-        notification.success({
-          message: "ສຳເລັດ!",
-          description: "ພົບຂໍ້ມູນພັດສະດຸ",
-          placement: "topRight",
-          duration: 3,
-        })
-        
-        console.log("Tracking result:", response.data)
         return response.data
       }
       
       return null
     } catch (err: any) {
-      console.error("Tracking API error:", err)
       error.value = err.response?.data?.message || "ບໍ່ສາມາດຄົ້ນຫາພັດສະດຸໄດ້"
       
       if (err.response?.status === 404) {
@@ -256,6 +249,17 @@ export function useTracking() {
     trackingEvents.value = []
     error.value = null
     loading.value = false
+    openTracking.value = false
+  }
+
+  // Method to close tracking modal
+  function closeTracking() {
+    openTracking.value = false
+  }
+
+  // Method to show tracking modal (if data already loaded)
+  function showTracking() {
+    openTracking.value = true
   }
 
   return {
@@ -264,9 +268,13 @@ export function useTracking() {
     shipmentInfo,
     trackingEvents,
     error,
+    openTracking,
+
     
     // Methods
     fetchTracking,
+    closeTracking,
+    showTracking,
     getLatestEvent,
     formatDate,
     getStatusColor,

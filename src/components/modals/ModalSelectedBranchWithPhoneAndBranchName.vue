@@ -44,7 +44,7 @@ const dialogVisible = computed({
   <div>
     <a-modal
         :base-z-index="1003"
-        v-model:visible="dialogVisible"
+        v-model:open="dialogVisible"
         @hide="setModalClose(false)"
         width="1250px"
         class="custom-dialog-shadow w-full">

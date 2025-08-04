@@ -4,8 +4,6 @@
       <a-tab-pane key="" tab="ກໍາລັງຈັດສົ່ງ"/>
       <a-tab-pane key="arrived" tab="ຮອດສາຂາປາຍທາງ"/>
       <a-tab-pane key="delivered" tab="ຈັດສົ່ງສໍາເລັດ"/>
-      <a-tab-pane key="return" tab="ຕີກັບ"/>
-      <a-tab-pane key="returned" tab="ຕີກັບສໍາເລັດ"/>
     </a-tabs>
     <!-- Dynamic Content Based on Router -->
     <router-view/>
@@ -18,7 +16,7 @@ import {useRoute, useRouter} from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
-const tabMapping = ["returned", "arrived", "delivered", "return"];
+const tabMapping = [ "arrived", "delivered"];
 
 const getActiveTab = (path: string) => {
   return tabMapping.find((tab) => path.includes(tab)) || "";

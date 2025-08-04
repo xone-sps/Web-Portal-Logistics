@@ -2,111 +2,119 @@
   <a-layout-sider
       collapsible
       v-model:collapsed="collapsed"
-      class="h-screen !fixed left-0 top-0 !bg-white px-4 pt-6 w-[252px] z-50"
+      class="h-screen !fixed left-0 top-0 !bg-white w-[252px] z-50 sidebar-container"
       width="252"
   >
-    <!-- Logo & Branding -->
-    <div class="flex mb-4">
-      <img :src="logo" class="w-16 h-16 rounded-full object-contain" alt="Logo">
-      <div v-if="!collapsed" class="!ml-2 !mt-2">
-        <h2 class="text-lg font-bold">HAL Logistics</h2>
-        <p class="text-sm text-gray-500">ຮັບສົ່ງສິນຄ້າ ທົ່ວປະເທດ</p>
+    <div class="sidebar-content px-4 pt-6 h-full overflow-y-auto">
+      <!-- Logo & Branding -->
+      <div class="flex mb-4">
+        <img :src="logo" class="w-16 h-16 rounded-full object-contain" alt="Logo">
+        <div v-if="!collapsed" class="!ml-2 !mt-2">
+          <h2 class="text-lg font-bold">HAL Logistics</h2>
+          <p class="text-sm text-gray-500">ຮັບສົ່ງສິນຄ້າ ທົ່ວປະເທດ</p>
+        </div>
       </div>
-    </div>
 
-    <!-- User Profile Dropdown -->
-    <div v-if="!collapsed"
-         class="flex items-center gap-2 !px-4 !py-2 bg-gray-100 rounded-lg !mb-6 cursor-pointer !mt-4">
-      <a-avatar size="large" class="bg-gray-300 flex items-center justify-center custom-avatar-icon">
-        <UserOutlined class="text-xl"/>
-      </a-avatar>
-      <div class="flex-1">
-        <p class="font-semibold text-gray-800 text-memu pb-1">{{ profile?.userName || 'No Name' }}</p>
-        <p class="font-semibold text-gray-800 text-memu">{{ profile?.userTel || 'ືN/A' }}</p>
+      <!-- User Profile Dropdown -->
+      <div v-if="!collapsed"
+           class="flex items-center gap-2 !px-4 !py-2 bg-gray-100 rounded-lg !mb-6 cursor-pointer !mt-4">
+        <a-avatar size="large" class="bg-gray-300 flex items-center justify-center custom-avatar-icon">
+          <UserOutlined class="text-xl"/>
+        </a-avatar>
+        <div class="flex-1">
+          <p class="font-semibold text-gray-800 text-memu pb-1">{{ profile?.userName || 'No Name' }}</p>
+          <p class="font-semibold text-gray-800 text-memu">{{ profile?.userTel || 'ືN/A' }}</p>
+        </div>
+        <DownOutlined class="text-gray-500"/>
       </div>
-      <DownOutlined class="text-gray-500"/>
-    </div>
 
-    <!-- Section Divider -->
-    <div class="!my-4 border-t border-gray-200"></div>
+      <!-- Section Divider -->
+      <div class="!my-4 border-t border-gray-200"></div>
 
-    <!-- Primary Action Button -->
-    <div v-if="!collapsed" class="px-4 !mb-4">
-      <a-button block type="primary" @click="selfDelivery"
-                class="!bg-red-600 hover:bg-red-700 text-white font-bold py-2 !text-2l text-menu !h-10">
-        ຝາກເຄື່ອງເອງ
-      </a-button>
-    </div>
+      <!-- Primary Action Button -->
+      <div v-if="!collapsed" class="px-4 !mb-4">
+        <a-button block type="primary" @click="selfDelivery"
+                  class="!bg-red-600 hover:bg-red-700 text-white font-bold py-2 !text-2l text-menu !h-10">
+          ຝາກເຄື່ອງເອງ
+        </a-button>
+      </div>
 
-    <!-- Menu Sections -->
-    <div class="!mb-4 !mt-6">
-      <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ເມນູ</p>
-      <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
-        <a-menu-item key="/dashboard">
-          <router-link to="/dashboard" class="flex items-center gap-2">
-            <img :src="dashboard_data" alt="Dashboard" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ແດຊບອດ</span>
-          </router-link>
-        </a-menu-item>
+      <!-- Menu Sections -->
+      <div class="!mb-4 !mt-6">
+        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ເມນູ</p>
+        <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
+          <a-menu-item key="/dashboard">
+            <router-link to="/dashboard" class="flex items-center gap-2">
+              <img :src="dashboard_data" alt="Dashboard" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ແດຊບອດ</span>
+            </router-link>
+          </a-menu-item>
 
-        <a-menu-item key="/cod">
-          <router-link to="/cod/summary" class="flex items-center gap-2">
-            <img :src="cod" alt="COD" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ລາຍການ COD</span>
-          </router-link>
-        </a-menu-item>
+          <a-menu-item key="/cod">
+            <router-link to="/cod/summary" class="flex items-center gap-2">
+              <img :src="cod" alt="COD" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ລາຍການ COD</span>
+            </router-link>
+          </a-menu-item>
 
-        <a-menu-item key="/self-service">
-          <router-link to="/self-service/multiple-parcel" class="flex items-center gap-2">
-            <img :src="self_delivery" alt="Self Delivery" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ຝາກເຄື່ອງເອງ</span>
-          </router-link>
-        </a-menu-item>
-      </a-menu>
-    </div>
+          <a-menu-item key="/self-service">
+            <router-link to="/self-service/multiple-parcel" class="flex items-center gap-2">
+              <img :src="self_delivery" alt="Self Delivery" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ຝາກເຄື່ອງເອງ</span>
+            </router-link>
+          </a-menu-item>
+        </a-menu>
+      </div>
 
-    <!-- Tracking Section -->
-    <div class="!mt-4 mb-6">
-      <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຕິດຕາມພັດສະດຸ</p>
-      <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
-        <a-menu-item key="/parcel/outbound">
-          <router-link to="/parcel/outbound" class="flex items-center gap-2">
-            <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ພັດສະດຸອອກ</span>
-          </router-link>
-        </a-menu-item>
-        <a-menu-item key="/parcel/inbound">
-          <router-link to="/parcel/inbound" class="flex items-center gap-2">
-            <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ພັດສະດຸເຂົ້າ</span>
-          </router-link>
-        </a-menu-item>
-      </a-menu>
-    </div>
+      <!-- Tracking Section -->
+      <div class="!mt-4 mb-6">
+        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຕິດຕາມພັດສະດຸ</p>
+        <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
+          <a-menu-item key="/parcel/outbound">
+            <router-link to="/parcel/outbound" class="flex items-center gap-2">
+              <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ພັດສະດຸອອກ</span>
+            </router-link>
+          </a-menu-item>
+          <a-menu-item key="/parcel/inbound">
+            <router-link to="/parcel/inbound" class="flex items-center gap-2">
+              <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ພັດສະດຸເຂົ້າ</span>
+            </router-link>
+          </a-menu-item>
+          <a-menu-item key="/parcel/return/pending">
+            <router-link to="/parcel/return/pending" class="flex items-center gap-2">
+              <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ພັດສະດຸຕີກັບ</span>
+            </router-link>
+          </a-menu-item>
+        </a-menu>
+      </div>
 
-    <!-- Settings Section -->
-    <div class="!mt-4 mb-6">
-      <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຂໍ້ມູນສ່ວນຕົວ</p>
-      <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
-        <a-menu-item key="profile">
-          <router-link to="/profile" class="flex items-center gap-2">
-            <img :src="user" alt="Open Box Icon" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ຂໍ້ມູນທົ່ວໄປ</span>
-          </router-link>
-        </a-menu-item>
-        <a-menu-item key="address">
-          <router-link to="/address" class="flex items-center gap-2">
-            <img :src="location" alt="Open Box Icon" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ທີ່ຢູ່</span>
-          </router-link>
-        </a-menu-item>
-        <a-menu-item key="change-password">
-          <router-link to="/change-password" class="flex items-center gap-2">
-            <img :src="change_password" alt="Open Box Icon" class="w-6 h-6"/>
-            <span v-if="!collapsed" class="text-menu">ປ່ຽນລະຫັດຜ່ານ</span>
-          </router-link>
-        </a-menu-item>
-      </a-menu>
+      <!-- Settings Section -->
+      <div class="!mt-4 mb-6">
+        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຂໍ້ມູນສ່ວນຕົວ</p>
+        <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
+          <a-menu-item key="profile">
+            <router-link to="/profile" class="flex items-center gap-2">
+              <img :src="user" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ຂໍ້ມູນທົ່ວໄປ</span>
+            </router-link>
+          </a-menu-item>
+          <a-menu-item key="address">
+            <router-link to="/address" class="flex items-center gap-2">
+              <img :src="location" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ທີ່ຢູ່</span>
+            </router-link>
+          </a-menu-item>
+          <a-menu-item key="change-password">
+            <router-link to="/change-password" class="flex items-center gap-2">
+              <img :src="change_password" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ປ່ຽນລະຫັດຜ່ານ</span>
+            </router-link>
+          </a-menu-item>
+        </a-menu>
+      </div>
     </div>
   </a-layout-sider>
 </template>
@@ -149,7 +157,9 @@ watchEffect(() => {
     selectedKeys.value = ["/parcel/outbound"];
   } else if (path.startsWith("/parcel/inbound")) {
     selectedKeys.value = ["/parcel/inbound"];
-  } else if (path.startsWith("/profile")) {
+  }else if (path.startsWith("/parcel/return")) {
+    selectedKeys.value = ["/parcel/return"]; 
+  }else if (path.startsWith("/profile")) {
     selectedKeys.value = ["profile"];
   } else if (path.startsWith("/address")) {
     selectedKeys.value = ["address"];
@@ -184,6 +194,44 @@ const selfDelivery = () =>{
   height: 100vh !important;
   transition: width 0.3s ease-in-out;
   position: fixed !important;
+  overflow: hidden !important;
+}
+
+/* Sidebar content with proper scrolling */
+.sidebar-content {
+  height: 100%;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important; /* Enable smooth scrolling on iOS */
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
+
+/* Custom scrollbar styling for webkit browsers */
+.sidebar-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 10px;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Ensure proper touch behavior on mobile devices */
+@media (max-width: 1024px) {
+  .sidebar-content {
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth;
+  }
 }
 
 /* Collapsed Mode */

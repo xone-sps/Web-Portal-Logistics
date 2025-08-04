@@ -1,4 +1,5 @@
 <template>
+<div>
   <a-drawer
     :open="modelValue"
     :width="680"
@@ -328,15 +329,17 @@
     <!--        </a-button>-->
     <!--      </div>-->
     <!--    </a-modal>-->
+  </a-drawer>
 
-    <ModalSearchCustomer
+      <ModalSearchCustomer
       :isModalOpen="isSearchModalOpen"
       @close="isSearchModalOpen = false"
       @selectReceiver="handleReceiverSelect"
       :selectedReceiverPhoneNumber="receiverPhone"
       :selectedReceiverAddress="form.receiverAddress"
     />
-  </a-drawer>
+    </div>
+
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,7 @@
 <template>
   <a-drawer
-    :visible="modelValue"
-    :width="720"
+    :open="modelValue"
+    :width="820"
     placement="right"
     :closable="false"
     class="!bg-gray-100"

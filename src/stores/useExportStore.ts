@@ -12,8 +12,8 @@ export const useExportStore = defineStore('export', {
     }),
 
     actions: {
-        async exportExcel({startDate, endDate, status, query}:
-                              { startDate: string; endDate: string; status: string; query: string }) {
+        async exportExcel({startDate, endDate, status, query,exportType}:
+                              { startDate: string; endDate: string; status: string; query: string, exportType: string }) {
             if (this.isExportLoading) return;
             try {
                 this.isExportLoading = true;
@@ -34,8 +34,10 @@ export const useExportStore = defineStore('export', {
                     end_date: formattedEndDate,
                     export_id: exportId,
                     status,
+                    type: exportType,
                     q: query,
                 };
+                const finename = exportType === 'receive' ? 'ລາຍການພັດສະດຸ' : 'ລາຍການພັດສະດຸ';
                 // ✅ Fix headers and responseType to handle binary data correctly
                 const res = await api.post('/v1/auth/users/me/shipments/exports/orders', body, {
                     responseType: 'blob', // Important for binary files
@@ -51,7 +53,7 @@ export const useExportStore = defineStore('export', {
                     const url = window.URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = `ລາຍການພັດສະດຸຂາເຂົ້າ (List-Receiving) Shipment-Orders-${formattedStartDate || 'all'}-${formattedEndDate || 'all'}.xlsx`;
+                    a.download = `${finename}-(${status})-Shipment-Orders-${formattedStartDate || 'all'}-${formattedEndDate || 'all'}.xlsx`;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);

@@ -1,6 +1,6 @@
 <template>
   <a-drawer
-      :visible="modelValue"
+      :open="modelValue"
       :width="500"
       placement="right"
       :closable="false"

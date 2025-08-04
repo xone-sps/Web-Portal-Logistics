@@ -1,6 +1,6 @@
 <template>
 
-  <a-modal :visible="modelValue" :footer="null" centered :maskClosable="false" :closable="false">
+  <a-modal :open="modelValue" :footer="null" centered :maskClosable="false" :closable="false">
     <template #title>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">

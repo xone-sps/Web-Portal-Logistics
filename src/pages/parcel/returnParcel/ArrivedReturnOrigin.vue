@@ -10,6 +10,7 @@
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
+            :disabled-date="disableStartDate"
           />
           <a-date-picker
             v-model:value="endDate"
@@ -17,6 +18,7 @@
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
+            :disabled-date="disableEndDate"
           />
           <a-button
             type="primary"
@@ -45,25 +47,23 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸຕີກັບ
+            ລາຍການພັດສະດຸທີ່ສຳເລັດ
             <span class="text-red-500">{{
-              outboundStore.outboundList?.length
+              inboundStore.inboundList.length
             }}</span>
           </p>
         </div>
         <div class="flex items-center gap-4">
-          <!-- <a-pagination v-model:current="pagination.current" :total="pagination.total" :pageSize="pagination.pageSize"
-                        show-less-items/> -->
+          <Pagination
+            :pagination="inboundStore.pagination"
+            @paginate="handlePaginate"
+          />
           <!-- Search Input -->
-                      <Pagination
-              :pagination="outboundStore.pagination"
-              @paginate="handlePaginate"
-            />
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
               @keydown.enter="debouncedSearch"
-              placeholder="Search"
+              placeholder="ປ້ອນເລກບິນ"
               class="!w-full !pl-10 1text-left"
             />
           </div>
@@ -71,14 +71,13 @@
       </div>
       <a-table
         :columns="columns"
-        :data-source="outboundStore.outboundList"
+        :data-source="inboundStore.inboundList"
         :pagination="false"
-        :loading="outboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'details'">
-            <a-button type="link" @click="viewDetails(record.shipment_number)">
+            <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
               <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
             </a-button>
           </template>
@@ -86,84 +85,106 @@
       </a-table>
     </a-card>
   </div>
+  <ViewTracking
+    v-model="openTracking"
+    title="ລາຍລະອຽດພັດສະດຸ"
+    :parcel-data="shipmentInfo"
+    :tracking-events="trackingEvents"
+  />
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { EyeOutlined } from "@ant-design/icons-vue";
-import type { Dayjs } from "dayjs";
-import { useModalStore } from "@/stores/useModalStore";
-import { useRouter } from "vue-router";
-import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
-import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
-import dayjs from "dayjs";
+import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
+import { useExportStore } from "@/stores/useExportStore";
+import { useRouter } from "vue-router";
+import dayjs, { Dayjs } from "dayjs";
 import { debounce } from "lodash";
 import { formatDate } from "@/utils/format";
+import { returnParcelColumns } from "@/utils/tableColumns";
+import { useTracking } from "@/composables/useTracking";
+import { notification } from "ant-design-vue";
 
-const searchQuery = ref("");
-const outboundStore = useOutboundParcelStore();
+const router = useRouter();
+const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
+const searchQuery = ref("");
 const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
 const endDate = ref<Dayjs>(dayjs());
-const router = useRouter();
+const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
-const columns = [
-  { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
-  {
-    title: "ປະເພດພັດສະດຸ",
-    dataIndex: ["parcel", "parcel_category", "name"],
-    key: "parcel_category",
-  },
-  {
-    title: "ລາຄາຂົນສົ່ງ",
-    dataIndex: "total_freight",
-    key: "total_freight",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  {
-    title: "ລາຄາ COD",
-    dataIndex: "total_price",
-    key: "cod",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  {
-    title: "ສາຂາຕົ້ນທາງ",
-    key: "start_branch",
-    customRender: ({ record }: any) => {
-      return `${record.start_branch?.name || ""} (${
-        record.start_branch?.tel || ""
-      })`;
-    },
-  },
-  {
-    title: "ສາຂາປາຍທາງ",
-    key: "end_branch",
-    customRender: ({ record }: any) => {
-      return `${record.end_branch?.name || ""} (${
-        record.end_branch?.tel || ""
-      })`;
-    },
-  },
-  {
-    title: "ວັນທີສົ່ງບິນ",
-    dataIndex: "start_date_actual",
-    key: "start_date_actual",
-  },
-  {
-    title: "ລາຍລະອຽດ",
-    key: "details",
-    align: "center",
-  },
-];
+const columns = returnParcelColumns;
+
+// Disable dates for the Start Date picker
+const disableStartDate = (current: Date) => {
+  if (!endDate.value) {
+    return false; // If no endDate is selected, allow all dates
+  }
+  return current > new Date(formatDate(endDate.value)); // Disable dates after the selected endDate
+};
+
+// Disable dates for the End Date picker
+const disableEndDate = (current: Date) => {
+  if (!startDate.value) {
+    return false; // If no startDate is selected, allow all dates
+  }
+  return current < new Date(formatDate(startDate.value)); // Disable dates before the selected startDate
+};
 
 // Function to handle row detail view
 const viewDetails = (trackingId: string) => {
   router.push({ name: "parcel-detail", params: { trackingId } });
 };
 
+const openTrackingEvent = async (trackingNumber: string) => {
+  try {
+    if (trackingNumber) {
+      // Use the composable's fetchTracking method
+      await fetchTracking(trackingNumber);
+      // The composable automatically updates shipmentInfo and trackingEvents
+      // Open the modal manually
+      openTracking.value = true;
+    } else {
+      notification.warning({
+        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
+        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
+  } catch (error) {
+    // Error handling is already done in the composable
+    console.error("Tracking error:", error);
+  }
+};
+const handlePaginate = (cursor: string) => {
+  inboundStore.fetchInboundData({
+    status: "returned_processing",
+    cursor: cursor,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  });
+};
+const handleSearch = async () => {
+  if (startDate.value !== null && endDate.value !== null) {
+    await inboundStore.fetchInboundData({
+      status: "returned_processing",
+      query: searchQuery.value,
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+    });
+  }
+};
+const debouncedSearch = debounce(async () => {
+  if (searchQuery.value.trim()) {
+    await inboundStore.fetchInboundData({
+      status: "success",
+      query: searchQuery.value.trim(),
+    });
+  }
+}, 300);
 const handleExport = async () => {
   await exportStore.exportExcel({
     startDate: formatDate(startDate.value),
@@ -172,40 +193,13 @@ const handleExport = async () => {
     query: "",
   });
 };
-const handlePaginate = (cursor: string) => {
-  outboundStore.fetchOutboundData({
-    status: "returned_processing",
-    cursor: cursor,
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-  });
-};
-const handleSearch = () => {
-  if (startDate.value != null && endDate.value != null) {
-    outboundStore.fetchOutboundData({
-      status: "returned_processing",
-      query: searchQuery.value,
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-    });
-  }
-};
-
-const debouncedSearch = debounce(async () => {
-  if (searchQuery.value.trim()) {
-    await outboundStore.fetchOutboundData({
-      status: "returned_processing",
-      query: searchQuery.value.trim(),
-    });
-  }
-}, 300);
 const clearSearch = () => {
   startDate.value = <Dayjs>dayjs();
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
 };
 onMounted(async () => {
-  await outboundStore.fetchOutboundData({
+  await inboundStore.fetchInboundData({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
