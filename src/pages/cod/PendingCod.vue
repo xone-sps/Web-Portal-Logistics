@@ -4,7 +4,25 @@
     <a-card>
       <div class="flex justify-between items-center !mb-4">
         <!--       <div class="">-->
-        <!--         <h2 class="text-lg font-semibold">ລາຍການລໍຖ້າການໂອນ</h2>-->
+        <!--const searching = () => {
+  codStore.fetchCodStatusData({
+    status: "pending",
+    startDate: codStore.startDate,
+    endDate: codStore.endDate,
+  });
+};
+
+// ✅ Handle Page Change with Cursor
+const handlePaginate = (cursor: string) => {
+  codStore.fetchCodStatusData({ status: "pending", cursor: cursor });
+};
+
+// ✅ Force refresh data when component mounts
+onMounted(async () => {
+  // Clear any existing data and fetch fresh data
+  codStore.codListStatus = [];
+  await codStore.fetchCodStatusData({ status: "pending" });
+});lass="text-lg font-semibold">ລາຍການລໍຖ້າການໂອນ</h2>-->
         <!--         <p class="text-gray-500">ສະແດງ 1-10 ຈາກ 100 ລາຍການ</p>-->
         <!--       </div>-->
 
@@ -44,7 +62,7 @@
               />
               <a-button
                 type="primary"
-                class="search-button !text-white !mr-4"
+                class="search-button !bg-blue-500 !text-white !mr-4"
                 @click="searching"
               >
                 ຄົ້ນຫາ
@@ -87,6 +105,13 @@
             <a-button type="link" @click="handleViewDetails(record.id)">
               <EyeOutlined class="!text-green-500 text-xl cursor-pointer" />
             </a-button>
+            <a-button 
+              type="link" 
+              :loading="loadingStates[record.id] || false" 
+              @click="handleExport(record.id)"
+            >
+              <FileExcelOutlined class="!text-green-500 text-xl cursor-pointer" />
+            </a-button>
           </template>
         </template>
       </a-table>
@@ -95,66 +120,25 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, reactive } from "vue";
+import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
-import { EyeOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined,FileExcelOutlined} from "@ant-design/icons-vue";
 import { useRouter,useRoute } from "vue-router";
 import { useCodStore } from "@/stores/cod/codStore";
+import { pendingCodColumns } from "@/utils/tableColumns";
 import dayjs from "dayjs";
 
+const exportStore = useExportStore();
 const router = useRouter();
 const route = useRoute();
 const searchQuery = ref("");
 const codStore = useCodStore();
 
-const columns = [
-  {
-    title: "ເລກບິນ",
-    dataIndex: ["invoice_number"],
-    key: "invoice_number",
-  },
-  {
-    title: "ລວມຍອດສຸດທິ",
-    dataIndex: "total_price",
-    key: "total_price",
-    customRender: ({ text }: { text: number }) =>
-      `${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
-  },
-  {
-    title: "ບໍລິການ COD",
-    dataIndex: "cod_fee",
-    key: "cod_fee",
-    customRender: ({ text }: { text: number }) =>
-      `${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(text)} %`,
-  },
-  {
-    title: "ຄ່າທໍານຽມການໂອນ",
-    dataIndex: "transfer_fee",
-    key: "transfer_fee",
-    customRender: ({ text }: { text: number }) =>
-      `${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
-  },
-  {
-    title: "ວັນທີຈະໄດ້ຮັບເງິນ",
-    dataIndex: "estimate_receive_date",
-    key: "estimate_receive_date",
-  },
-  {
-    title: "ລາຍລະອຽດ",
-    key: "details",
-    align: "center",
-    dataIndex: "details",
-  },
-];
+// Create a reactive object to track loading states for each row
+const loadingStates = reactive<Record<string, boolean>>({});
+
+const columns = pendingCodColumns;
 
 // Disable dates for the Start Date picker
 const disableStartDate = (current: Date) => {
@@ -172,6 +156,24 @@ const disableEndDate = (current: Date) => {
   return current < new Date(codStore.startDate); // Disable dates before the selected startDate
 };
 
+const handleExport = async (id: string): Promise<void> => {
+  try {
+    // Set loading state for this specific row
+    loadingStates[id] = true;
+    
+    await exportStore.exportCod({
+      startDate: codStore.startDate,
+      endDate: codStore.endDate,
+      status: "pending",
+    });
+  } catch (error) {
+    console.error("Export COD error:", error);
+  } finally {
+    // Clear loading state for this specific row
+    loadingStates[id] = false;
+  }
+};
+
 const searching = () => {
   codStore.fetchCodStatusData({
     status: "pending",
@@ -183,7 +185,11 @@ const searching = () => {
 const handlePaginate = (cursor: string) => {
   codStore.fetchCodStatusData({ status: "pending", cursor: cursor });
 };
+
+// ✅ Force refresh data when component mounts
 onMounted(async () => {
+  // Clear any existing data and fetch fresh data
+  codStore.codListStatus = [];
   await codStore.fetchCodStatusData({ status: "pending" });
 });
 

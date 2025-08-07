@@ -206,6 +206,144 @@ export const inboundParcelColumns = [
   // Add inbound parcel columns if needed
 ];
 
+// COD table columns for pending status
+export const pendingCodColumns = [
+  {
+    title: "ເລກບິນ",
+    dataIndex: ["invoice_number"],
+    key: "invoice_number",
+  },
+  {
+    title: "ລວມຍອດສຸດທິ",
+    dataIndex: "total_price",
+    key: "total_price",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ກີບ`,
+  },
+  {
+    title: "ບໍລິການ COD",
+    dataIndex: "cod_fee",
+    key: "cod_fee",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} %`,
+  },
+  {
+    title: "ຄ່າທໍານຽມການໂອນ",
+    dataIndex: "transfer_fee",
+    key: "transfer_fee",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ກີບ`,
+  },
+  {
+    title: "ວັນທີຈະໄດ້ຮັບເງິນ",
+    dataIndex: "estimate_receive_date",
+    key: "estimate_receive_date",
+  },
+  {
+    title: "ລາຍລະອຽດ",
+    key: "details",
+    align: "center" as const,
+    dataIndex: "details",
+  },
+];
+
+// COD table columns for complete/success status
+export const completeCodColumns = [
+  {
+    title: "ເລກບິນໂອນ",
+    dataIndex: ["invoice_number"],
+    key: "invoice_number",
+  },
+  {
+    title: "ຍອດລວມສຸດທິ",
+    dataIndex: "total_price",
+    key: "total_price",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ກີບ`,
+  },
+  { 
+    title: "% COD", 
+    dataIndex: "cod_fee_percent", 
+    key: "cod_fee_percent" 
+  },
+  {
+    title: "ຄ່າທໍານຽມໂອນ",
+    dataIndex: "transfer_fee",
+    key: "transfer_fee",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ກີບ`,
+  },
+  {
+    title: "ວັນທີຊໍາລະ",
+    dataIndex: "paid_at",
+    key: "paid_at",
+  },
+  {
+    title: "ຈັດການ",
+    key: "details",
+    align: "center" as const,
+    dataIndex: "details",
+  },
+];
+
+// COD summary table columns
+export const codSummaryColumns = [
+  {
+    title: "ເລກພັດສະດຸ",
+    dataIndex: ["shipment", "shipment_number"],
+    key: "shipment_number",
+  },
+  {
+    title: "ປະເພດພັດສະດຸ",
+    dataIndex: [
+      "shipment",
+      "parcel_in_shipment",
+      "parcel",
+      "parcel_category",
+      "name",
+    ],
+    key: "parcel_category",
+  },
+  {
+    title: "ລາຄາຄ່າສົ່ງ",
+    key: "paid",
+    dataIndex: "paid",
+    customRender: ({ text }: { text: number }) =>
+      `${text.toLocaleString()} ກີບ`,
+  },
+  {
+    title: "ສາຂາປາຍທາງ",
+    dataIndex: ["shipment", "end_branch", "name"],
+    key: "end_branch",
+  },
+  {
+    title: "ຜູ້ຝາກ",
+    dataIndex: ["shipment", "sender_customer", "account_name"],
+    key: "sender",
+  },
+  {
+    title: "ວັນທີສົ່ງບິນ",
+    dataIndex: ["shipment", "start_date_actual"],
+    key: "date",
+  },
+];
+
+// Legacy codColumns (keeping for backward compatibility)
 export const codColumns = [
   // Add COD columns if needed
 ];

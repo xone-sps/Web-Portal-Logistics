@@ -1,9 +1,10 @@
 import { defineStore } from "pinia";
-import { api } from "@/plugins/axios";
 import { ref } from "vue";
+import { api } from "@/plugins/axios";
 import dayjs, { Dayjs } from "dayjs";
 import { notification } from "ant-design-vue";
-import { useRouter,Router } from "vue-router";
+import { Router } from "vue-router";
+import { formatDate } from "@/utils/format";
 
 export const useCodStore = defineStore("codStore", {
   state: () => ({
@@ -32,6 +33,7 @@ export const useCodStore = defineStore("codStore", {
   actions: {
     // ✅ Add cursor as a parameter and set a default value
     async fetchCodData(cursor = "") {
+      // @ts-ignore - Suppress TypeScript errors for Pinia store context
       this.loading = true;
       try {
         const response = await api.get("/summarize/cod/owner/list", {
@@ -40,6 +42,12 @@ export const useCodStore = defineStore("codStore", {
             cursor,
             per_page: this.pagination.pageSize,
             current_page: this.pagination.currentPage,
+            start_date: formatDate(this.startDate)
+              ? formatDate(this.startDate)
+              : null,
+            end_date: formatDate(this.endDate)
+              ? formatDate(this.endDate)
+              : null,
           },
         });
 
@@ -66,12 +74,24 @@ export const useCodStore = defineStore("codStore", {
     },
     async fetchCodStatusData({ status = "", cursor = "" } = {}) {
       this.loading = true;
+
+      // Clear existing data when switching status or starting fresh
+      if (!cursor) {
+        this.codListStatus = [];
+        this.pagination.cursor = "";
+        this.pagination.currentPage = 1;
+      }
+
       try {
         const response = await api.get("/cod/owner/list", {
           params: {
             status: status,
-            start_date: dayjs(this.startDate).format("YYYY-MM-DD"),
-            end_date: dayjs(this.endDate).format("YYYY-MM-DD"),
+            start_date: formatDate(this.startDate)
+              ? formatDate(this.startDate)
+              : null,
+            end_date: formatDate(this.endDate)
+              ? formatDate(this.endDate)
+              : null,
             use_cursor: true,
             cursor,
             per_page: this.pagination.pageSize,
@@ -86,14 +106,16 @@ export const useCodStore = defineStore("codStore", {
           // this.codFee = data.cod_fee;
           // this.transferFee = data.transfer_fee;
           // this.cod_fee_percent = data.cod_fee_percent;
-          this.codListStatus = data?.data;
+          this.codListStatus = data?.data || [];
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data?.next_page_url || null;
           this.pagination.prevPageUrl = data?.prev_page_url || null;
           this.pagination.cursor = cursor;
-          this.pagination.totalItems = data?.total_qty;
+          this.pagination.totalItems = data?.total_qty || 0;
         }
       } catch (error) {
+        console.error("Error fetching COD status data:", error);
+        this.codListStatus = [];
         throw error;
       } finally {
         this.loading = false;
@@ -103,46 +125,6 @@ export const useCodStore = defineStore("codStore", {
       const timestamp = Date.now(); // Current timestamp in milliseconds
       const randomPart = Math.floor(Math.random() * 1000); // Random number between 0 and 999
       return parseInt(`${timestamp}${randomPart}`); // Combine timestamp and random part
-    },
-
-    async downloadPdf(data: any) {
-      const randomId = ref(this.generateRandomId().toString());
-      this.loading = true;
-      try {
-        // Make the API call to get the PDF file
-        const response = await api.post(
-          "download-cod-receipt-template/" + data.id,
-          {
-            request_id: randomId.value,
-          },
-          {
-            responseType: "blob", // Ensure the response is treated as binary data
-          }
-        );
-
-        // Create a Blob from the response data
-        const blob = new Blob([response.data], { type: "application/pdf" });
-
-        // Create a link element
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob); // Create a URL for the Blob
-        link.download = `cod-receipt-${data.id}.pdf`; // Set the file name
-        document.body.appendChild(link); // Append the link to the document
-        link.click(); // Programmatically click the link to trigger the download
-        document.body.removeChild(link); // Remove the link from the document
-      } catch (error) {
-        notification.error({
-          message: "ຜິດພາດ!",
-          description:
-            error.response?.data?.message ||
-            "An error occurred while downloading the PDF.",
-          placement: "topRight",
-          duration: 10, // Auto close in 10 seconds
-        });
-        throw error;
-      } finally {
-        this.loading = false;
-      }
     },
     async confirmCOD() {
       const randomId = ref(this.generateRandomId().toString());
@@ -166,10 +148,10 @@ export const useCodStore = defineStore("codStore", {
         this.loading = false;
       }
     },
-    async fetchCodDetail(id: string,{cursor = "" } = {}) {
+    async fetchCodDetail(id: string, { cursor = "" } = {}) {
       this.loading = true;
       try {
-        const response = await api.get(`/cod/owner/list/${id}`,{
+        const response = await api.get(`/cod/owner/list/${id}`, {
           params: {
             use_cursor: true,
             cursor,
@@ -190,11 +172,11 @@ export const useCodStore = defineStore("codStore", {
       }
     },
     async viewDetails(id: string, router: Router) {
-        // Navigate to the "cod-detail" route with the correct id
-        router.push({ name: "cod-detail", params: { id } });
-    
-        // Fetch details using the correct id
-        await this.fetchCodDetail(id);
+      // Navigate to the "cod-detail" route with the correct id
+      router.push({ name: "cod-detail", params: { id } });
+
+      // Fetch details using the correct id
+      await this.fetchCodDetail(id);
     },
     async searchQuery() {
       if (this.startDate != null && this.endDate != null) {

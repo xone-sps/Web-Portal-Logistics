@@ -39,7 +39,10 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການ <span class="text-red-500">{{ codStore.totalQty }}</span>
+            ລາຍການ <span class="text-red-500">{{ filteredData.length }}</span>
+            <span v-if="searchQuery" class="text-gray-500 text-sm">
+              (ຄົ້ນຫາຈາກ {{ codStore.totalQty }} ລາຍການ)
+            </span>
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -63,15 +66,33 @@
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
-              placeholder="Search"
-              class="!w-full !pl-10 1text-left"
-            />
+              placeholder="ຄົ້ນຫາເລກພັດສະດຸ"
+              class="!w-full !pl-10 text-left"
+              @search="handleSearch"
+              @pressEnter="handleSearch"
+            >
+              <template #enterButton>
+                <a-button class="!bg-blue-600 !border-blue-600 !text-white hover:!bg-blue-700">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
           </div>
+                  <a-button
+          type="primary"
+          class="!bg-green-600 !text-white"
+          :class="{ 'btn-disabled': codStore.codSummary <= 0 }"
+          @click="exportCodSummary"
+          :disabled="codStore.codSummary <= 0"
+          :loading="exportStore.isExportLoading"
+        >
+          Export Excel
+        </a-button>
         </div>
       </div>
       <a-table
         :columns="columns"
-        :data-source="codStore.codList"
+        :data-source="filteredData"
         :pagination="false"
         :loading="codStore.loading"
       >
@@ -115,14 +136,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import Pagination from "@/components/Pagination.vue";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodStore } from "@/stores/cod/codStore";
+import { useExportStore } from "@/stores/useExportStore";
+import { codSummaryColumns } from "@/utils/tableColumns";
+import { formatDate } from "@/utils/format";
+import { SearchOutlined } from "@ant-design/icons-vue";
 
 const searchQuery = ref("");
 const modalStore = useModalStore();
 const codStore = useCodStore();
+const exportStore = useExportStore();
 
 const openCODModal = () => {
   modalStore.showModal({
@@ -136,47 +162,36 @@ const openCODModal = () => {
   });
 };
 
-const columns = [
-  {
-    title: "ເລກພັດສະດຸ",
-    dataIndex: ["shipment", "shipment_number"],
-    key: "shipment_number",
-  },
-  {
-    title: "ປະເພດພັດສະດຸ",
-    dataIndex: [
-      "shipment",
-      "parcel_in_shipment",
-      "parcel",
-      "parcel_category",
-      "name",
-    ],
-    key: "parcel_category",
-  },
-  {
-    title: "ລາຄາຄ່າສົ່ງ",
-    key: "paid",
-    dataIndex: "paid",
-    customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
-  },
-  // { title: "ສາຂາຕົ້ນທາງ", dataIndex: "senderBranch", key: "senderBranch" },
-  {
-    title: "ສາຂາປາຍທາງ",
-    dataIndex: ["shipment", "end_branch", "name"],
-    key: "end_branch",
-  },
-  {
-    title: "ຜູ້ຝາກ",
-    dataIndex: ["shipment", "sender_customer", "account_name"],
-    key: "sender",
-  },
-  {
-    title: "ວັນທີສົ່ງບິນ",
-    dataIndex: ["shipment", "start_date_actual"],
-    key: "date",
-  },
-];
+const columns = codSummaryColumns;
+
+// Filter data based on search query
+const filteredData = computed(() => {
+  if (!searchQuery.value) {
+    return codStore.codList;
+  }
+  
+  return codStore.codList.filter((item: any) => {
+    const shipmentNumber = item.shipment?.shipment_number?.toLowerCase() || '';
+    const query = searchQuery.value.toLowerCase();
+    return shipmentNumber.includes(query);
+  });
+});
+
+// Handle search functionality
+const handleSearch = (value: string) => {
+  searchQuery.value = value;
+};
+
+// Export function for COD summary
+const exportCodSummary = async () => {
+  try {
+    await exportStore.exportCod({  // Add date range logic if needed
+      status: "summary" // Or appropriate status
+    });
+  } catch (error) {
+    console.error("Export failed:", error);
+  }
+};
 // ✅ Handle Page Change with Cursor
 const handlePaginate = (cursor: string) => {
   codStore.fetchCodData(cursor);

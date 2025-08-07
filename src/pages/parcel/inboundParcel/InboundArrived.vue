@@ -48,11 +48,10 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸທີ່ສຳເລັດ
-            <span
-              class="text-red-500"
-              v-if="inboundStore.inboundList?.length > 0"
-              >{{ inboundStore.inboundList.length }}</span
-            >
+            <span class="text-red-500">{{ filteredData.length }}</span>
+            <span v-if="searchQuery" class="text-gray-500 text-sm">
+              (ຄົ້ນຫາຈາກ {{ inboundStore.inboundList?.length || 0 }} ລາຍການ)
+            </span>
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -61,19 +60,27 @@
           :pagination="inboundStore.pagination"
           @paginate="handlePaginate"
         />
+                    <!-- Search Input -->
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
-              @keydown.enter="debouncedSearch"
-              placeholder="ປ້ອນເລກບິນ"
-              class="!w-full !pl-10 1text-left"
-            />
+              placeholder="ຄົ້ນຫາເລກພັດສະດຸ"
+              class="!w-full !pl-10 text-left"
+              @search="handleSearchInput"
+              @pressEnter="handleSearchInput"
+            >
+              <template #enterButton>
+                <a-button class="!bg-blue-600 !border-blue-600 !text-white hover:!bg-blue-700">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
           </div>
         </div>
       </div>
       <a-table
         :columns="columns"
-        :data-source="inboundStore.inboundList"
+        :data-source="filteredData"
         :pagination="false"
         :locale="{ emptyText: $emptyText() }"
       >
@@ -97,8 +104,8 @@
 </template>
 
 <script setup lang="ts"> 
-import { onMounted, ref } from "vue";
-import { EyeOutlined } from "@ant-design/icons-vue";
+import { onMounted, ref, computed } from "vue";
+import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import { useRouter } from "vue-router";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
@@ -109,6 +116,7 @@ import { formatDate } from "@/utils/format";
 import { inboundStatusColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
+import ViewTracking from "@/components/modals/TrackingView.vue";
 
 const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
@@ -120,6 +128,19 @@ const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
 const columns = inboundStatusColumns;
+
+// Filter data based on search query
+const filteredData = computed(() => {
+  if (!searchQuery.value) {
+    return inboundStore.inboundList || [];
+  }
+  
+  return (inboundStore.inboundList || []).filter((item: any) => {
+    const shipmentNumber = item.shipment_number?.toLowerCase() || '';
+    const query = searchQuery.value.toLowerCase();
+    return shipmentNumber.includes(query);
+  });
+});
 
 // Disable dates for the Start Date picker
 const disableStartDate = (current: Date) => {
@@ -161,6 +182,11 @@ const openTrackingEvent = async (trackingNumber: string) => {
     // Error handling is already done in the composable
     console.error("Tracking error:", error);
   }
+};
+
+// Handle search input functionality
+const handleSearchInput = (value: string) => {
+  searchQuery.value = value;
 };
 const handlePaginate = (cursor: string) => {
   inboundStore.fetchInboundData({

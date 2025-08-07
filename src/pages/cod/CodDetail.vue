@@ -97,7 +97,10 @@
         <p class="text-lg font-semibold">
           ລາຍການພັດສະດຸທີ່ສຳເລັດ
           <span class="text-red-500">
-            {{ codStore.codDetail.data ? codStore.codDetail.data.length : 0 }}
+            {{ filteredData.length }}
+          </span>
+          <span v-if="searchQuery" class="text-gray-500 text-sm">
+            (ຄົ້ນຫາຈາກ {{ codStore.codDetail.data ? codStore.codDetail.data.length : 0 }} ລາຍການ)
           </span>
         </p>
         <div class="flex items-center gap-4">
@@ -108,14 +111,22 @@
           <!-- <a-pagination v-model:current="pagination.current" :total="pagination.total" :pageSize="pagination.pageSize" show-less-items /> -->
           <a-input-search
             v-model:value="searchQuery"
-            placeholder="Search"
+            placeholder="ຄົ້ນຫາເລກພັດສະດຸ"
             class="!w-72"
-          />
+            @search="handleSearch"
+            @pressEnter="handleSearch"
+          >
+            <template #enterButton>
+              <a-button class="!bg-blue-600 !border-blue-600 !text-white hover:!bg-blue-700">
+                <SearchOutlined />
+              </a-button>
+            </template>
+          </a-input-search>
         </div>
       </div>
       <a-table
         :columns="columns"
-        :data-source="codStore.codDetail.data"
+        :data-source="filteredData"
         :pagination="false"
       >
            <template #bodyCell="{ column, record }">
@@ -129,23 +140,60 @@
   
       </a-table>
     </a-card>
+
+    <!-- Tracking Sidebar -->
+    <TrackingView 
+      v-model="openTracking"
+      :title="`ລາຍລະອຽດພັດສະດຸ - ${selectedTrackingId}`"
+      :parcel-data="shipmentInfo"
+      :tracking-events="trackingEvents"
+      @update:modelValue="openTracking = $event"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { EyeOutlined } from "@ant-design/icons-vue";
+import { ref, onMounted, computed } from "vue";
+import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import { useRoute } from "vue-router";
 import Breadcrumb from "@/components/breadcrumb.vue";
 import { useCodStore } from "@/stores/cod/codStore";
-import {useRouter} from "vue-router";
+import { useRouter } from "vue-router";
 import dayjs from "dayjs";
+import TrackingView from "@/components/modals/TrackingView.vue";
+import { useTracking } from "@/composables/useTracking";
 
 const codStore = useCodStore();
 const route = useRoute();
 const searchQuery = ref("");
 const router = useRouter();
+const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
+
+// Filter data based on search query
+const filteredData = computed(() => {
+  if (!searchQuery.value || !codStore.codDetail.data) {
+    return codStore.codDetail.data || [];
+  }
+  
+  return codStore.codDetail.data.filter((item: any) => {
+    const shipmentNumber = item.shipment_payment?.shipment?.shipment_number?.toLowerCase() || '';
+    const query = searchQuery.value.toLowerCase();
+    return shipmentNumber.includes(query);
+  });
+});
+
+// Handle search functionality
+const handleSearch = (value: string) => {
+  searchQuery.value = value;
+};
+
+// Handle pagination
+const handlePaginate = (cursor: string) => {
+  const idParam = route.params?.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  codStore.fetchCodDetail(id as string, { cursor });
+};
 
 const columns = [
   {
@@ -203,9 +251,26 @@ const columns = [
     key: "details",
   },
 ];
-const viewParcelDetails = (trackingId: string) => {
-  router.push({ name: "parcel-detail", params: { trackingId } });
+
+const viewParcelDetails = async (trackingId: string) => {
+  selectedTrackingId.value = trackingId;
+  
+  try {
+    if (trackingId) {
+      // Use the composable's fetchTracking method
+      await fetchTracking(trackingId);
+      // The composable automatically updates shipmentInfo and trackingEvents
+      // Open the modal manually
+      openTracking.value = true;
+    } else {
+      console.error("No tracking ID provided");
+    }
+  } catch (error) {
+    // Error handling is already done in the composable
+    console.error("Tracking error:", error);
+  }
 };
+
 onMounted(async () => {
   const idParam = route.params?.id;
   const id = Array.isArray(idParam) ? idParam[0] : idParam;

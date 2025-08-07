@@ -1,198 +1,257 @@
-import {defineStore} from 'pinia';
-import {api} from '@/plugins/axios.ts';
-import dayjs from 'dayjs';
-import {message} from "ant-design-vue";
-import {v4 as uuidv4} from 'uuid';
+import { defineStore } from "pinia";
+import { api } from "@/plugins/axios.ts";
+import dayjs from "dayjs";
+import { message } from "ant-design-vue";
+import { v4 as uuidv4 } from "uuid";
+import { formatDate } from "@/utils/format";
 
-export const useExportStore = defineStore('export', {
-    state: () => ({
-        isExportLoading: false,
-        isExportTemplate: false,
-        isImportLoading: false,
-    }),
+export const useExportStore = defineStore("export", {
+  state: () => ({
+    isExportLoading: false,
+    isExportTemplate: false,
+    isImportLoading: false,
+  }),
 
-    actions: {
-        async exportExcel({startDate, endDate, status, query,exportType}:
-                              { startDate: string; endDate: string; status: string; query: string, exportType: string }) {
-            if (this.isExportLoading) return;
-            try {
-                this.isExportLoading = true;
-                const exportId = uuidv4();
-                // ✅ Format the dates to Y-m-d
-                // const formattedStartDate = startDate ? dayjs(startDate).format('YYYY-MM-DD') : null;
-                // const formattedEndDate = endDate ? dayjs(endDate).format('YYYY-MM-DD') : null;
-                const formattedStartDate = startDate
-                    ? dayjs(startDate).format('YYYY-MM-DD')
-                    : null;
+  actions: {
+    async exportExcel({
+      startDate,
+      endDate,
+      status,
+      query,
+      exportType,
+    }: {
+      startDate: string;
+      endDate: string;
+      status: string;
+      query: string;
+      exportType: string;
+    }) {
+      if (this.isExportLoading) return;
+      try {
+        this.isExportLoading = true;
+        const exportId = uuidv4();
+        // ✅ Format the dates to Y-m-d
+        // const formattedStartDate = startDate ? dayjs(startDate).format('YYYY-MM-DD') : null;
+        // const formattedEndDate = endDate ? dayjs(endDate).format('YYYY-MM-DD') : null;
+        const formattedStartDate = startDate
+          ? dayjs(startDate).format("YYYY-MM-DD")
+          : null;
 
-                const formattedEndDate = endDate
-                    ? dayjs(endDate).format('YYYY-MM-DD')
-                    : null;
+        const formattedEndDate = endDate
+          ? dayjs(endDate).format("YYYY-MM-DD")
+          : null;
 
-                const body = {
-                    start_date: formattedStartDate,
-                    end_date: formattedEndDate,
-                    export_id: exportId,
-                    status,
-                    type: exportType,
-                    q: query,
-                };
-                const finename = exportType === 'receive' ? 'ລາຍການພັດສະດຸ' : 'ລາຍການພັດສະດຸ';
-                // ✅ Fix headers and responseType to handle binary data correctly
-                const res = await api.post('/v1/auth/users/me/shipments/exports/orders', body, {
-                    responseType: 'blob', // Important for binary files
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                    },
-                });
-                if (res) {
-                    const blob = new Blob([res.data], {
-                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                    });
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `${finename}-(${status})-Shipment-Orders-${formattedStartDate || 'all'}-${formattedEndDate || 'all'}.xlsx`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    window.URL.revokeObjectURL(url);
-                }
-            } catch (error) {
-                message.error(error);
-                throw error;
-            } finally {
-                this.isExportLoading = false;
-            }
-        },
-        async exportTemplate() {
-            if (this.isExportTemplate) return;
-            try {
-                this.isExportTemplate = true;
-                const body = {
-                    formData: false,
-                    download: true,
-                };
-                const res = await api.post('download/pre-shipment/template', body);
-                if (res) {
-                    const blob = new Blob([res.data], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = "pre-shipment-template.xlsx";
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    window.URL.revokeObjectURL(url);
-                }
-            } catch (error) {
-                message.error(error);
-                throw error;
-            } finally {
-                this.isExportTemplate = false;
-            }
-        },
-        async importExcel(data: any) {
-            if (this.isImportLoading) return;
-            console.log(data);
-            try {
-                this.isImportLoading = true;
-                const res = await api.post('v1/auth/users/me/shipments/management/imports/pre-shipment', data);
-                if (res) {
-                    console.log(res);
-                    return res.data;
-                }
-            } catch (error) {
-                message.error(error);
-                throw error;
-            } finally {
-                this.isImportLoading = false;
-            }
-        },
+        const body = {
+          start_date: formattedStartDate,
+          end_date: formattedEndDate,
+          export_id: exportId,
+          status,
+          type: exportType,
+          q: query,
+        };
+        const finename =
+          exportType === "receive" ? "ລາຍການພັດສະດຸ" : "ລາຍການພັດສະດຸ";
+        // ✅ Fix headers and responseType to handle binary data correctly
+        const res = await api.post(
+          "/v1/auth/users/me/shipments/exports/orders",
+          body,
+          {
+            responseType: "blob", // Important for binary files
+            headers: {
+              "Content-Type": "application/json",
+              Accept:
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            },
+          }
+        );
+        if (res) {
+          const blob = new Blob([res.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${finename}-(${status})-Shipment-Orders-${
+            formattedStartDate || "all"
+          }-${formattedEndDate || "all"}.xlsx`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        }
+      } catch (error) {
+        message.error(error);
+        throw error;
+      } finally {
+        this.isExportLoading = false;
+      }
+    },
 
+    async exportTemplate() {
+      if (this.isExportTemplate) return;
+      try {
+        this.isExportTemplate = true;
+        const body = {
+          formData: false,
+          download: true,
+        };
+        const res = await api.post("download/pre-shipment/template", body);
+        if (res) {
+          const blob = new Blob([res.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "pre-shipment-template.xlsx";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        }
+      } catch (error) {
+        message.error(error);
+        throw error;
+      } finally {
+        this.isExportTemplate = false;
+      }
+    },
 
-        async onUploadValidateData(body) {
+    async importExcel(data: any) {
+      if (this.isImportLoading) return;
+      try {
+        this.isImportLoading = true;
+        const res = await api.post(
+          "v1/auth/users/me/shipments/management/imports/pre-shipment",
+          data
+        );
+        if (res) {
+          console.log(res);
+          return res.data;
+        }
+      } catch (error) {
+        message.error(error);
+        throw error;
+      } finally {
+        this.isImportLoading = false;
+      }
+    },
 
-            importProgress.value = 0;
-            importValidateProgress.value = 0;
-            isInitialImportProgress.value = true;
+    async exportCod({ startDate, endDate, status }: { startDate: string; endDate: string; status: string }) {
+      if (this.isExportLoading) return;
+      try {
+        this.isExportLoading = true;
 
-            try {
-                eventSource = new AuthenticationEventSource(
-                    `${apiUrl}/v1/auth/users/me/shipments/management/imports/pre-shipment/progress/${body.import_id}`,
-                    store.getters['auth/token']
-                );
-
-                eventSource.addEventListener('starting', () => {
-                    isInitialImportProgress.value = true;
-                })
-
-                eventSource.addEventListener('progress', (event) => {
-                    const data = JSON.parse(event.data)
-                    if (data.use_validate) {
-                        isInitialImportProgress.value = true;
-                        importValidateProgress.value = data.validate_progress;
-                    } else {
-                        isInitialImportProgress.value = false;
-                        importProgress.value = data.progress;
-                    }
-
-                    if (data.error) {
-                        isLoading.value = false;
-                        console.log('Import progress failed:', data.error)
-                    }
-
-                    if (data.status === 'completed') {
-                        messageSuccess({
-                            title: "ສຳເລັດ",
-                            detail: "ການໂຫລດ Excel ສຳເລັດ."
-                        }, {life: 1000});
-                        console.log('Import progress completed at:', data.completed_at)
-                        cleanup()
-                    }
-                })
-
-                eventSource.addEventListener('error', (event) => {
-                    const data = JSON.parse(event.data)
-                    console.log('Import progress error check:', data)
-                    if (data.status_code !== 404) {
-                        cleanup()
-                    }
-                })
-
-            } catch (error) {
-                console.log('Check import progress axios errors: ', error);
-            }
-
-            try {
-                isLoading.value = true;
-                const response = await store.dispatch("data-resources/manage", body);
-                const validateData = response.data;
-                excelErrors.value.column_names = validateData.column_names || [];
-                excelErrors.value.rows = validateData.rows || [];
-                // Reset map watcher
-                rowWatchers = new Map();
-                showValidateDialogExcel();
-            } catch (e) {
-                let message = "ມີບາງຢ່າງຜິດພາດໃນການອັບໂຫລດ.";
-                if (e?.response?.data?.data) {
-                    const errorData = e.response.data.data;
-                    excelErrors.value.column_names = errorData.column_names || [];
-                    // Update rows array in-place so its reference stays the same:
-                    excelErrors.value.rows.splice(0, excelErrors.value.rows.length, ...(errorData.rows || []));
-                    // Reset map watcher
-                    rowWatchers = new Map();
-                } else if (e?.response?.data) {
-                    message = e?.response?.data?.message ?? message;
-                }
-                messageError({
-                    title: "ຜິດພາດ",
-                    detail: message
-                }, {life: 2000});
-                cleanup()
-            }
+        let body;
+        if (status === "summary") {
+          body = {
+            download: true,
+            formData: false,
+          };
+        } else {
+          body = {
+            download: true,
+            formData: false,
+            // start_date: formatDate(startDate),
+            // end_date: formatDate(endDate),
+            status: status,
+          };
         }
 
+        const finename =
+          status === "pending" ? "ສະຫຼຸບຍອດລໍຖ້າການໂອນ" : 
+          status === "summary" ? "ສະຫຼຸບຍອດ" : 
+          status === "success" ? "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ" : 
+          "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ";
+        
+        // ✅ Fix headers and responseType to handle Excel binary data correctly
+        const res = await api.post("cod/owner/list/export/list", body, {
+          responseType: "blob", // Important for binary files
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          },
+        });
+        
+        if (res && res.data) {
+          // Create blob with correct Excel MIME type
+          const blob = new Blob([res.data], { 
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" 
+          });
+          
+          // Create a link element
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = `${finename}-cod.xlsx`;
+          
+          // Append to document temporarily and trigger download
+          document.body.appendChild(link);
+          link.click();
+          
+          // Clean up immediately
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          
+          message.success("ດາວໂຫລດສຳເລັດ");
+        }
+      } catch (error) {
+        message.error("ເກີດຂໍ້ຜິດພາດໃນການສົ່ງອອກ");
+        throw error;
+      } finally {
+        this.isExportLoading = false;
+      }
     },
+
+    async downloadCodPaidPdf(data: any) {
+      if (this.isExportLoading) return;
+      try {
+        this.isExportLoading = true;
+        const randomId = Math.random().toString(36).substr(2, 9);
+        
+        // Make the API call to get the PDF file
+        const response = await api.post(
+          `download-cod-receipt-template/${data.id}`,
+          {
+            request_id: randomId,
+          },
+          {
+            responseType: "blob", // Ensure the response is treated as binary data
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/pdf",
+            },
+          }
+        );
+
+        if (response && response.data) {
+          // Create a Blob from the response data
+          const blob = new Blob([response.data], { type: "application/pdf" });
+
+          // Create a link element
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = `cod-receipt-${data.id}.pdf`;
+          
+          // Append to document temporarily and trigger download
+          document.body.appendChild(link);
+          link.click();
+          
+          // Clean up immediately
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          
+          message.success("ດາວໂຫລດສຳເລັດ");
+        }
+      } catch (error) {
+        console.error("Download COD PDF error:", error);
+        message.error("ເກີດຂໍ້ຜິດພາດໃນການສົ່ງອອກ");
+        throw error;
+      } finally {
+        this.isExportLoading = false;
+      }
+    },
+
+  },
 });

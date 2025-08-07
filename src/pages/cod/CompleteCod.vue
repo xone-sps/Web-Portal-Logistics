@@ -47,7 +47,7 @@
               <!-- Search Button -->
               <a-button
                 type="primary"
-                class="search-button !text-white !mr-4"
+                class="search-button !bg-blue-500 !text-white !mr-4"
                 @click="searching"
               >
                 ຄົ້ນຫາ
@@ -89,8 +89,12 @@
             <a-button type="link" @click="handleViewDetails(record.id)">
               <EyeOutlined class="!text-green-500 text-xl cursor-pointer" />
             </a-button>
-            <a-button type="link" @click="codStore.downloadPdf(record)">
-              <FilePdfOutlined class="!text-green-500 text-xl cursor-pointer" />
+            <a-button 
+              type="link" 
+              :loading="loadingStates[record.id] || false" 
+              @click="handleExport(record.id)"
+            >
+              <FileExcelOutlined class="!text-green-500 text-xl cursor-pointer" />
             </a-button>
           </template>
         </template>
@@ -98,78 +102,24 @@
     </a-card>
   </div>
 </template>
-
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, reactive } from "vue";
+import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
-import { EyeOutlined, FilePdfOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, FileExcelOutlined } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { useCodStore } from "@/stores/cod/codStore";
+import { completeCodColumns } from "@/utils/tableColumns";
 
+const exportStore = useExportStore();
 const router = useRouter();
 const searchQuery = ref("");
 const codStore = useCodStore();
 
-const columns = [
-  {
-    title: "ເລກບິນໂອນ",
-    dataIndex: ["invoice_number"],
-    key: "invoice_number",
-  },
-  {
-    title: "ຍອດລວມສຸດທິ",
-    dataIndex: "total_price",
-    key: "total_price",
-    customRender: ({ text }: { text: number }) =>
-      `${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
-  },
-  // {
-  //   title: "ຍອດລວມສຸດທິ",
-  //   dataIndex: "sub_total_price",
-  //   key: "sub_total_price",
-  //   customRender: ({ text }: { text: number }) =>
-  //     `${new Intl.NumberFormat("en-US", {
-  //       minimumFractionDigits: 2,
-  //       maximumFractionDigits: 2,
-  //     }).format(text)} ກີບ`,
-  // },
-  // {
-  //   title: "ຍອດລວມສຸດທິ",
-  //   dataIndex: "total_fee",
-  //   key: "total_fee",
-  //   customRender: ({ text }: { text: number }) =>
-  //     `${new Intl.NumberFormat("en-US", {
-  //       minimumFractionDigits: 2,
-  //       maximumFractionDigits: 2,
-  //     }).format(text)} ກີບ`,
-  // },
-  { title: "% COD", dataIndex: "cod_fee_percent", key: "cod_fee_percent" },
-  // { title: "ຄ່າທໍານຽມ COD", dataIndex: "cod_fee", key: "cod_fee" },
-  {
-    title: "ຄ່າທໍານຽມໂອນ",
-    dataIndex: "transfer_fee",
-    key: "transfer_fee",
-    customRender: ({ text }: { text: number }) =>
-      `${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
-  },
-  {
-    title: "ວັນທີຊໍາລະ",
-    dataIndex: "paid_at",
-    key: "paid_at",
-  },
-  {
-    title: "ຈັດການ",
-    key: "details",
-    align: "center",
-    dataIndex: "details",
-  },
-];
+// Create a reactive object to track loading states for each row
+const loadingStates = reactive<Record<string, boolean>>({});
+
+const columns = completeCodColumns;
 
 // Disable dates for the Start Date picker
 const disableStartDate = (current: Date) => {
@@ -186,20 +136,37 @@ const disableEndDate = (current: Date) => {
   }
   return current < new Date(codStore.startDate); // Disable dates before the selected startDate
 };
+const handleExport = async (id: string): Promise<void> => {
+  try {
+    // Set loading state for this specific row
+    loadingStates[id] = true;
+    
+    await exportStore.exportCod({
+      startDate: codStore.startDate,
+      endDate: codStore.endDate,
+      status: "success",
+    });
+  } catch (error) {
+    console.error("Export COD error:", error);
+  } finally {
+    // Clear loading state for this specific row
+    loadingStates[id] = false;
+  }
+};
 
-// const pagination = ref({
-//   current: 1,
-//   total: 100,
-//   pageSize: 30,
-// });
 const searching = () => {
   codStore.fetchCodStatusData({ status: "success" });
 };
+
 // ✅ Handle Page Change with Cursor
 const handlePaginate = (cursor: string) => {
   codStore.fetchCodStatusData({ cursor: cursor, status: "success" });
 };
+
+// ✅ Force refresh data when component mounts
 onMounted(async () => {
+  // Clear any existing data and fetch fresh data
+  codStore.codListStatus = [];
   await codStore.fetchCodStatusData({ status: "success" });
 });
 
