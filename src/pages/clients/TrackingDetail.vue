@@ -16,7 +16,7 @@ interface TrackingEvent {
   date: string;
   place: string;
   message: string;
-  delivery_state_name: string;
+  delivery_state_name?: string;
 }
 
 interface ShipmentInfo {
@@ -28,7 +28,7 @@ interface ShipmentInfo {
   destination_branch_code: string;
   destination_branch_prefix: string;
   pickup_date: string;
-  delivery_date: string;
+  delivery_date?: string;
   parcel_category_name: string;
   sender_phone_number: string;
   sender_name: string;
@@ -102,9 +102,18 @@ const reversedTrackingEvent = computed((): TrackingEvent[] => {
   return trackingEvent.value.slice().reverse();
 });
 
-const trackingParcel = (billNumber: string): void => {
-  const trackingUrl = `https://hal-logistics.la/tracking/${billNumber}`;
-  window.open(trackingUrl, "_blank");
+const copyTrackingParcel = async (billNumber: string): Promise<void> => {
+  if (!billNumber) {
+    message.warning("No bill number to copy");
+    return;
+  }
+  const value = `https://halexpress.la/parcel/${billNumber}`;
+  try {
+    await navigator.clipboard.writeText(value);
+    message.success(" Copied link!");
+  } catch (err) {
+    message.error("Failed to copy");
+  }
 };
 
 // ✅ Get latest index based on highest delivery_state (in reversed order)
@@ -271,7 +280,7 @@ const latestIndex = computed((): number => {
           <SaveOutlined class="text-2xl !text-gray-600" />
         </a> -->
           <a
-            @click="trackingParcel(shipmentInfo.bill_number)"
+            @click="copyTrackingParcel(shipmentInfo.bill_number)"
             target="_blank"
             rel="noopener"
             class="!mr-3"
