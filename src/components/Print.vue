@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref, toRefs } from "vue";
-import { defineProps } from "vue";
 import logo from "@/assets/images/logo.png";
 import Barcode from "@/components/barcode.vue";
 import { formatDate } from "@/utils/format";

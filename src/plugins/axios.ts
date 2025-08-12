@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useUserStore } from '../stores/useUserStore.ts';
+import { useUserStore } from '../stores/useUserStore.js';
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_BASE_API_URL,

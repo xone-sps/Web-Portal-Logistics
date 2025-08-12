@@ -17,7 +17,6 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits } from "vue";
 import { LeftOutlined, RightOutlined } from "@ant-design/icons-vue";
 
 // Define props

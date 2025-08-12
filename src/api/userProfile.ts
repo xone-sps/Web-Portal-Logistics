@@ -1,14 +1,17 @@
-import { api } from "../plugins/axios.ts"; // Adjusted the import path to match the project structure
-import { UserProfile } from "../types/UserProfile.ts";
-import dayjs, { Dayjs } from "dayjs";
+import { api } from "../plugins/axios";
+import type { UserProfile } from "../types/UserProfile";
+import dayjs from "dayjs";
+import type { AxiosError } from "axios";
 
 // Fetch user profile data
 export const fetchUserProfile = async (): Promise<UserProfile> => {
   try {
-    const response = await api.get<UserProfile>("/user-info"); // Use `api` instead of `axios`
+    const response = await api.get<UserProfile>("/user-info");
     return response.data;
   } catch (error) {
-    throw error;
+    const axiosError = error as AxiosError;
+    console.error('Failed to fetch user profile:', axiosError.message);
+    throw axiosError;
   }
 };
 
@@ -45,12 +48,18 @@ export const updateUserProfile = async (userInfo: Partial<UserProfile>): Promise
         },
       });
     } catch (error) {
-      console.error("Failed to update user info:", error);
-      throw error;
+      const axiosError = error as AxiosError;
+      console.error("Failed to update user info:", axiosError.message);
+      throw axiosError;
     }
   };
 
-   export const changePassword = async (data: { phone: string; password: string }) => {
+interface ChangePasswordData {
+  phone: string;
+  password: string;
+}
+
+export const changePassword = async (data: ChangePasswordData) => {
             try {
                 const response = await api.post('/change-password', {
                     tel: data.phone,
@@ -70,6 +79,8 @@ export const updateUserProfile = async (userInfo: Partial<UserProfile>): Promise
                     api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
                 }
             } catch (error) {
-                throw error;
+                const axiosError = error as AxiosError;
+                console.error('Failed to change password:', axiosError.message);
+                throw axiosError;
             }
         };

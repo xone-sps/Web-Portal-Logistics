@@ -1,11 +1,58 @@
-import {defineStore} from 'pinia';
-import {api, apiUrl} from '@/plugins/axios.ts';
+import { defineStore } from 'pinia';
+import {api, apiUrl} from '@/plugins/axios';
 import {notification, message} from "ant-design-vue";
 import {v4 as uuidv4} from 'uuid';
 import {reactive, watch} from "vue";
 import AuthenticationEventSource from "@/hooks/custom-eventsource";
 import {useUserStore} from '@/stores/useUserStore';
-import {useRouter} from "vue-router";
+import type { Router } from 'vue-router';
+import type { AxiosError } from 'axios';
+
+// Extend File interface to include uid property
+interface ExtendedFile extends File {
+  uid?: string;
+}
+
+// Define types for better type safety
+interface UploadPayload {
+  formData: boolean;
+  shipment_file?: ExtendedFile;
+  import_id?: string;
+  shipment_filename?: string;
+  shipment_payload?: any[];
+}
+
+interface ExcelError {
+  column_names: string[];
+  rows: any[];
+}
+
+interface EventData {
+  use_validate?: boolean;
+  validate_progress?: number;
+  progress?: number;
+  error?: string;
+  status?: string;
+  completed_at?: string;
+  status_code?: number;
+}
+
+interface ApiErrorResponse {
+  data?: {
+    column_names?: string[];
+    rows?: any[];
+    shipment_file?: {
+      invalid_file_columns?: boolean;
+    };
+  };
+  message?: string;
+}
+
+// Type declaration for custom AuthenticationEventSource
+interface AuthenticationEventSourceType {
+  addEventListener(type: string, listener: (event: MessageEvent) => void): void;
+  close(): void;
+}
 
 
 export const useImportExcelStore = defineStore('importExcelStore', {
@@ -15,8 +62,8 @@ export const useImportExcelStore = defineStore('importExcelStore', {
         isExportTemplate: false,
         isImportLoading: false,
         isDirty: false,
-        importId: null as File | null,
-        fileExcel: null as File | null,
+        importId: null as string | null,
+        fileExcel: null as ExtendedFile | null,
         excelFilename: '',
         groupedRows: [] as any[],
         rowWatchers: new Map(),
@@ -24,16 +71,22 @@ export const useImportExcelStore = defineStore('importExcelStore', {
         excelErrors: {
             column_names: [],
             rows: [],
-        },
-        eventSource: null as EventSource | null,
+        } as ExcelError,
+        eventSource: null as AuthenticationEventSourceType | null,
         importProgress: 0,
         importValidateProgress: 0,
         isInitialImportProgress: false,
-        userStore: useUserStore(),
+        selectedRows: new Set<number>(),
+        isSelectAll: false,
     }),
 
+    getters: {
+        selectedRowsCount: (state) => state.selectedRows?.size || 0,
+        hasSelectedRows: (state) => (state.selectedRows?.size || 0) > 0,
+    },
+
     actions: {
-        async previewExcelUpload(file: File,router:any) {
+        async previewExcelUpload(file: ExtendedFile, router: Router) {
             // const router = useRouter(); // ✅ moved inside the function
 
             const allowedExtensions = [".xls", ".xlsx"];
@@ -53,13 +106,13 @@ export const useImportExcelStore = defineStore('importExcelStore', {
             }
 
             this.fileExcel = file;
-            this.importId = file.uid;
+            this.importId = file.uid || uuidv4();
             this.excelFilename = file.name;
 
             const payload = {
                 formData: true,
                 shipment_file: file,
-                import_id: file.uid,
+                import_id: file.uid || uuidv4(),
             }
             try {
                 this.isImportLoading = true;
@@ -74,29 +127,30 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 this.isImportLoading = false;
             }
         },
-        async onUploadValidateData(body) {
+        async onUploadValidateData(body: UploadPayload) {
             this.importProgress = 0;
             this.importValidateProgress = 0;
             this.isInitialImportProgress = true;
             try {
+                const userStore = useUserStore();
                 this.eventSource = new AuthenticationEventSource(
                     `${apiUrl}/v1/auth/users/me/shipments/management/imports/pre-shipment/progress/${body.import_id}`,
-                    `${this.userStore.token}`
+                    `${userStore.token}`
                 );
 
-                this.eventSource.addEventListener('starting', () => {
+                this.eventSource?.addEventListener('starting', () => {
                     this.isInitialImportProgress = true;
                 })
 
-                this.eventSource.addEventListener('progress', (event) => {
-                    const data = JSON.parse(event.data)
+                this.eventSource?.addEventListener('progress', (event: MessageEvent) => {
+                    const data: EventData = JSON.parse(event.data)
                     if (data.use_validate) {
                         console.log(data)
                         this.isInitialImportProgress = true;
-                        this.importValidateProgress = data.validate_progress;
+                        this.importValidateProgress = data.validate_progress || 0;
                     } else {
                         this.isInitialImportProgress = false;
-                        this.importProgress = data.progress;
+                        this.importProgress = data.progress || 0;
                     }
 
                     if (data.error) {
@@ -115,8 +169,8 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                     }
                 })
 
-                this.eventSource.addEventListener('error', (event) => {
-                    const data = JSON.parse(event.data)
+                this.eventSource?.addEventListener('error', (event: MessageEvent) => {
+                    const data: EventData = JSON.parse(event.data)
                     console.log('Import progress error check:', data)
                     if (data.status_code !== 404) {
                         this.cleanUp()
@@ -148,7 +202,8 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 this.groupedRows = this.mapGroupedRows(this.excelErrors.rows);
             } catch (e) {
                 let mes = "ມີບາງຢ່າງຜິດພາດໃນການອັບໂຫລດ.";
-                const responseData = e?.response?.data;
+                const error = e as AxiosError<ApiErrorResponse>;
+                const responseData = error?.response?.data;
 
                 if (responseData) {
                     const errorData = responseData.data;
@@ -175,7 +230,7 @@ export const useImportExcelStore = defineStore('importExcelStore', {
         },
 
 
-        async saveUploadedData(router:any) {
+        async saveUploadedData(router: Router) {
             if (!this.isFormValid) {
                 message.warning("ຂໍ້ມູນບໍ່ຖືກຕ້ອງ ກະລຸນາກວດສອບ ກ່ອນບັນທຶກ.",);
                 return;
@@ -196,30 +251,31 @@ export const useImportExcelStore = defineStore('importExcelStore', {
             this.onSavePayloadData(body,router);
         },
 
-        async onSavePayloadData(body,router) {
+        async onSavePayloadData(body: UploadPayload, router: Router) {
             // const router = useRouter();
             this.importProgress = 0;
             this.importValidateProgress = 0;
             this.isInitialImportProgress = true;
 
             try {
+                const userStore = useUserStore();
                 this.eventSource = new AuthenticationEventSource(
                     `${apiUrl}/v1/auth/users/me/shipments/management/imports/pre-shipment/progress/${body.import_id}`,
-                    `${this.userStore.token}`
+                    `${userStore.token}`
                 );
 
-                this.eventSource.addEventListener('starting', () => {
+                this.eventSource?.addEventListener('starting', () => {
                     this.isInitialImportProgress = true;
                 })
 
-                this.eventSource.addEventListener('progress', (event) => {
-                    const data = JSON.parse(event.data)
+                this.eventSource?.addEventListener('progress', (event: MessageEvent) => {
+                    const data: EventData = JSON.parse(event.data)
                     if (data.use_validate) {
                         this.isInitialImportProgress = true;
-                        this.importValidateProgress = data.validate_progress;
+                        this.importValidateProgress = data.validate_progress || 0;
                     } else {
                         this.isInitialImportProgress = false;
-                        this.importProgress = data.progress;
+                        this.importProgress = data.progress || 0;
                     }
 
                     if (data.error) {
@@ -236,7 +292,7 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                         this.excelErrors = {column_names: [], rows: []};
                         // Reset map watcher
                         this.rowWatchers = new Map();
-                        this.excelFilename = null;
+                        this.excelFilename = '';
                         console.log('Data payload progress completed at:', data.completed_at)
                         this.cleanUp()
                         this.current++;
@@ -246,8 +302,8 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                     }
                 })
 
-                this.eventSource.addEventListener('error', (event) => {
-                    const data = JSON.parse(event.data)
+                this.eventSource?.addEventListener('error', (event: MessageEvent) => {
+                    const data: EventData = JSON.parse(event.data)
                     console.log('Data payload progress error check:', data)
                     if (data.status_code !== 404) {
                         this.cleanUp()
@@ -277,7 +333,8 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 this.cleanUp();
             } catch (e) {
                 let ms = "ມີບາງຢ່າງຜິດພາດໃນການບັນທຶກຂໍ້ມູນ.";
-                const errorData = e?.response?.data?.data;
+                const error = e as AxiosError<ApiErrorResponse>;
+                const errorData = error?.response?.data?.data;
                 if (errorData) {
                     if (!errorData.shipment_file) {
                         this.excelErrors.column_names = errorData.column_names || [];
@@ -286,8 +343,8 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                         // Reset map watcher
                         this.rowWatchers = new Map();
                     }
-                } else if (e?.response?.data) {
-                    ms = e?.response?.data?.message ?? ms;
+                } else if (error?.response?.data) {
+                    ms = error?.response?.data?.message ?? ms;
                 }
                 message.error("ມີບາງຢ່າງຜິດພາດໃນການບັນທຶກຂໍ້ມູນ");
                 this.cleanUp()
@@ -310,6 +367,9 @@ export const useImportExcelStore = defineStore('importExcelStore', {
             this.isInitialImportProgress = false;
             this.fileExcel = null;
             this.excelFilename = '';
+            // Reset selection state
+            this.selectedRows = new Set<number>();
+            this.isSelectAll = false;
         },
         async showValidateDialogExcel() {
             // this.showErrorDialog = true;
@@ -321,9 +381,9 @@ export const useImportExcelStore = defineStore('importExcelStore', {
             // }
         },
 
-        mapGroupedRows(rows) {
-            const mapByRowIndex = {};
-            rows.forEach((errorObj) => {
+        mapGroupedRows(rows: any[]) {
+            const mapByRowIndex: Record<string, any> = {};
+            rows.forEach((errorObj: any) => {
                 const rIdx = errorObj?.row_index;
                 if (rIdx === undefined || rIdx === null) return;
 
@@ -344,7 +404,7 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 }
             });
 
-            const items = Object.entries(mapByRowIndex).map(([rowIndex, rowData]) => {
+            const items = Object.entries(mapByRowIndex).map(([rowIndex, rowData]: [string, any]) => {
                 return reactive({
                     ...rowData,
                     rowIndex: Number(rowIndex),
@@ -363,7 +423,7 @@ export const useImportExcelStore = defineStore('importExcelStore', {
         },
 
         // Check if a row is valid
-        isRowValid(row) {
+        isRowValid(row: any) {
             const hasErrors = row.colErrors && Object.values(row.colErrors).some((error) => {
                     return error !== null && error !== undefined && error !== ''
                 }
@@ -373,7 +433,7 @@ export const useImportExcelStore = defineStore('importExcelStore', {
             const hasAllRequiredFields = requiredIndices.every(index => row.data[index]);
             return !hasErrors && hasAllRequiredFields;
         },
-        validateRow(row) {
+        validateRow(row: any) {
             this.isDirty = true;
             // Clear errors if conditions are met
             const requiredIndices = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
@@ -431,6 +491,72 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                     this.rowWatchers.set(row.rowIndex, unwatch);
                 }
             });
+        },
+
+        // Selection management methods
+        toggleRowSelection(rowIndex: number) {
+            if (!this.selectedRows) {
+                this.selectedRows = new Set<number>();
+            }
+            if (this.selectedRows.has(rowIndex)) {
+                this.selectedRows.delete(rowIndex);
+            } else {
+                this.selectedRows.add(rowIndex);
+            }
+            this.updateSelectAllState();
+        },
+
+        toggleSelectAll() {
+            if (!this.selectedRows) {
+                this.selectedRows = new Set<number>();
+            }
+            if (this.isSelectAll) {
+                this.selectedRows.clear();
+                this.isSelectAll = false;
+            } else {
+                this.selectedRows.clear();
+                this.groupedRows.forEach(row => {
+                    this.selectedRows.add(row.rowIndex);
+                });
+                this.isSelectAll = true;
+            }
+        },
+
+        updateSelectAllState() {
+            if (!this.selectedRows) {
+                this.selectedRows = new Set<number>();
+            }
+            const totalRows = this.groupedRows.length;
+            const selectedCount = this.selectedRows.size;
+            this.isSelectAll = selectedCount === totalRows && totalRows > 0;
+        },
+
+        deleteSelectedRows() {
+            if (!this.selectedRows || this.selectedRows.size === 0) return 0;
+
+            const rowIndicesToDelete = Array.from(this.selectedRows).sort((a, b) => b - a);
+            let deletedCount = 0;
+
+            rowIndicesToDelete.forEach(rowIndex => {
+                const indexToRemove = this.groupedRows.findIndex(row => row.rowIndex === rowIndex);
+                if (indexToRemove !== -1) {
+                    this.groupedRows.splice(indexToRemove, 1);
+                    deletedCount++;
+                }
+            });
+
+            this.selectedRows.clear();
+            this.isSelectAll = false;
+            
+            return deletedCount;
+        },
+
+        clearSelection() {
+            if (!this.selectedRows) {
+                this.selectedRows = new Set<number>();
+            }
+            this.selectedRows.clear();
+            this.isSelectAll = false;
         },
 
     },

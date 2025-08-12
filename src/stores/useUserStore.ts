@@ -1,12 +1,73 @@
 import { defineStore } from 'pinia';
-import {api} from '@/plugins/axios.ts';
+import axios, { type AxiosError, type AxiosInstance } from 'axios';
+
+// Define interfaces for better type safety
+interface User {
+  id: string | number;
+  name: string;
+  email?: string;
+  phone?: string;
+  [key: string]: any; // Allow for additional user properties
+}
+
+interface Permission {
+  id: string | number;
+  name: string;
+  description?: string;
+}
+
+interface SignInData {
+  phone: string;
+  password: string;
+}
+
+interface SignInResponse {
+  access_token: string;
+  refresh_token: string;
+  authUser: User;
+  permissionRole: Permission[];
+}
+
+interface RefreshTokenResponse {
+  access_token: string;
+  refresh_token: string;
+}
+
+interface UserState {
+  user: User | null;
+  token: string;
+  refreshToken: string;
+  permissions: Permission[];
+  isLoading: boolean;
+}
+
+// Get base URL from environment or use default
+const getBaseURL = (): string => {
+  try {
+    // Try to access import.meta.env if available (Vite environment)
+    return (globalThis as any)?.import?.meta?.env?.VITE_BASE_API_URL || 'http://localhost:3000/api';
+  } catch {
+    // Fallback for other environments
+    return 'http://localhost:3000/api';
+  }
+};
+
+// Create axios instance to avoid circular dependency
+const createApiInstance = (): AxiosInstance => {
+  const api = axios.create({
+    baseURL: getBaseURL(),
+  });
+  
+  return api;
+};
 
 export const useUserStore = defineStore('user', {
-    state: () => ({
+    state: (): UserState => ({
         user: null,
         token: localStorage.getItem('token') || '',
         refreshToken: localStorage.getItem('refresh_token') || '',
         permissions: [],
+        isLoading: false,
     }),
     getters: {
         // Check if user is authenticated by verifying token exists
@@ -17,13 +78,24 @@ export const useUserStore = defineStore('user', {
         currentUser: (state) => state.user,
         // Check if user has specific permission
         hasPermission: (state) => (permission: string) => {
-            return state.permissions.some((p: any) => p.name === permission);
+            return state.permissions.some((p: Permission) => p.name === permission);
         }
     },
     actions: {
-        async signIn(data: { phone: string; password: string }) {
+        // Create api instance for this store
+        getApi(): AxiosInstance {
+            const api = createApiInstance();
+            if (this.token) {
+                api.defaults.headers.common['Authorization'] = `Bearer ${this.token}`;
+            }
+            return api;
+        },
+
+        async signIn(data: SignInData) {
+            this.isLoading = true;
             try {
-                const response = await api.post('/sign-in', {
+                const api: AxiosInstance = this.getApi();
+                const response = await api.post<SignInResponse>('/sign-in', {
                     tel: data.phone,
                     password: data.password,
                 });
@@ -42,11 +114,13 @@ export const useUserStore = defineStore('user', {
                     localStorage.setItem('user', JSON.stringify(authUser));
                     localStorage.setItem('permissions', JSON.stringify(permissionRole));
 
-                    // ✅ Set api header
-                    api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
+                    // Note: API headers are set automatically via getApi() method
                 }
             } catch (error) {
-                throw error;
+                const axiosError = error as AxiosError;
+                throw axiosError;
+            } finally {
+                this.isLoading = false;
             }
         },
 
@@ -62,25 +136,116 @@ export const useUserStore = defineStore('user', {
             localStorage.removeItem('user');
             localStorage.removeItem('permissions');
 
-            delete api.defaults.headers.common['Authorization'];
+            // Note: Authorization headers are managed automatically via getApi() method
         },
 
         // ✅ Restore user data from localStorage on app startup
         loadUser() {
-            const token = localStorage.getItem('token');
-            const refreshToken = localStorage.getItem('refresh_token');
-            const user = localStorage.getItem('user');
-            const permissions = localStorage.getItem('permissions');
+            try {
+                const token = localStorage.getItem('token');
+                const refreshToken = localStorage.getItem('refresh_token');
+                const user = localStorage.getItem('user');
+                const permissions = localStorage.getItem('permissions');
 
-            if (token && user) {
-                this.token = token;
-                this.refreshToken = refreshToken || '';
-                this.user = JSON.parse(user);
-                this.permissions = JSON.parse(permissions || '[]');
+                if (token && user) {
+                    this.token = token;
+                    this.refreshToken = refreshToken || '';
+                    this.user = JSON.parse(user) as User;
+                    this.permissions = JSON.parse(permissions || '[]') as Permission[];
 
-                // ✅ Set token in api
-                api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+                    // Note: Token headers are set automatically via getApi() method
+                }
+            } catch (error) {
+                console.error('Failed to load user data from localStorage:', error);
+                this.logout(); // Clear corrupted data
             }
+        },
+
+        // ✅ Add refresh token action for axios interceptor
+        async refreshTokenAction() {
+            try {
+                if (!this.refreshToken) {
+                    this.logout();
+                    return false;
+                }
+
+                const api: AxiosInstance = this.getApi();
+                const response = await api.post<RefreshTokenResponse>('/refresh-token', {
+                    refresh_token: this.refreshToken
+                });
+
+                if (response.data && response.data.access_token) {
+                    const { access_token, refresh_token } = response.data;
+                    
+                    this.token = access_token;
+                    this.refreshToken = refresh_token;
+                    
+                    localStorage.setItem('token', access_token);
+                    localStorage.setItem('refresh_token', refresh_token);
+                    
+                    // Note: Headers are set automatically via getApi() method
+                    
+                    return true;
+                }
+                
+                this.logout();
+                return false;
+            } catch (error) {
+                console.error('Token refresh failed:', error);
+                this.logout();
+                return false;
+            }
+        },
+
+        // Add method to fetch user profile
+        async fetchUser() {
+            this.isLoading = true;
+            try {
+                if (!this.token) {
+                    throw new Error('No authentication token available');
+                }
+
+                const api: AxiosInstance = this.getApi();
+                const response = await api.get<{ user: User }>('/user/profile');
+                
+                if (response.data && response.data.user) {
+                    this.user = response.data.user;
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                }
+                
+                return response.data;
+            } catch (error) {
+                console.error('Failed to fetch user profile:', error);
+                throw error;
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        // Add method to update user profile
+        async updateProfile(userData: Partial<User>) {
+            this.isLoading = true;
+            try {
+                const api: AxiosInstance = this.getApi();
+                const response = await api.put<{ user: User }>('/user/profile', userData);
+                
+                if (response.data && response.data.user) {
+                    this.user = response.data.user;
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                }
+                
+                return response.data;
+            } catch (error) {
+                console.error('Failed to update user profile:', error);
+                throw error;
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        // Add loading state management
+        setLoading(isLoading: boolean) {
+            this.isLoading = isLoading;
         },
     },
 });

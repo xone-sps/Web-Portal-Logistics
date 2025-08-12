@@ -1,6 +1,6 @@
-import { defineStore } from "pinia";
-import { api } from "@/plugins/axios.ts";
-import { formatDate } from "@/utils/format";
+import { defineStore } from 'pinia';
+import { api } from "@/plugins/axios.js";
+import { formatDate } from "@/utils/format.js";
 import dayjs, { Dayjs } from "dayjs";
 
 export const useInboundParcelStore = defineStore("inboundStore", {

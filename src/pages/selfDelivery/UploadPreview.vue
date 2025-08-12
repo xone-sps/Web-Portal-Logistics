@@ -8,9 +8,32 @@
           </span>
         <span class="!ml-2">ລາຍການ</span>
       </div>
+    
+    <!-- Bulk Action Buttons -->
+    <div v-if="importExcelStore.selectedRows?.size > 0" class="!mt-2 !ml-2 flex items-center gap-2 p-3 bg-blue-50 rounded border border-blue-200">
+      <span class="text-blue-700 font-medium">{{ importExcelStore.selectedRows?.size || 0 }} ລາຍການຖືກເລືອກ</span>
+      <a-button 
+        type="primary" 
+        danger 
+        size="small"
+        @click="confirmBulkDelete"
+        class="ml-auto"
+      >
+        <DeleteOutlined />
+        ລຶບທີ່ເລືອກ
+      </a-button>
+      <a-button 
+        size="small"
+        @click="clearSelection"
+      >
+        ຍົກເລີກການເລືອກ
+      </a-button>
+    </div>
+
     <div class="!mt-1 !ml-2 w-full overflow-x-auto scrollbar-thin rounded shadow">
       <table class="border-collapse border min-w-[1900px]" :loading="importExcelStore.isImportLoading">
         <colgroup>
+          <col style="width: 50px" />
           <col style="width: 90px" />
           <col style="width: 160px" />
           <col style="width: 360px" />
@@ -29,6 +52,13 @@
 
         <thead>
         <tr>
+          <th>
+            <a-checkbox 
+              v-model:checked="importExcelStore.isSelectAll"
+              @change="toggleSelectAll"
+              :indeterminate="(importExcelStore.selectedRows?.size || 0) > 0 && !importExcelStore.isSelectAll"
+            />
+          </th>
           <th>ລໍາດັບ</th>
           <th>ເລກບິນຈາກລະບົບລູກຄ້າ</th>
           <th >ຊື່ຜູ້ຮັບ*</th>
@@ -47,6 +77,12 @@
         </thead>
         <tbody>
         <tr v-for="(groupItem, idx) in importExcelStore.groupedRows" :key="idx">
+          <td class="text-center">
+            <a-checkbox 
+              :checked="importExcelStore.selectedRows?.has(groupItem.rowIndex) || false"
+              @change="() => toggleRowSelection(groupItem.rowIndex)"
+            />
+          </td>
           <td class="font-bold">
             <div class="flex align-items-center">
               <span>{{ groupItem.data[0] }}</span>
@@ -230,7 +266,7 @@ import {useRouter,useRoute} from 'vue-router';
 const importExcelStore = useImportExcelStore();
 const router = useRouter();
 const route = useRoute();
-const computedGroupedRows = computed(() => importExcelStore.computedGroupedRows);
+const computedGroupedRows = computed(() => importExcelStore.groupedRows);
 
 const emit = defineEmits(["change", 'success']);
 const props = defineProps({
@@ -247,7 +283,6 @@ const selectedReceiverAddress = ref('');
 const isVisibleSelectedBranchWithPhoneAndName = ref(false)
 const modalImportExcel = ref(false);
 
-const showErrorDialog = ref(true);
 
 // Define document type options
 const documentTypeOptions = ref([
@@ -275,7 +310,7 @@ function handleBeforeUnload(event) {
 }
 
 // Using navigation guards
-const unregisterGuard = router.beforeEach((to, from, next) => {
+const unregisterGuard = router.beforeEach((_, from, next) => {
   if (from.path === '/self-service/import-excel/upload-preview' && importExcelStore.isDirty) {
     // Handle navigation away from this route
     const confirmNavigation = confirm('ທ່ານຍັງບໍ່ໄດ້ບັນທຶກການປ່ຽນແປງ. ທ່ານແນ່ໃຈບໍທີ່ຈະອອກຈາກໜ້ານີ້?');
@@ -376,6 +411,92 @@ const deleteRow = (rowIndex) => {
       duration: 3, // Auto close in 5 seconds
     });
   }
+};
+
+// Wrapper methods for checkbox interactions
+const toggleRowSelection = (rowIndex) => {
+  // Manually implement the toggle logic here as a workaround
+  if (!importExcelStore.selectedRows) {
+    importExcelStore.selectedRows = new Set();
+  }
+  
+  if (importExcelStore.selectedRows.has(rowIndex)) {
+    importExcelStore.selectedRows.delete(rowIndex);
+  } else {
+    importExcelStore.selectedRows.add(rowIndex);
+  }
+  
+  // Update select all state
+  const totalRows = importExcelStore.groupedRows.length;
+  const selectedCount = importExcelStore.selectedRows.size;
+  importExcelStore.isSelectAll = selectedCount === totalRows && totalRows > 0;
+};
+
+const toggleSelectAll = () => {
+  // Manually implement the toggle all logic here as a workaround
+  if (!importExcelStore.selectedRows) {
+    importExcelStore.selectedRows = new Set();
+  }
+  
+  if (importExcelStore.isSelectAll) {
+    importExcelStore.selectedRows.clear();
+    importExcelStore.isSelectAll = false;
+  } else {
+    importExcelStore.selectedRows.clear();
+    importExcelStore.groupedRows.forEach(row => {
+      importExcelStore.selectedRows.add(row.rowIndex);
+    });
+    importExcelStore.isSelectAll = true;
+  }
+};
+
+const clearSelection = () => {
+  if (!importExcelStore.selectedRows) {
+    importExcelStore.selectedRows = new Set();
+  }
+  importExcelStore.selectedRows.clear();
+  importExcelStore.isSelectAll = false;
+};
+
+// Function to confirm bulk deletion
+const confirmBulkDelete = () => {
+  const selectedCount = importExcelStore.selectedRows?.size || 0;
+  if (selectedCount === 0) return;
+  Modal.confirm({
+    title: 'ຢືນຢັນການລຶບ',
+    content: `ທ່ານຕ້ອງການລຶບຂໍ້ມູນ ${selectedCount} ແຖວທີ່ເລືອກແທ້ບໍ?`,
+    okText: 'ຢືນຢັນ',
+    cancelText: 'ຍົກເລີກ',
+    okType: 'danger',
+    onOk() {
+      // Manually implement bulk delete logic here
+      if (!importExcelStore.selectedRows || importExcelStore.selectedRows.size === 0) return;
+
+      const rowIndicesToDelete = Array.from(importExcelStore.selectedRows).sort((a, b) => b - a);
+      let deletedCount = 0;
+
+      rowIndicesToDelete.forEach(rowIndex => {
+        const indexToRemove = importExcelStore.groupedRows.findIndex(row => row.rowIndex === rowIndex);
+        if (indexToRemove !== -1) {
+          importExcelStore.groupedRows.splice(indexToRemove, 1);
+          deletedCount++;
+        }
+      });
+
+      importExcelStore.selectedRows.clear();
+      importExcelStore.isSelectAll = false;
+      
+      notification.success({
+        message: "ສຳເລັດ!",
+        description: `ທ່ານໄດ້ລຶບຂໍ້ມູນ ${deletedCount} ແຖວສໍາເລັດແລ້ວ`,
+        placement: "topRight",
+        duration: 3,
+      });
+    },
+    onCancel() {
+      // Optional cancel logic
+    },
+  });
 };
 
 

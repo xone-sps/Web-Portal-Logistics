@@ -1,5 +1,5 @@
-import { defineStore } from "pinia";
-import { api } from "@/plugins/axios.ts";
+import { defineStore } from 'pinia';
+import { api } from "@/plugins/axios.js";
 import dayjs from "dayjs";
 import { message } from "ant-design-vue";
 import { v4 as uuidv4 } from "uuid";
@@ -79,7 +79,7 @@ export const useExportStore = defineStore("export", {
           window.URL.revokeObjectURL(url);
         }
       } catch (error) {
-        message.error(error);
+        message.error(String(error));
         throw error;
       } finally {
         this.isExportLoading = false;
@@ -109,7 +109,7 @@ export const useExportStore = defineStore("export", {
           window.URL.revokeObjectURL(url);
         }
       } catch (error) {
-        message.error(error);
+        message.error(String(error));
         throw error;
       } finally {
         this.isExportTemplate = false;
@@ -130,7 +130,7 @@ export const useExportStore = defineStore("export", {
           return res.data;
         }
       } catch (error) {
-        message.error(error);
+        message.error(String(error));
         throw error;
       } finally {
         this.isImportLoading = false;
@@ -168,7 +168,7 @@ export const useExportStore = defineStore("export", {
           document.body.removeChild(link); // Remove the link from the document
         }
       } catch (error) {
-        message.error(error);
+        message.error(String(error));
         throw error;
       } finally {
         this.isExportLoading = false;

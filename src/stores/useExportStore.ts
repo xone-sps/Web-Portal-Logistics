@@ -1,9 +1,9 @@
-import { defineStore } from "pinia";
-import { api } from "@/plugins/axios.ts";
+import { defineStore } from 'pinia';
+import { api } from "@/plugins/axios.js";
 import dayjs from "dayjs";
 import { message } from "ant-design-vue";
 import { v4 as uuidv4 } from "uuid";
-import { formatDate } from "@/utils/format";
+import { formatDate } from "@/utils/format.js";
 
 export const useExportStore = defineStore("export", {
   state: () => ({
@@ -79,8 +79,8 @@ export const useExportStore = defineStore("export", {
           document.body.removeChild(a);
           window.URL.revokeObjectURL(url);
         }
-      } catch (error) {
-        message.error(error);
+      } catch (error: any) {
+        message.error(error?.message || "Export failed");
         throw error;
       } finally {
         this.isExportLoading = false;
@@ -109,8 +109,8 @@ export const useExportStore = defineStore("export", {
           document.body.removeChild(a);
           window.URL.revokeObjectURL(url);
         }
-      } catch (error) {
-        message.error(error);
+      } catch (error: any) {
+        message.error(error?.message || "Template export failed");
         throw error;
       } finally {
         this.isExportTemplate = false;
@@ -129,8 +129,8 @@ export const useExportStore = defineStore("export", {
           console.log(res);
           return res.data;
         }
-      } catch (error) {
-        message.error(error);
+      } catch (error: any) {
+        message.error(error?.message || "Import failed");
         throw error;
       } finally {
         this.isImportLoading = false;

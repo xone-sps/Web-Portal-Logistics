@@ -1,15 +1,15 @@
 import { createApp } from "vue";
 import App from "./App.vue";
-import emptyStatePlugin from "@/plugins/emptyState";
-import registerGlobalComponents from "@/plugins/globalComponents";
-import router from "./router";
+import emptyStatePlugin from "@/plugins/emptyState.js";
+import registerGlobalComponents from "@/plugins/globalComponents.js";
+import router from "./router/index.js";
 import Antd from "ant-design-vue";
 import "ant-design-vue/dist/reset.css";
 import "@/assets/main.css";
-import pinia from './stores';
-import {api} from './plugins/axios.ts';
-import { useNotificationStore } from '@/stores/useNotificationStore';
-import { useUserStore } from '@/stores/useUserStore';
+import pinia from './stores/index.js';
+import {api} from './plugins/axios.js';
+import { useNotificationStore } from '@/stores/useNotificationStore.js';
+import { useUserStore } from '@/stores/useUserStore.js';
 
 const app = createApp(App);
 

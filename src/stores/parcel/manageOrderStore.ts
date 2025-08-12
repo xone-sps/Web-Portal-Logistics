@@ -1,5 +1,5 @@
-import { defineStore } from "pinia";
-import { api } from "@/plugins/axios.ts";
+import { defineStore } from 'pinia';
+import { api } from "@/plugins/axios.js";
 import { notification } from "ant-design-vue";
 
 export const useManageOrderStore = defineStore("manageOrderStore", {
@@ -33,11 +33,11 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       try {
         const response = await api.get("v1/listing/branches");
         if (response.data && !response.data.error) {
-          this.originBranches = response.data.map((item) => ({
+          this.originBranches = response.data.map((item: any) => ({
             label: item.name, // Map "name" to "label"
             value: item.id.toString(), // Convert ID to string for consistency
           }));
-          this.destinationBranches = response.data.map((item) => ({
+          this.destinationBranches = response.data.map((item: any) => ({
             label: item.name, // Map "name" to "label"
             value: item.id.toString(), // Convert ID to string for consistency
           }));
@@ -70,7 +70,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         const response = await api.get("customer/list-parcel-categories");
         if (response.data && !response.data.error) {
           this.parcelCategories = response.data.listParcelCategories.map(
-            (item) => ({
+            (item: any) => ({
               label: item.name, // Map "name" to "label"
               value: item.id.toString(), // Convert ID to string for consistency
             })
@@ -124,7 +124,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
           this.packages = response.data;
           return response.data;
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Freight Calculation Error:", error.message);
         throw error;
       } finally {
@@ -177,10 +177,10 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         if (response.data) {
           return response;
         }
-      } catch (error) {
+      } catch (error: any) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+          description: error.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 5,
         });
@@ -199,10 +199,10 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         if (response.data) {
           return response;
         }
-      } catch (error) {
+      } catch (error: any) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+          description: error.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 5,
         });
