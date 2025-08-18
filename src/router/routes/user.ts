@@ -35,6 +35,7 @@ import ImportSuccess from "@/pages/selfDelivery/Success.vue";
 import ImportPreview from "@/pages/selfDelivery/UploadPreview.vue";
 import MyParcel from "@/pages/selfDelivery/MyParcel.vue";
 import ChangePasswordVue from "@/pages/auth/ChangePassword.vue";
+import SearchBranch from "@/pages/selfDelivery/Searching/SearchPage.vue";
 
 export const userRoutes: RouteRecordRaw[] = [
   {
@@ -49,7 +50,7 @@ export const userRoutes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: "/dashboard",
+    path: "",
     component: DefaultLayout,
     children: [
       {
@@ -58,8 +59,8 @@ export const userRoutes: RouteRecordRaw[] = [
         component: Dashboard,
         meta: {
           requiresAuth: true,
-          title: "Dashboard",
-          description: "ສະຖິຕິພາບລວມການເຄື່ອນໄຫວພັດສະດຸຂອງທ່ານ",
+          title: "ໜ້າລາຍງານ",
+          description: "ສະຖິຕິພາບລວມການເຄື່ອນໄຫວພັດສະດຸ",
         },
       },
     ],
@@ -84,8 +85,8 @@ export const userRoutes: RouteRecordRaw[] = [
             component: SummaryCod,
             meta: {
               requiresAuth: true,
-              title: "ສະຫຼຸບຍອດ COD",
-              description: "ລາຍລະອຽດການເກັບເງິນປາຍທາງ (COD)",
+              title: "ສະຫຼຸບຍອດມູນຄ່າສິນຄ້າ",
+              description: "ລາຍລະອຽດການເກັບເງິນຄ່າສິນຄ້າປາຍທາງ",
             },
           },
           {
@@ -95,7 +96,7 @@ export const userRoutes: RouteRecordRaw[] = [
             meta: {
               requiresAuth: true,
               title: "ລໍຖ້າການໂອນ",
-              description: "ລາຍການ COD ທີ່ກຳລັງລໍຖ້າການໂອນ",
+              description: "ມູນຄ້າສິນຄ້າທີ່ກຳລັງລໍຖ້າການໂອນ",
             },
           },
           {
@@ -105,7 +106,7 @@ export const userRoutes: RouteRecordRaw[] = [
             meta: {
               requiresAuth: true,
               title: "ໂອນສຳເລັດ",
-              description: "ລາຍການ COD ທີ່ໄດ້ຮັບເງິນແລ້ວ",
+              description: "ມູນຄ້າສິນຄ້າທີ່ໄດ້ຮັບເງິນແລ້ວ",
             },
           },
         ],
@@ -135,7 +136,7 @@ export const userRoutes: RouteRecordRaw[] = [
       {
         path: "",
         component: SelfServiceIndex, // ✅ This should be a wrapper component with <router-view />
-        meta: { requiresAuth: true, title: "ຝາກເຄື່ອງເອງ", description: "" },
+        meta: { requiresAuth: true, title: "ສ້າງບິນ", description: "" },
         children: [
           {
             path: "one-parcel", // ✅ Correct relative path
@@ -143,7 +144,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: SelfDelivery,
             meta: {
               requiresAuth: true,
-              title: "ຝາກເຄື່ອງເອງ",
+              title: "ສ້າງບິນ",
               description: "",
             },
           },
@@ -153,7 +154,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: DeliveryMoreParcel,
             meta: {
               requiresAuth: true,
-              title: "ຝາກເຄື່ອງເອງ",
+              title: "ສ້າງບິນ",
               description: "",
             },
           },
@@ -163,7 +164,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: MyParcel,
             meta: {
               requiresAuth: true,
-              title: "ຝາກເຄື່ອງເອງ - ບິນສ້າງເອງ",
+              title: "ລາຍການສ້າງບິນ",
               description: "",
             },
           },
@@ -211,7 +212,7 @@ export const userRoutes: RouteRecordRaw[] = [
       {
         path: "outbound",
         component: OutboundIndex,
-        meta: { requiresAuth: true, title: "ຝາກເຄື່ອງເອງ", description: "" },
+        meta: { requiresAuth: true, title: "ສ້າງບິນ", description: "" },
         children: [
           {
             path: "", // ✅ Correct relative path
@@ -249,7 +250,7 @@ export const userRoutes: RouteRecordRaw[] = [
       {
         path: "inbound",
         component: InboundIndex,
-        meta: { requiresAuth: true, title: "ຝາກເຄື່ອງເອງ", description: "" },
+        meta: { requiresAuth: true, title: "ສ້າງບິນ", description: "" },
         children: [
           {
             path: "", // ✅ Correct relative path
@@ -393,6 +394,18 @@ export const userRoutes: RouteRecordRaw[] = [
         name: "change-password",
         component: ChangePasswordVue,
         meta: { requiresAuth: true, title: "ປ່ຽນລະຫັດຜ່ານ", description: "" },
+      },
+    ],
+  },
+  {
+    path: "/search",
+    component: DefaultLayout,
+    children: [
+      {
+        path: "branch",
+        name: "search-branch",
+        component: SearchBranch,
+        meta: { requiresAuth: true, title: "ຄົ້ນຫາຂໍ້ມູນສາຂາ", description: "" },
       },
     ],
   },
