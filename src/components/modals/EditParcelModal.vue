@@ -206,46 +206,6 @@
             v-model:value="form.parcelPrice"
           />
         </a-form-item>
-        <div class="flex items-center">
-          <!-- Origin Branch Select -->
-          <a-form-item
-            label="ສາຂາຕົ້ນທາງ"
-            class="w-full !mr-2"
-            name="originBranchValue"
-          >
-            <a-select
-              v-model:value="form.originBranchValue"
-              placeholder="ເລືອກສາຂາຕົ້ນທາງ"
-              show-search
-              :options="manageOrderStore.originBranches"
-              :filter-option="filterOptionOriginBranch"
-              class="w-full custom-select"
-            ></a-select>
-          </a-form-item>
-
-          <!-- Centered Arrow Icon with Reduced Space -->
-          <!--          <div class="justify-center arrow-button px-2">-->
-          <!--            <a-avatar size="default" class="custom-avatar !bg-red-500 flex items-center justify-center">-->
-          <!--              <ArrowRightOutlined class="text-white text-base"/>-->
-          <!--            </a-avatar>-->
-          <!--          </div>-->
-
-          <!-- Destination Branch Select -->
-          <a-form-item
-            label="ສາຂາປາຍທາງ"
-            class="w-full"
-            name="destinationBranchValue"
-          >
-            <a-select
-              v-model:value="form.destinationBranchValue"
-              placeholder="ເລືອກສາຂາປາຍທາງ"
-              show-search
-              :options="manageOrderStore.destinationBranches"
-              :filter-option="filterOptionDestinationBranch"
-              class="w-full custom-select"
-            ></a-select>
-          </a-form-item>
-        </div>
         <div class="!mt-4">
           <div class="flex items-center">
             <a-form-item

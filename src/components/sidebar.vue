@@ -57,6 +57,13 @@
             </router-link>
           </a-menu-item>
 
+          <a-menu-item key="/search/branch">
+            <router-link to="/search/branch" class="flex items-center gap-2">
+              <SearchOutlined class="text-xl text-gray-600"/>
+              <span v-if="!collapsed" class="text-menu">ຄົ້ນຫາຂໍ້ມູນສາຂາ</span>
+            </router-link>
+          </a-menu-item>
+
           <a-menu-item key="/self-service">
             <router-link to="/self-service/multiple-parcel" class="flex items-center gap-2">
               <img :src="self_delivery" alt="Self Delivery" class="w-6 h-6"/>
@@ -70,16 +77,16 @@
       <div class="!mt-4 mb-6">
         <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຕິດຕາມພັດສະດຸ</p>
         <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
+                    <a-menu-item key="/parcel/inbound">
+            <router-link to="/parcel/inbound" class="flex items-center gap-2">
+              <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">ພັດສະດຸເຂົ້າ</span>
+            </router-link>
+          </a-menu-item>
           <a-menu-item key="/parcel/outbound">
             <router-link to="/parcel/outbound" class="flex items-center gap-2">
               <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/>
               <span v-if="!collapsed" class="text-menu">ພັດສະດຸອອກ</span>
-            </router-link>
-          </a-menu-item>
-          <a-menu-item key="/parcel/inbound">
-            <router-link to="/parcel/inbound" class="flex items-center gap-2">
-              <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ພັດສະດຸເຂົ້າ</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="/parcel/return/pending">
@@ -126,6 +133,7 @@ import { useUserStore } from '@/stores/useUserStore';
 import {
   UserOutlined,
   DownOutlined,
+  SearchOutlined,
 } from "@ant-design/icons-vue";
 
 
@@ -153,6 +161,8 @@ watchEffect(() => {
     selectedKeys.value = ["/cod"];
   } else if (path.startsWith("/self-service")) {
     selectedKeys.value = ["/self-service"];
+  } else if (path.startsWith("/search")) {
+    selectedKeys.value = ["/search/branch"];
   } else if (path.startsWith("/parcel/outbound")) {
     selectedKeys.value = ["/parcel/outbound"];
   } else if (path.startsWith("/parcel/inbound")) {

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch, nextTick } from "vue";
 import { UserOutlined } from "@ant-design/icons-vue";
 import { validationRules } from "@/utils/validationRules";
 import { notification } from "ant-design-vue";
 import type { UserProfile } from "@/types/UserProfile";
 import { fetchAddressData } from "@/api/address";
 import { fetchUserProfile, updateUserProfile } from "@/api/userProfile";
-import dayjs, { Dayjs } from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { useUserStore } from "@/stores/useUserStore";
 
 const userStore = useUserStore();
@@ -26,8 +26,10 @@ const form = ref<Partial<UserProfile & { dob: string | Dayjs | null }>>({
   province_id: null as number | null,
   district_id: null as number | null,
   village_id: null as number | null,
+  customer_id: "",
   profile_picture: "",
-  profile_picture_path: null,// Added profile_picture_path
+  profile_picture_path: null,
+  profile_url: "",
 });
 
 const provinces = ref<{ id: number; name: string }[]>([]);
@@ -37,69 +39,189 @@ const villages = ref<{ id: number; name: string; district_id: number }[]>([]);
 const filteredDistricts = ref<{ id: number; name: string }[]>([]);
 const filteredVillages = ref<{ id: number; name: string }[]>([]);
 
-// Fetch user profile data on component mount
-onMounted(async () => {
-  try {
-    // Fetch user profile
-    const userProfile = await fetchUserProfile();
-    form.value = {
-      ...userProfile,
-      dob: userProfile.dob ? dayjs(userProfile.dob, "YYYY-MM-DD") : null, // Convert dob to Dayjs
-    };
+// Flag to prevent watchers from clearing values during initial loading
+const isInitialLoading = ref(true);
 
-    // Fetch address data
-    const addressData = await fetchAddressData();
-    provinces.value = addressData.provinces;
-    districts.value = addressData.districts;
-    villages.value = addressData.villages;
-
-    // Filter districts based on the user's province_id
-    if (form.value.province_id) {
-      filteredDistricts.value = districts.value.filter(
-        (district) => district.province_id === form.value.province_id
-      );
+// Helper function to update filtered locations
+const updateLocationFilters = () => {
+  // Filter districts based on selected province
+  if (form.value.province_id) {
+    filteredDistricts.value = districts.value.filter(
+      (district) => district.province_id === form.value.province_id
+    );
+    
+    // Update user store with selected province
+    const selectedProvince = provinces.value.find(p => p.id === form.value.province_id);
+    if (selectedProvince) {
+      userStore.setSelectedProvince(selectedProvince);
     }
-
-    // Filter villages based on the user's district_id
+    
+    // Validate that the selected district belongs to the selected province
     if (form.value.district_id) {
+      const isValidDistrict = filteredDistricts.value.some(d => d.id === form.value.district_id);
+      if (!isValidDistrict) {
+        form.value.district_id = null;
+        form.value.village_id = null;
+      }
+    }
+    
+    // Filter villages based on selected district
+    if (form.value.district_id) {
+      
       filteredVillages.value = villages.value.filter(
         (village) => village.district_id === form.value.district_id
       );
+      
+      // Update user store with selected district
+      const selectedDistrict = districts.value.find(d => d.id === form.value.district_id);
+      if (selectedDistrict) {
+        userStore.setSelectedDistrict(selectedDistrict);
+      }
+      
+      // Validate that the selected village belongs to the selected district
+      if (form.value.village_id) {
+        const isValidVillage = filteredVillages.value.some(v => v.id === form.value.village_id);
+        if (!isValidVillage) {
+          // Selected village does not belong to selected district, clearing village
+          form.value.village_id = null;
+        } else {
+          // Update user store with selected village
+          const selectedVillage = villages.value.find(v => v.id === form.value.village_id);
+          if (selectedVillage) {
+            userStore.setSelectedVillage(selectedVillage);
+          }
+        }
+      }
+    } else {
+      filteredVillages.value = [];
     }
+  } else {
+    filteredDistricts.value = [];
+    filteredVillages.value = [];
+    form.value.district_id = null;
+    form.value.village_id = null;
+    userStore.clearLocationSelections();
+  }
+};
+
+// Load initial data on component mount
+const loadUserProfile = async () => {
+  try {
+    const userProfile = await fetchUserProfile();
+    
+    form.value = {
+      ...userProfile,
+      dob: userProfile.dob ? dayjs(userProfile.dob, "YYYY-MM-DD") : null,
+      province_id: userProfile.province_id ?? null,
+      district_id: userProfile.district_id ?? null, 
+      village_id: userProfile.village_id ?? null,
+      customer_id: userProfile.customer_id || "",
+      profile_url: userProfile.profile_url || "",
+      gender: userProfile.gender || "male",
+    };
+    
+    return true;
   } catch (error) {
+    console.error('Error fetching user profile:', error);
+    
+    let errorMessage = "Failed to load user profile data.";
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as any;
+      if (axiosError.response?.status === 401) {
+        errorMessage = "Authentication failed. Please log in again.";
+      } else if (axiosError.response?.data?.message) {
+        errorMessage = axiosError.response.data.message;
+      }
+    }
+    
     notification.error({
       message: "Error",
-      description: "Failed to load user profile data.",
+      description: errorMessage,
       placement: "topRight",
       duration: 5,
     });
+    return false;
   }
+};
 
+const loadAddressData = async () => {
+  try {
+    const addressData = await fetchAddressData();
+    
+    provinces.value = addressData.provinces;
+    districts.value = addressData.districts;
+    villages.value = addressData.villages;
+    
+    return true;
+  } catch (error) {
+    notification.error({
+      message: "Error",
+      description: "Failed to load address data.",
+      placement: "topRight",
+      duration: 5,
+    });
+    return false;
+  }
+};
+
+onMounted(async () => {
+  // Load data in parallel for better performance
+  const [userLoaded, addressLoaded] = await Promise.all([
+    loadUserProfile(),
+    loadAddressData()
+  ]);
+  
+  // Only update location filters if both data sets loaded successfully
+  if (userLoaded && addressLoaded) {
+    // Ensure reactive data is fully updated before filtering
+    await nextTick();
+    
+    // Temporarily disable watchers during filtering to prevent interference
+    isInitialLoading.value = true;
+    
+    updateLocationFilters();
+    
+    // Re-enable watchers after a short delay
+    setTimeout(() => {
+      isInitialLoading.value = false;
+    }, 50);
+  }
 });
 
-// Watch for changes in province and district to filter dependent data
+// Watch for changes in province to filter districts and reset dependent fields
 watch(
   () => form.value.province_id,
-  (newProvinceId) => {
-    if (newProvinceId) {
-      filteredDistricts.value = districts.value.filter(
-        (district) => district.province_id === newProvinceId
-      );
-      form.value.district_id = null; // Reset district and village when province changes
-      form.value.village_id = null;
-      filteredVillages.value = [];
+  () => {
+    // Skip clearing values during initial loading
+    if (isInitialLoading.value) {
+      return;
     }
+    
+    // Reset district and village when province changes (user-initiated change)
+    if (form.value.district_id) {
+      form.value.district_id = null;
+    }
+    if (form.value.village_id) {
+      form.value.village_id = null;
+    }
+    updateLocationFilters();
   }
 );
+
+// Watch for changes in district to filter villages and reset village field
 watch(
   () => form.value.district_id,
   (newDistrictId) => {
-    if (newDistrictId) {
-      filteredVillages.value = villages.value.filter(
-        (village) => village.district_id === newDistrictId
-      );
-      form.value.village_id = null; // Reset village when district changes
+    // Skip clearing values during initial loading
+    if (isInitialLoading.value) {
+      return;
     }
+    
+    // Reset village when district changes (user-initiated change)
+    if (form.value.village_id && !newDistrictId) {
+      form.value.village_id = null;
+    }
+    updateLocationFilters();
   }
 );
 const openUploadfile = () => {
@@ -135,9 +257,6 @@ const handleChange = (info: any) => {
       duration: 5,
     });
   }
-};
-const filterProvince = (input: string, option: any) => {
-  return option?.label.toLowerCase().includes(input.toLowerCase());
 };
 
 const filterSelectOption = (input: string, option: any) => {
@@ -199,7 +318,7 @@ const submitForm = async () => {
       </div>
 
       <!-- Profile Actions -->
-      <div class="ml-auto flex items-center gap-3">
+      <!-- <div class="ml-auto flex items-center gap-3">
         <a-button
           type="primary"
           danger
@@ -208,7 +327,7 @@ const submitForm = async () => {
           >ອັບໂຫຼດໃໝ່</a-button
         >
         <a-button @click="removeImage">ລົບອອກ</a-button>
-      </div>
+      </div> -->
     </div>
 
     <a-modal v-model:open="open" :footer="null" centered>
@@ -243,7 +362,7 @@ const submitForm = async () => {
       <a-form layout="vertical" ref="formRef" :model="form" :rules="rules">
         <!-- Form Section -->
         <a-card class="!mt-2">
-          <h3 class="text-lg font-semibold mb-4">ຂໍ້ມູນໂປຣໄຟ</h3>
+          <h3 class="text-lg font-semibold mb-4">ຂໍ້ມູນໂປຣໄຟລ</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Left Column -->
             <div>
@@ -274,8 +393,8 @@ const submitForm = async () => {
               </a-form-item>
               <a-form-item label="ເລືອກເພດ" name="gender">
                 <a-radio-group v-model:value="form.gender">
-                  <a-radio value="male">ຍິງ</a-radio>
-                  <a-radio value="female">ຊາຍ</a-radio>
+                  <a-radio value="male">ຊາຍ</a-radio>
+                  <a-radio value="female">ຍິງ</a-radio>
                 </a-radio-group>
               </a-form-item>
               <!-- Receiver Address -->

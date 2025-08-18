@@ -1,6 +1,6 @@
 <template>
   <div class="phone-search">
-    <h2 class="text-xl">ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີໂທລະສັບ</h2>
+    <h2 class="text-xl pb-2">ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີໂທລະສັບ</h2>
     <div class="input-group">
       <a-input
           style="width:400px"
@@ -48,36 +48,45 @@
       ກຳລັງຄົ້ນຫາ...
     </div>
     <div v-if="!isLoading && searchedPhone && customerData && customerData.length > 0">
-      <div v-if="!selectedReceiverPhoneNumber" class="searched-phone text-xl font-bold text-center">
+      <div v-if="!selectedReceiverPhoneNumber" class="searched-phone text-xl font-bold text-center border-b-1 border-gray-300 pb-2 mb-4">
         ຜົນການຄົ້ນຫາຈາກເບີ: {{ searchedPhone }}
       </div>
-      <ScrollPanel style="width:100%;height: 400px; min-width: 650px">
+      <div class="overflow-auto" style="width:100%;height: 600px;">
         <ul class="p-0 pl-1 text-base">
           <li
               v-for="(item, index) in customerData"
               :key="index"
-              class="cursor-pointer border-bottom-1 py-3 flex justify-content-between"
-              style="list-style: none; font-size: 14px"
+            class="cursor-pointer border-b-2 border-gray-400 py-3 px-1 flex justify-content-between"
+              style="list-style: none; font-size: 14px;"
               :style="{
                 maxHeight: props.excelSearch ? '650px' : '',
               }">
             <div @click.stop="copyToClipboard(item)">
               <span
-                  class="bg-red-500 px-3 text-white border-round-2xl font-bold">{{ item.name }}</span>
+                  class="bg-red-500 px-3 text-white rounded">{{ item.name }}</span>
+                                <span 
+                :class="branchStatus ? 'bg-green-600 text-white' : 'bg-red-600 text-white'" 
+                class="!px-2 rounded !ml-2">
+                {{ branchStatus ? 'ເປີດ' : 'ປິດ' }}
+              </span>
               {{ item.detail }}
             </div>
             <div @click.stop="copyToClipboard(item)" class="cursor-pointer mr-2">
               <i v-if="props.excelSearch" style="font-size: 22px !important;" class="fas fa-save text-primary"></i>
               <i v-else style="font-size: 22px !important;" class="pi pi-copy text-primary"></i>
             </div>
-          </li>
+            <CopyOutlined class="!ml-1 text-xl !text-blue-500 cursor-pointer" @click.stop="copyToClipboard(item)"/>
+            </li>
+
         </ul>
-      </ScrollPanel>
+      </div>
     </div>
 
-    <div v-if="(customerData?.length ?? 0) <= 0" class="p-scrollpanel p-component" data-v-a6cbb031=""
+    <div v-if="!isLoading && searchedPhone && (customerData?.length ?? 0) <= 0" class="p-scrollpanel p-component"
          style="width: 100%; height: 400px; min-width: 650px;">
-      <div></div>
+      <div class="text-center pt-4 text-gray-500">
+        {{ phoneError || 'ບໍ່ພົບຂໍ້ມູນ' }} {{ customerData.length }}
+      </div>
     </div>
 
   </div>
@@ -86,9 +95,12 @@
 <script setup>
 import {ref, watch} from 'vue'
 import debounce from 'lodash/debounce'
-import bodyHelper from "@/utils/body/index.js";
 import {api} from "@/plugins/axios.js";
 import {SearchOutlined} from "@ant-design/icons-vue";
+import {message} from "ant-design-vue";
+import {
+  CopyOutlined,
+} from "@ant-design/icons-vue";
 
 const props = defineProps([
   'excelSearch',
@@ -102,6 +114,7 @@ const searchedPhone = ref('')
 const isLoading = ref(false)
 const customerData = ref([])
 const phoneError = ref('')
+const branchStatus = ref(true) // true = ເປີດ, false = ປິດ
 
 watch(phoneQuery, (newVal, oldVal) => {
   if (newVal && newVal !== oldVal) {
@@ -145,14 +158,15 @@ async function onPhoneSearch() {
 
     const query = {
       phone_number:trimmedPhone,
-      is_active:true,
+      is_active:branchStatus.value,
     }
 
     const res = await api.get('v2/auth/customer/store/search-branches',{params:query});
 
-    if (res?.data?.length) {
-      customerData.value = res.data;
+    if (res?.data?.data?.length) {
+      customerData.value = res.data.data;
       searchedPhone.value = trimmedPhone;
+      phoneError.value = ''; // Clear error when data is found
     } else {
       phoneError.value = 'ບໍ່ພົບຂໍ້ມູນ.';
       customerData.value = [];
@@ -175,10 +189,11 @@ const copyToClipboard = (item) => {
   navigator.clipboard.writeText(formattedText)
       .then(() => {
         // Optional notification
-        console.log('Copied:', formattedText);
+      message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
+        
       })
       .catch((err) => {
-        console.error('Copy failed', err);
+             message.error('Copy failed', err)
       });
 }
 

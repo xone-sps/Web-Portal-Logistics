@@ -37,6 +37,7 @@ import MyParcel from "@/pages/selfDelivery/MyParcel.vue";
 import ChangePasswordVue from "@/pages/auth/ChangePassword.vue";
 import SearchBranch from "@/pages/selfDelivery/Searching/SearchPage.vue";
 
+
 export const userRoutes: RouteRecordRaw[] = [
   {
     path: "/login",

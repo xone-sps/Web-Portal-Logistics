@@ -1,4 +1,4 @@
-import { RouteRecordRaw } from "vue-router";
+import type { RouteRecordRaw } from "vue-router";
 import ClientLayout from "@/layouts/ClientLayout.vue";
 import AuthLayout from "@/layouts/AuthLayout.vue";
 import Home from "@/pages/HomeView.vue";

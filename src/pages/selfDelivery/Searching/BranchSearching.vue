@@ -3,71 +3,89 @@
     <h2 class="text-xl">ຄົ້ນຫາດ້ວຍຊື່ສາຂາ</h2>
     <div class="w-full flex justify-content-center">
       <div class="w-full">
-        <div class="formgrid grid text-base">
-          <div class="field col-6 md:col-6 lg:col-6">
-            <label name="province">ເລືອກແຂວງ</label>
-            <a-select
-                class="w-full"
-                v-model:value="selectedProvince"
-                :options="provinces"
-                :field-names="{ label: 'name', value: 'id' }"
-                @change="handleChangeProvince"
-                show-clear
-                clear-icon="pi pi-times-circle"
-                placeholder="ເລືອກແຂວງ"
-            />
-          </div>
-          <div class="field">
-            <label name="district">ເລືອກເມືອງ</label>
-            <a-select
-                v-model:value="selectedDistrict"
-                show-clear
-                class="w-full"
-                :options="district"
-                :field-names="{ label: 'name', value: 'id' }"
-                @change="handleChangeDistrict"
-                clear-icon="pi pi-times-circle"
-                placeholder="ເລືອກເມືອງ"
-                :disabled="!selectedProvince"
-            />
-          </div>
-          <div class="field col-12 md:col-12 lg:col-12">
-            <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ</label>
-            <a-input
-                v-model="selectBranch"
-                @input="filterBranch"
-                placeholder="ປ້ອນຊື່ສາຂາ..."
-                class="w-full"
-            />
-          </div>
+        <a-row :gutter="16" class="text-base">
+          <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
+            <div class="field">
+              <label name="province">ເລືອກແຂວງ</label>
+              <a-select
+                  class="w-full"
+                  v-model:value="selectedProvince"
+                  :options="provinces"
+                  :field-names="{ label: 'name', value: 'id' }"
+                  @change="handleChangeProvince"
+                  show-clear
+                  clear-icon="pi pi-times-circle"
+                  placeholder="ເລືອກແຂວງ"
+              />
+            </div>
+          </a-col>
+          <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
+            <div class="field">
+              <label name="district">ເລືອກເມືອງ</label>
+              <a-select
+                  v-model:value="selectedDistrict"
+                  show-clear
+                  class="w-full"
+                  :options="district"
+                  :field-names="{ label: 'name', value: 'id' }"
+                  @change="handleChangeDistrict"
+                  clear-icon="pi pi-times-circle"
+                  placeholder="ເລືອກເມືອງ"
+                  :disabled="!selectedProvince"
+              />
+            </div>
+          </a-col>
+          <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
+            <div class="field">
+              <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ</label>
+              <a-input
+                  v-model:value="selectBranch"
+                  @input="filterBranch"
+                  placeholder="ປ້ອນຊື່ສາຂາ..."
+                  class="w-full"
+              />
+            </div>
+          </a-col>
+        </a-row>
+        <div class="flex items-center mt-2 text-base border-b-1 border-gray-300 pb-2">
+          ສະຖານະສາຂາ <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span :class="branchStatus ? 'bg-green-600' : 'bg-red-600'" class="text-white px-2 rounded">{{ branchStatus ? 'ເປີດ' : 'ປິດ' }}</span></a-checkbox>
         </div>
-        <h3 class="p-0 m-0 mt-1 text-base">ລາຍຊື່ສາຂາ</h3>
-        <divider/>
-        <ScrollPanel v-if="!isLoading" style="width:100%;height: 400px; min-width: 650px">
-          <ul class="p-0 pl-1 text-base mt-0">
+        <div v-if="!isLoading" class="overflow-auto" style="width:100%;height: 600px;">
+          <ul class="p-0 text-base mt-0">
             <li
                 v-for="(item, index) in allBranches"
                 :key="index"
                 @click="handleSelectedBranch(item)"
-                class="cursor-pointer border-bottom-1 py-3 flex justify-content-between"
-                style="list-style: none; font-size: 14px"
+                class="cursor-pointer border-b-2 border-gray-400 py-3 px-1 flex justify-content-between"
+                style="list-style: none; font-size: 14px; max-width: 100%;"
                 :style="{
                 maxHeight: props.excelSearch ? '650px' : '',
               }">
-              <div @click.stop="copyToClipboard(item)">
+              <div @click.stop="copyToClipboard(item)" class="flex-1 min-w-0 pr-2">
                 <span
-                    class="bg-red-500 px-3 text-white border-round-2xl font-bold">ສາຂາ.{{ item.name }}</span>
-                | ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{ item.village?.name }} |
-                ລະຫັດສາຂາ.{{ item.code }}
+                    class="bg-red-500 px-3 text-white rounded">ສາຂາ.{{ item.name }}</span>
+                          <span 
+                     :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'" 
+                      class="px-2 rounded !ml-2">
+                   {{ item.status === 1 ? 'ເປີດ' : 'ປິດ' }}
+                    </span>
+    
+
+                <div class="break-words">
+                  | ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{ item.village?.name }} |
+                  ລະຫັດສາຂາ.{{ item.code }}
+                </div>
               </div>
               <div @click.stop="copyToClipboard(item)" class="cursor-pointer mr-2">
                 <i v-if="props.excelSearch" style="font-size: 22px !important;" class="fas fa-save text-primary"></i>
                 <i v-else style="font-size: 22px !important;" class="pi pi-copy text-primary"></i>
               </div>
+                     <CopyOutlined class="!ml-1 text-xl !text-blue-500 cursor-pointer" @click.stop="copyToClipboard(item)"/>
+                       <div class="border-bottom-1 border-gray-300"></div>
             </li>
           </ul>
-        </ScrollPanel>
-        <div v-if="allBranches.length <= 0" class="p-scrollpanel p-component" data-v-a6cbb031=""
+        </div>
+        <div v-if="allBranches.length <= 0" class="p-scrollpanel p-component"
              style="width: 100%; height: 400px; min-width: 650px;">
           <div></div>
         </div>
@@ -77,13 +95,16 @@
   </div>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { api } from '@/plugins/axios';
 import {message} from "ant-design-vue";
+import {
+  CopyOutlined,
+} from "@ant-design/icons-vue";
+import SkeletonSearchBranch from '@/components/SkeletonSearchBranch.vue';
 
 const emit = defineEmits(['change', 'selectedStartBranch'])
 const props = defineProps(['excelSearch'])
-const branchQuery = ref('')
 const allBranches = ref([])
 const allBranchesOriginal = ref([])
 const provinces = ref([])
@@ -93,6 +114,13 @@ const district = ref([])
 const selectedDistrict = ref(null)
 const selectBranch = ref('')
 const isLoading = ref(false)
+const branchStatus = ref(true) // true = ເປີດ, false = ປິດ
+
+// Watch branchStatus changes and fetch data
+watch(branchStatus, () => {
+    console.log(branchStatus.value)
+  getAllBranch(selectedProvince.value, selectedDistrict.value)
+})
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -177,9 +205,10 @@ const copyToClipboard = (branch) => {
 
 async function getAllBranch(provinceId = null, districtId = null) {
   isLoading.value = true
+  console.log(branchStatus.value)
   try {
     const query = {
-      is_active: 'true',
+      is_active: branchStatus.value,
       ...(provinceId !== undefined && provinceId !== null && { province: provinceId }),
       ...(districtId !== undefined && districtId !== null && { district: districtId })
     };
@@ -213,6 +242,7 @@ async function listingBranch(provinceId = null) {
 
 function filterBranch() {
   const query = selectBranch.value.trim().toLowerCase()
+  console.log('Filtering branches with query:', query)
   if (query === '') {
     allBranches.value = allBranchesOriginal.value
   } else {
