@@ -8,7 +8,7 @@ import Register from "@/pages/clients/Register.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
-        path: "/",
+        path: "",
         component: ClientLayout,
         children: [
             {
