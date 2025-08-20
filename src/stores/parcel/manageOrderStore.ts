@@ -1,6 +1,39 @@
-import { defineStore } from 'pinia';
-import { api } from "@/plugins/axios.js";
+import { defineStore } from "pinia";
+import { api } from "@/plugins/axios.ts";
 import { notification } from "ant-design-vue";
+
+export type ReceiverInfo = {
+  full_name: string;
+  phone_number: string;
+  location: string;
+  zone?: string;
+};
+
+export type Parcel = {
+  id?: number;
+  name?: string;
+  detail?: string;
+  category_id: number | string;
+  size: string | null;  // Can be null for some parcel types
+  dimension_length: number;
+  weight: number;
+  price: number;
+  insurance_price: number | null;
+  freight?: number;  // May not be required in update, calculated on backend
+};
+
+export type UpdatePreOrderPayload = {
+  shipment_id: string;  // Use shipment_id instead of id
+  receiver: ReceiverInfo;
+  sender_branch_id: number | string;
+  receive_branch_id: number | string;
+  shipment_pay_type: string;
+  payment_gateway: string;
+  shipment_type: string;
+  parcel_type: string;
+  pieces: number;
+  parcels: Parcel[];
+};
 
 export const useManageOrderStore = defineStore("manageOrderStore", {
   state: () => ({
@@ -33,11 +66,11 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       try {
         const response = await api.get("v1/listing/branches");
         if (response.data && !response.data.error) {
-          this.originBranches = response.data.map((item: any) => ({
+          this.originBranches = response.data.map((item) => ({
             label: item.name, // Map "name" to "label"
             value: item.id.toString(), // Convert ID to string for consistency
           }));
-          this.destinationBranches = response.data.map((item: any) => ({
+          this.destinationBranches = response.data.map((item) => ({
             label: item.name, // Map "name" to "label"
             value: item.id.toString(), // Convert ID to string for consistency
           }));
@@ -70,7 +103,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         const response = await api.get("customer/list-parcel-categories");
         if (response.data && !response.data.error) {
           this.parcelCategories = response.data.listParcelCategories.map(
-            (item: any) => ({
+            (item) => ({
               label: item.name, // Map "name" to "label"
               value: item.id.toString(), // Convert ID to string for consistency
             })
@@ -100,9 +133,9 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
           height: 0.1,
           length: 0.1,
           weight: weight || null,
-          dimension_length: dimensionLength || null,
+          dimension_length: dimensionLength || 1,
           size: parcelSize || null,
-          start_branch_id: startBranchId || null,
+          start_branch_id: startBranchId ? Number(startBranchId) : 1,
           end_branch_id: endBranchId || null,
           start_province_id: null,
           end_province_id: null,
@@ -124,7 +157,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
           this.packages = response.data;
           return response.data;
         }
-      } catch (error: any) {
+      } catch (error) {
         console.error("Freight Calculation Error:", error.message);
         throw error;
       } finally {
@@ -149,8 +182,8 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       }
     },
     // Update preorder
-    async updateOrder(orderData: any) {
-      console.log("Updating order with data:", orderData);
+    async updateOrder(orderData: UpdatePreOrderPayload) {
+      this.loading = true;
       try {
         const response = await api.post(
           "/v1/auth/users/me/shipments/orders/update/pre-order",
@@ -177,10 +210,10 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         if (response.data) {
           return response;
         }
-      } catch (error: any) {
+      } catch (error) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+          description: error.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 5,
         });
@@ -199,10 +232,10 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         if (response.data) {
           return response;
         }
-      } catch (error: any) {
+      } catch (error) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+          description: error.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 5,
         });
@@ -258,17 +291,11 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       }
     },
 
+    
+
     async searchReceiverByPhone(phoneNumber: string) {
       try {
-        const params = {
-          status: "pending",
-          limit: 50,
-          phone_search: true,
-          q: phoneNumber,
-        };
-        const response = await api.get("v1/auth/users/me/shipments/orders", {
-          params,
-        });
+        const response = await api.get("receiver-address/"+`${phoneNumber}`);
         if (response.data && !response.data.error) {
           return response.data.data || [];
         }
@@ -277,6 +304,122 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         console.error("API error:", error);
         throw error;
       }
+    },
+    // async searchReceiverByPhone(phoneNumber: string) {
+    //   try {
+    //     const params = {
+    //       status: "pending",
+    //       limit: 50,
+    //       phone_search: true,
+    //       q: phoneNumber,
+    //     };
+    //     const response = await api.get("v1/auth/users/me/shipments/orders", {
+    //       params,
+    //     });
+    //     if (response.data && !response.data.error) {
+    //       return response.data.data || [];
+    //     }
+    //     return [];
+    //   } catch (error) {
+    //     console.error("API error:", error);
+    //     throw error;
+    //   }
+    // },
+
+    // Helper function to validate and build update preorder payload
+    buildUpdatePreOrderPayload(params: {
+      shipmentId: string;
+      receiver: ReceiverInfo;
+      startBranchId: number | string;
+      endBranchId: number | string;
+      shipmentPayType: string;
+      parcelType: 'parcel' | 'envelope';
+      parcels: Parcel[];
+    }): UpdatePreOrderPayload {
+      // Validate required fields
+      if (!params.shipmentId || params.shipmentId.trim() === '') {
+        throw new Error('shipmentId is required and cannot be empty');
+      }
+
+      // Validate and prepare parcels
+      const validatedParcels = params.parcels.map((parcel, index) => {
+        // Convert string values to numbers where needed
+        const categoryId = typeof parcel.category_id === 'string' ? parseInt(parcel.category_id) : parcel.category_id;
+        const dimensionLength = typeof parcel.dimension_length === 'string' ? parseInt(parcel.dimension_length) : parcel.dimension_length;
+        const weight = typeof parcel.weight === 'string' ? parseInt(parcel.weight) : parcel.weight;
+        const price = typeof parcel.price === 'string' ? parseInt(parcel.price) : parcel.price;
+        
+        // Validate required fields
+        if (!categoryId || categoryId <= 0) {
+          throw new Error(`Parcel ${index + 1}: category_id is required and must be greater than 0`);
+        }
+        
+        if (!dimensionLength || dimensionLength <= 0) {
+          throw new Error(`Parcel ${index + 1}: dimension_length is required and must be greater than 0`);
+        }
+        
+        if (!weight || weight <= 0) {
+          throw new Error(`Parcel ${index + 1}: weight is required and must be greater than 0`);
+        }
+
+        return {
+          ...parcel,
+          category_id: categoryId,
+          dimension_length: dimensionLength,
+          weight: weight,
+          price: price || 0,
+          // Remove freight from parcel as it may be calculated by backend
+          freight: undefined,
+        };
+      });
+
+      return {
+        shipment_id: params.shipmentId.trim(),
+        receiver: params.receiver,
+        sender_branch_id: params.startBranchId,
+        receive_branch_id: params.endBranchId,
+        shipment_pay_type: params.shipmentPayType,
+        payment_gateway: 'BCEL_ONE',
+        shipment_type: 'express',
+        parcel_type: params.parcelType,
+        pieces: validatedParcels.length || 1,
+        parcels: validatedParcels,
+      };
+    },
+
+    // Helper function to validate parcel data before update
+    validateParcelForUpdate(parcel: Partial<Parcel>): string[] {
+      const errors: string[] = [];
+      
+      const categoryId = typeof parcel.category_id === 'string' ? parseInt(parcel.category_id) : parcel.category_id;
+      if (!categoryId || categoryId <= 0) {
+        errors.push('category_id ບໍ່ສາມາດວ່າງໄດ້.');
+      }
+      
+      if (!parcel.dimension_length || parcel.dimension_length <= 0) {
+        errors.push('dimension_length ບໍ່ສາມາດວ່າງໄດ້.');
+      }
+      
+      if (!parcel.weight || parcel.weight <= 0) {
+        errors.push('weight ບໍ່ສາມາດວ່າງໄດ້.');
+      }
+      
+      return errors;
+    },
+
+    // Helper function to get category name by ID
+    getCategoryNameById(categoryId: number | string): string {
+      const category = this.parcelCategories.find(cat => 
+        cat.value?.toString() === categoryId?.toString()
+      );
+      return category?.label || `Category ${categoryId}`;
+    },
+
+    // Helper function to get category object by ID
+    getCategoryById(categoryId: number | string) {
+      return this.parcelCategories.find(cat => 
+        cat.value?.toString() === categoryId?.toString()
+      );
     },
   },
 });
