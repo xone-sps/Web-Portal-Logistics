@@ -356,7 +356,7 @@ export const userRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: "", // Empty path
-        redirect: "/address/sender", // ✅ Redirect to summary tab
+        redirect: "/address/receiver", // ✅ Redirect to summary tab
       },
       {
         path: "",

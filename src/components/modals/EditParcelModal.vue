@@ -1,16 +1,9 @@
 <template>
-  <a-drawer
-    :open="modelValue"
-    :width="680"
-    placement="right"
-    :closable="false"
-  >
+  <a-drawer :open="modelValue" :width="680" placement="right" :closable="false">
     <template #title>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <a-avatar size="small" class="!bg-orange-600 text-white font-bold"
-            >S</a-avatar
-          >
+          <a-avatar size="small" class="!bg-orange-600 text-white font-bold">S</a-avatar>
           <h3 class="text-lg font-semibold">{{ title || "ເພີ່ມຜູ້ຮັບ" }}</h3>
         </div>
         <CloseOutlined class="cursor-pointer" @click="handleCancel" />
@@ -23,9 +16,7 @@
         <!-- Receiver Info -->
         <div class="flex items-center gap-3 !mb-2">
           <!-- Avatar -->
-          <a-avatar size="small" class="u-receiver text-white font-bold"
-            >R</a-avatar
-          >
+          <a-avatar size="small" class="u-receiver text-white font-bold">R</a-avatar>
 
           <!-- Name and Edit Option -->
           <div class="flex items-center gap-2">
@@ -43,87 +34,27 @@
             </a-form-item-rest>
 
             <!-- Phone Number Input -->
-            <a-input
-              v-model:value="form.receiverPhone"
-              :maxlength="8"
-              style="width: calc(100% - 115px)"
-              placeholder="ເບີໂທ"
-              @keydown.enter="searchReceiverByPhone"
-              @input="onPhoneInput"
-              type="number"
-            />
-            
+            <a-input v-model:value="form.receiverPhone" :maxlength="8" style="width: calc(100% - 115px)"
+              placeholder="ເບີໂທ" @keydown.enter="searchReceiverByPhone" @input="onPhoneInput" type="number" />
+
             <!-- Search Button -->
-            <a-button 
-              type="primary" 
-              @click="openSearchModal"
-              class="!bg-blue-500 hover:!bg-blue-600"
-              style="width: 45px"
-            >
+            <a-button type="primary" @click="openSearchModal" class="!bg-blue-500 hover:!bg-blue-600"
+              style="width: 45px">
               <SearchOutlined />
             </a-button>
           </a-input-group>
         </a-form-item>
 
         <a-form-item label="ຊື່" name="receiverName">
-          <a-input
-            placeholder="ຊື່ຜູ້ຮັບ"
-            v-model:value="form.receiverName"
-          />
+          <a-input placeholder="ຊື່ຜູ້ຮັບ" v-model:value="form.receiverName" />
         </a-form-item>
         <a-form-item label="ທີ່ຢູ່ຜູ້ຮັບ" name="receiverAddress">
-          <a-input
-            placeholder="ທີ່ຢູ່ຜູ້ຮັບ"
-            v-model:value="form.receiverAddress"
-          />
+          <a-input placeholder="ທີ່ຢູ່ຜູ້ຮັບ" v-model:value="form.receiverAddress" />
         </a-form-item>
-        <div class="mb-3">
-          <a-checkbox v-model:checked="isReceiverInfoSaved" name="type"
-            >ບັນທຶກຂໍ້້ມູນຜູ້ຮັບ</a-checkbox
-          >
+        <div class="mb-3" v-if="receiverPhone">
+          <a-checkbox v-model:checked="isReceiverInfoSaved" name="type">ບັນທຶກຂໍ້້ມູນຜູ້ຮັບ</a-checkbox>
         </div>
 
-          <div class="flex items-center">
-          <!-- Origin Branch Select -->
-          <a-form-item
-            label="ສາຂາຕົ້ນທາງ"
-            class="w-full !mr-2"
-            name="originBranchValue"
-          >
-            <a-select
-              v-model:value="form.originBranchValue"
-              placeholder="ເລືອກສາຂາຕົ້ນທາງ"
-              show-search
-              :options="manageOrderStore.originBranches"
-              :filter-option="filterOptionOriginBranch"
-              class="w-full custom-select"
-            ></a-select>
-          </a-form-item>
-
-          <!-- Centered Arrow Icon with Reduced Space -->
-          <!--          <div class="justify-center arrow-button px-2">-->
-          <!--            <a-avatar size="default" class="custom-avatar !bg-red-500 flex items-center justify-center">-->
-          <!--              <ArrowRightOutlined class="text-white text-base"/>-->
-          <!--            </a-avatar>-->
-          <!--          </div>-->
-
-          <!-- Destination Branch Select -->
-          <a-form-item
-            label="ສາຂາປາຍທາງ"
-            class="w-full"
-            name="destinationBranchValue"
-          >
-            <a-select
-              v-model:value="form.destinationBranchValue"
-              placeholder="ເລືອກສາຂາປາຍທາງ"
-              show-search
-              :options="manageOrderStore.destinationBranches"
-              :filter-option="filterOptionDestinationBranch"
-              class="w-full custom-select"
-            ></a-select>
-          </a-form-item>
-        </div>
-        
         <div class="flex items-center gap-3 !my-6">
           <!-- Avatar -->
           <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6" />
@@ -136,58 +67,35 @@
         <div class="items-center !mb-2">
           <div class="!py-1">
             <a-form-item label="ປະເພດພັສະດຸ" name="parcelType">
-              <a-radio-group
-                v-model:value="form.parcelType"
-                @change="parcelTypeChange"
-              >
+              <a-radio-group v-model:value="form.parcelType" @change="parcelTypeChange">
                 <a-radio value="parcel">ພັດສະດຸທົ່ວໄປ</a-radio>
                 <a-radio value="envelope">ເອກະສານ</a-radio>
               </a-radio-group>
             </a-form-item>
           </div>
           <!--           if document type-->
-          <a-form-item
-            v-if="form.parcelType == 'envelope'"
-            label="ປະເພດເອກະສານ"
-            class="w-full"
-            name="documentSizeValue"
-          >
-            <a-select
-              v-model:value="form.documentSizeValue"
-              :options="documentType"
-              :filter-option="filterOptionDocumentSize"
-              placeholder="ເລືອກປະເພດເອກະສານ"
-              allow-clear
-              tree-default-expand-all
-              class="w-full custom-select"
-              show-search
-            />
+          <a-form-item v-if="form.parcelType == 'envelope'" label="ປະເພດເອກະສານ" class="w-full"
+            name="documentSizeValue">
+            <a-select v-model:value="form.documentSizeValue" :options="documentType"
+              :filter-option="filterOptionDocumentSize" placeholder="ເລືອກປະເພດເອກະສານ" allow-clear
+              tree-default-expand-all class="w-full custom-select" show-search />
           </a-form-item>
           <div class="">
             <a-form-item label="ບໍລິການເສີມ">
               <div class="flex">
                 <div class="pr-6">
-                  <a-checkbox
-                    v-model:checked="checkCDC"
-                    @change="updateShipmentPayType"
-                    >CDC
+                  <a-checkbox v-model:checked="checkCDC" @change="updateShipmentPayType">CDC
                     <p class="text-xs">ເກັບຄ່າຂົນສົ່ງປາຍທາງ</p>
                   </a-checkbox>
                 </div>
                 <div class="pr-6" v-if="form.parcelType !== 'envelope'">
-                  <a-checkbox
-                    v-model:checked="checkCOD"
-                    @change="updateShipmentPayType"
-                  >
+                  <a-checkbox v-model:checked="checkCOD" @change="updateShipmentPayType">
                     COD
                     <p class="text-xs">ເກັບຄ່າເຄື່ອງປາຍທາງ</p>
                   </a-checkbox>
                 </div>
                 <div class="pr-6" v-if="form.parcelType !== 'envelope'">
-                  <a-checkbox
-                    v-model:checked="insuranceValue"
-                    @change="insuranceChange"
-                  >
+                  <a-checkbox v-model:checked="insuranceValue" @change="insuranceChange">
                     ປະກັນໄພ
                     <p class="text-xs">ຄຸມຄອງພັດສະດຸຂອງທ່ານ</p>
                   </a-checkbox>
@@ -197,54 +105,35 @@
           </div>
         </div>
         <a-form-item label="ລາຄາສິນຄ້າ" name="parcelPrice" v-if="checkCOD">
-          <a-input-number
-            placeholder="ລາຄາສິນຄ້າ"
-            type="number"
-            style="width: 100%"
-            :min="0"
-            :max="10000000"
-            v-model:value="form.parcelPrice"
-          />
+          <a-input-number placeholder="ລາຄາສິນຄ້າ" type="number" style="width: 100%" :min="0" :max="10000000"
+            v-model:value="form.parcelPrice" />
         </a-form-item>
         <div class="!mt-4">
           <div class="flex items-center">
-            <a-form-item
-              label="ເລືອກປະເພດພັດສະດຸ"
-              class="w-full !mr-2"
-              name="parcelCategoryValue"
-            >
-              <a-select
-                v-model:value="form.parcelCategoryValue"
-                placeholder="ເລືອກປະເພດພັດສະດຸ"
-                :options="manageOrderStore.parcelCategories"
-                :filter-option="filterOptionCategory"
-                show-search
-                class="w-full custom-select"
-              ></a-select>
+            <a-form-item label="ເລືອກປະເພດພັດສະດຸ" class="w-full !mr-2" name="parcelCategoryValue">
+              <div class="relative">
+                <a-select v-model:value="form.parcelCategoryValue" placeholder="ເລືອກປະເພດພັດສະດຸ"
+                  :filter-option="filterOptionCategory" show-search class="w-full custom-select">
+                  <a-select-option v-for="category in manageOrderStore.parcelCategories" :key="category.value"
+                    :value="category.value">
+                    {{ category.label }}
+                  </a-select-option>
+                </a-select>
+                <!-- Custom display overlay to show category name instead of ID -->
+                <div v-if="selectedCategoryName && form.parcelCategoryValue"
+                  class="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none bg-white px-1 text-gray-800 z-10">
+                  {{ selectedCategoryName }}
+                </div>
+              </div>
             </a-form-item>
           </div>
-          <a-form-item label="ກວ້າງ + ສູງ + ຍາວ" name="parcelDimensions">
-            <a-input-number
-              placeholder="ກວ້າງ + ສູງ + ຍາວ"
-              :min="0"
-              type="number"
-              :max="10000"
-              style="width: 100%"
-              v-model:value="form.parcelDimensions"
-              class="custom-select"
-            />
+          <a-form-item label="ກວ້າງ + ສູງ + ຍາວ" name="parcelDimensions" v-if="form.parcelType === 'parcel'">
+            <a-input-number placeholder="ກວ້າງ + ສູງ + ຍາວ" :min="0" type="number" :max="10000" style="width: 100%"
+              v-model:value="form.parcelDimensions" class="custom-select" />
           </a-form-item>
           <a-form-item label="ນໍ້າໜັກ (kg)" name="weight">
-            <a-input-number
-              placeholder="ນໍ້າໜັກ (kg)"
-              type="number"
-              :min="0"
-              :max="1000"
-              style="width: 100%"
-              v-model:value="form.weight"
-              @keydown.enter="calculateFreight"
-              @change="calculateFreight"
-            />
+            <a-input-number placeholder="ນໍ້າໜັກ (kg)" type="number" :min="0" :max="1000" style="width: 100%"
+              v-model:value="form.weight" @keydown.enter="calculateFreight" @change="calculateFreight" />
           </a-form-item>
           <div class="" v-if="preview.freight">
             <p class="text-red-600 font-bold text-2xl">
@@ -257,31 +146,15 @@
     <!-- Footer -->
     <template #footer>
       <div class="flex justify-end gap-3">
-        <a-button @click="handleCancel" type="primary" class="w-full !bg-orange-600 "
-          >ຍົກເລີກ</a-button
-        >
-        <!-- <a-button
-          @click="resetForm"
-          type="primary"
-          class="!bg-orange-400 w-full text-white"
-          >ເຄຍຂໍ້ມູນ</a-button
-        > -->
-        <a-button
-          type="primary"
-          class="export-button w-full !bg-red-600 !text-white"
-          @click="submitOrder"
-          >ແກ້ໄຂບິນ</a-button
-        >
+        <a-button @click="handleCancel" type="primary" class="w-full !bg-orange-600 ">ຍົກເລີກ</a-button>
+        <a-button type="primary" class="export-button w-full !bg-red-600 !text-white"
+          @click="submitOrder">ແກ້ໄຂບິນ</a-button>
       </div>
     </template>
 
-    <ModalSearchCustomer
-      :isModalOpen="isSearchModalOpen"
-      @close="isSearchModalOpen = false"
-      @selectReceiver="handleReceiverSelect"
-      :selectedReceiverPhoneNumber="receiverPhone"
-      :selectedReceiverAddress="form.receiverAddress"
-    />
+    <ModalSearchCustomer :isModalOpen="isSearchModalOpen" @close="isSearchModalOpen = false"
+      @selectReceiver="handleReceiverSelect" :selectedReceiverPhoneNumber="receiverPhone"
+      :selectedReceiverAddress="form.receiverAddress" />
   </a-drawer>
 </template>
 
@@ -294,7 +167,6 @@ import { validationRules } from "@/utils/validationRules";
 import ModalSearchCustomer from "@/components/modals/ModalSearchCustomer.vue";
 import box_fill from "@/assets/icons/box-fill.svg";
 import { debounce } from "lodash";
-import dayjs, { Dayjs } from "dayjs";
 
 const manageOrderStore = useManageOrderStore();
 const props = defineProps({
@@ -321,6 +193,8 @@ const emit = defineEmits(["update:modelValue", "confirm", "update"]);
 const prefixPhone = ref<string>("020");
 const isSearchModalOpen = ref(false);
 const receiverPhone = ref<string>("");
+const preOrderParcelId = ref<number | null>(null);
+const preOrderId = ref<string | null>(null);
 
 // Form state
 interface ParcelForm {
@@ -340,12 +214,13 @@ interface ParcelForm {
   senderAddress: string;
   destinationBranchValue: string | null;
   originBranchValue: string | null;
-  parcelCategoryValue: string;
+  parcelCategoryValue: number | null;
   parcelType: string;
   courierService: string;
   note: string;
   shipmentPayType: string;
   documentSizeValue: string | null;
+  freight: number | 12000;
 }
 
 const form = ref<ParcelForm>({
@@ -365,12 +240,13 @@ const form = ref<ParcelForm>({
   senderAddress: "",
   originBranchValue: "",
   destinationBranchValue: "",
-  parcelCategoryValue: "",
+  parcelCategoryValue: null,
   parcelType: "parcel",
   courierService: "",
   note: "",
   shipmentPayType: "origin_freight_fees",
   documentSizeValue: null,
+  freight: 12000, // Default value
 });
 
 // Single watcher for props.editData
@@ -384,6 +260,14 @@ const preview = ref<{
   freight: number | null;
 }>({
   freight: null, // Default value
+});
+
+// Computed property to get category name
+const selectedCategoryName = computed(() => {
+  if (form.value.parcelCategoryValue) {
+    return manageOrderStore.getCategoryNameById(form.value.parcelCategoryValue);
+  }
+  return '';
 });
 
 const filterOptionDocumentSize = (input: string, option: any) => {
@@ -423,7 +307,7 @@ const handleCancel = () => {
     senderAddress: "",
     originBranchValue: "",
     destinationBranchValue: "",
-    parcelCategoryValue: "",
+    parcelCategoryValue: null,
     parcelType: "parcel",
     courierService: "",
     note: "",
@@ -447,7 +331,7 @@ const parcelTypeChange = (value: any) => {
 const onPhoneInput = (e: Event) => {
   const input = e.target as HTMLInputElement;
   form.value.receiverPhone = input.value.replace(/\D/g, "");
-  
+
   if (form.value.receiverPhone.length === 8) {
     searchReceiverByPhone();
   }
@@ -462,16 +346,16 @@ const handleReceiverSelect = (receiverData) => {
   form.value.receiverName = receiverData.receiverName;
   form.value.receiverPhone = receiverData.receiverPhone;
   form.value.receiverAddress = receiverData.receiverAddress;
-  
+
   if (receiverData.originBranchId) {
     form.value.originBranchValue = receiverData.originBranchId.toString();
   }
   if (receiverData.destinationBranchId) {
     form.value.destinationBranchValue = receiverData.destinationBranchId.toString();
   }
-  
+
   isSearchModalOpen.value = false;
-  
+
   notification.success({
     message: "ສຳເລັດ!",
     description: "ໄດ້ເລືອກຂໍ້ມູນຜູ້ຮັບແລ້ວ",
@@ -488,7 +372,7 @@ const searchReceiverByPhone = debounce(async () => {
 
       if (response && response.length > 0) {
         const latestOrder = response[0];
-        
+
         if (latestOrder.receiver_customer) {
           form.value.receiverName = latestOrder.receiver_customer.name || "";
           form.value.receiverAddress = latestOrder.receiver_customer.location || "";
@@ -533,62 +417,47 @@ const insuranceChange = (e: any) => {
   insuranceValue.value = e.target.checked; // Update checkbox state
 };
 const calculateFreight = debounce(async () => {
-  if (form.value.weight) {
-    await submitForm();
-  }
-}, 300);
-const submitForm = async () => {
-  try {
-    await formRef.value.validate();
-    // ✅ Map form values to store parameters
-    const payload = {
-      weight: form.value.weight || 0,
-      dimensionLength: form.value.parcelDimensions || null,
-      parcelSize: form.value.documentSizeValue || null,
-      startBranchId: form.value.originBranchValue || null,
-      endBranchId: form.value.destinationBranchValue || null,
-      calculateType:
-        form.value.parcelType === "document" ? "document" : "parcel",
-      shipmentPayType: form.value.shipmentPayType || "origin_freight_fees",
-    };
-    const result = await manageOrderStore.calculateFreight(payload);
-    preview.value = result;
-  } catch (error: any) {
-    if (error.response?.data) {
-      // Extract message from response
-      const errorMessage =
-        error.response.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ";
-      // Extract validation errors
-      const validationErrors = Object.values(error.response.data.errors || {})
-        .flat()
-        .filter((err) => err !== errorMessage) // ✅ Filter out duplicate messages
-        .join(", ");
-      const fullErrorMessage = validationErrors
-        ? `${errorMessage}: ${validationErrors}`
-        : errorMessage;
-      notification.error({
-        message: "ຜິດພາດ!",
-        description: fullErrorMessage,
-        placement: "topRight",
-        duration: 5, // Auto close in 5 seconds
-      });
-    } else {
-      // Fallback message if no response is available
-      notification.error({
-        message: "ຜິດພາດ!",
-        description: "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
-        placement: "topRight",
-        duration: 5,
-      });
+  if (form.value.weight && form.value.originBranchValue && form.value.destinationBranchValue) {
+    try {
+      const payload = {
+        weight: String(form.value.weight || 0),
+        dimensionLength: String(form.value.parcelDimensions || ""),
+        parcelSize: form.value.documentSizeValue || undefined,
+        startBranchId: String(form.value.originBranchValue || ""),
+        endBranchId: String(form.value.destinationBranchValue || ""),
+        calculateType: form.value.parcelType === "envelope" ? "document" : "parcel",
+        shipmentPayType: form.value.shipmentPayType || "origin_freight_fees",
+      };
+      const result = await manageOrderStore.calculateFreight(payload);
+      form.value.freight = result.freight;
+      preview.value.freight = result.freight;
+    } catch (error: any) {
+      console.error("Error calculating freight:", error);
+      // Don't show error notification for freight calculation
     }
   }
-};
+}, 300);
+// This function is no longer needed - freight calculation is now handled by calculateFreight function
 
 const submitOrder = async () => {
   try {
     await formRef.value.validate();
-    
+    const _parcels = [
+      {
+        id: preOrderParcelId.value, // Use ID for update, null for new
+        name: "ພັດສະດຸ",
+        detail: "",
+        size: form.value.documentSizeValue || null,
+        category_id: form.value.parcelCategoryValue,
+        dimension_length: parseFloat(form.value.parcelDimensions) || 1,
+        weight: parseFloat(form.value.weight) || 1,
+        price: form.value.parcelPrice ? parseFloat(form.value.parcelPrice) : 1,
+        insurance_price: form.value.insurancePrice || 1,
+        freight: form.value.freight || 1,
+      },
+    ];
     const orderData = {
+      id: preOrderId.value, // Use preOrderId for update, null for new
       shipment_id: props.editData, // Use shipment ID for update
       sender_branch_id: form.value.originBranchValue,
       receive_branch_id: form.value.destinationBranchValue,
@@ -602,26 +471,16 @@ const submitOrder = async () => {
       shipment_type: "express",
       parcel_type: form.value.parcelType,
       pieces: 1,
-      parcels: [
-        {
-          size: null,
-          category_id: form.value.parcelCategoryValue,
-          dimension_length: parseFloat(form.value.parcelDimensions) || null,
-          weight: parseFloat(form.value.weight) || null,
-          price: form.value.parcelPrice,
-          insurance_price: form.value.insurancePrice || null,
-        },
-      ],
+      remark: "Order updated",
+      parcels: _parcels,
     };
-    
-    const result = await manageOrderStore.updateOrder(orderData);
-    
+     await manageOrderStore.updateOrder(orderData);
     notification.success({
       message: "ສຳເລັດ!",
       description: "ອັບເດດບິນສຳເລັດ!",
       duration: 2,
     });
-    
+
     emit('update'); // Notify parent to refresh
     emit("update:modelValue", false); // Close modal 
   } catch (error: any) {
@@ -659,7 +518,7 @@ watch(
   () => props.editData,
   async (newValue) => {
     if (!newValue) return;
-  
+
     const shipmentId = typeof newValue === 'string' ? newValue : newValue?.shipment_number || newValue?.shipment_id;
     if (shipmentId) {
       try {
@@ -671,17 +530,19 @@ watch(
             manageOrderStore.fetchParcelCategory()
           ]);
         }
-        
+
         const data = await manageOrderStore.fetchPreOrderDetail(shipmentId);
         if (data) {
           // Convert branch IDs to strings to match the options values
           const originBranchId = data.start_branch?.id?.toString() || "";
           const destinationBranchId = data.end_branch?.id?.toString() || "";
+          preOrderParcelId.value = data.parcel_in_shipments?.[0]?.parcel?.id || null;
+          preOrderId.value = data.id || null;
+          preview.value.freight = data.total_freight;
 
-          // Verify that the branch values match the available options
-          const originMatch = manageOrderStore.originBranches.find(b => b.value?.toString() === originBranchId);
-          const destinationMatch = manageOrderStore.destinationBranches.find(b => b.value?.toString() === destinationBranchId);
-          
+
+          // Branch values will be validated by the select components
+
           // Update form with fetched data
           form.value = {
             ...form.value,
@@ -700,9 +561,10 @@ watch(
             senderProvince: data.sender_customer?.village?.district?.province?.name || "",
             senderDistrict: data.sender_customer?.village?.district?.name || "",
             senderAddress: data.sender_customer?.village?.name || "",
-            parcelCategoryValue: data.parcel_in_shipments?.[0]?.parcel?.parcel_category_id?.toString() || "",
+            parcelCategoryValue: data.parcel_in_shipments?.[0]?.parcel?.parcel_category?.id || null,
             parcelType: data.parcel_in_shipments?.[0]?.parcel?.parcel_type || "parcel",
             courierService: data.shipment_type || "",
+            documentSizeValue: data.parcel_in_shipments?.[0]?.parcel?.size || null,
             originBranchValue: originBranchId,
             destinationBranchValue: destinationBranchId,
             shipmentPayType: data.shipment_pay_type || "origin_freight_fees",
@@ -724,18 +586,7 @@ watch(
   { immediate: true }
 );
 
-const selectedOriginBranch = computed(() => {
-  const branch = manageOrderStore.originBranches.find(
-    (branch: any) => branch.value?.toString() === form.value.originBranchValue?.toString()
-  );
-  return branch;
-});
-const selectedDestinationBranch = computed(() => {
-  const branch = manageOrderStore.destinationBranches.find(
-    (branch: any) => branch.value?.toString() === form.value.destinationBranchValue?.toString()
-  );
-  return branch;
-});
+// Removed unused computed properties for branch selection
 
 onMounted(async () => {
   await Promise.all([

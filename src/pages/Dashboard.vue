@@ -1,12 +1,11 @@
 <template>
-    <div class="container">
+  
       <!-- Hero Section -->
       <div class="relative w-full overflow-hidden">
-      <div class="w-full h-full !bg-red-500">
-     <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-fill"/>
+      <div class="w-full h-full !bg-gray-500">
+     <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-cover"/>
       </div>
       </div>
-    </div>
 
     <div class="bg-gray-100 dashboard-container">
       <!-- Filters & Date Range -->
@@ -22,26 +21,28 @@
       </div>
 
       <!-- Summary Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 !mt-2">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 !mt-2">
         <a-card class="p-4">
           <template #title>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ</span>
-              <a @click="inboundParcel" class="text-red-500 text-sm">ເພີ່ມເຕີມ</a>
+              <!-- <a @click="inboundParcel" class="text-red-500 text-sm">
+                 <EyeOutlined />
+              </a> -->
             </div>
           </template>
-          <div class="flex justify-between text-lg">
-            <div>
-              <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
-            </div>
+          <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
             </div>
             <div>
-              <p class="text-gray-600">ພັດສະດຸຕີກັບ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
+              <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+            </div>
+            <div>
+              <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
             </div>
           </div>
         </a-card>
@@ -50,46 +51,78 @@
           <template #title>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-lg">ພັດສະດຸອອກ</span>
-              <a @click="outboundParcel" class="text-red-500 text-sm">ເພີ່ມເຕີມ</a>
+              <!-- <a @click="outboundParcel" class="text-red-500 text-sm">
+                 <EyeOutlined />
+              </a> -->
+              
             </div>
           </template>
-          <div class="flex justify-between text-lg">
-            <div>
-              <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="text-base sm:text-small md:text-small lg:text-lg">-</p>
-            </div>
+          <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
             </div>
             <div>
-              <p class="text-gray-600">ພັດສະດຸຕີກັບ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">-</p>
+              <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+            </div>
+            <div>
+              <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
             </div>
           </div>
         </a-card>
+         <a-card class="p-4">
+          <template #title>
+            <div class="flex justify-between items-center">
+              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ</span>
+              <!-- <a @click="outboundParcel" class="text-red-500 text-lg flex items-center gap-1">
+                <EyeOutlined />
+              </a> -->
+            </div>
+          </template>
+          <div class="flex justify-between text-md">
+            <div>
+              <p class="text-gray-600">ຮອດກໍານົດຕີກັບ</p>
+              <p class="text-base sm:text-small md:text-small lg:text-lg">0</p>
+            </div>
+            <div>
+              <p class="text-gray-600">ກຳລັງຕີກັບ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+            </div>
+            <div>
+              <p class="text-gray-600">ຕີກກັບຮອດຕົ້ນທາງ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+            </div>
+             <div>
+              <p class="text-gray-600">ຕີກັບສໍາເລັດ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+            </div>
+          </div>
+        </a-card>
+
       </div>
 
       <!-- COD Section -->
       <a-card class="!mt-4 p-6">
-        <span class="font-semibold text-lg">ສະຫຼຸບຍອດເກັບເງິນປາຍທາງ COD</span>
+        <span class="font-semibold text-lg">ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ</span>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
           <div>
-            <p class="text-gray-600">ຍອດ COD ທັງໝົດ</p>
+            <p class="text-gray-600">ມູນຄ່າສິນຄ້າທັງໝົດ</p>
             <p class="text-red-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{codStore.codSummary.toLocaleString()}} LAK</p>
-            <p class="text-gray-600 pt-6 pb-4">ຄ່າທຳນຽມ {{codStore.cod_fee_percent.toLocaleString()}} % <span class="pl-4">ຄ່າທຳນຽມໂອນ {{codStore.transferFee.toLocaleString()}} LAK</span></p>
+            <!-- <p class="text-gray-600 pt-6 pb-4">ຄ່າທຳນຽມ {{codStore.cod_fee_percent.toLocaleString()}} % <span class="pl-4">ຄ່າທຳນຽມໂອນ {{codStore.transferFee.toLocaleString()}} LAK</span></p> -->
           </div>
           <div>
-            <p class="text-gray-600">ລໍຖ້າການໂອນ</p>
-            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">3,402,000 LAK</p>
+                        <p class="text-gray-600">ໂອນສຳເລັດ</p>
+            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">0 LAK</p>
           </div>
           <div>
-            <p class="text-gray-600">ໂອນສຳເລັດ</p>
-            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">1,493,000 LAK</p>
+                 <p class="text-gray-600">ລໍຖ້າການໂອນ</p>
+            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">0 LAK</p>
           </div>
         </div>
-        <div class="divider !mt-2"></div>
-        <a-button type="primary" class="!mt-6 px-6 py-3 text-lg rounded-md !h-10 ant-btn-primary" :class="{ 'btn-disabled': codStore.codSummary <= 0 }" @click="openCODModal" :disabled="codStore.codSummary <= 0">ຢືນຢັນຮັບຍອດເງິນ COD</a-button>
+        <!-- <div class="divider !mt-2"></div>
+        <a-button type="primary" class="primary-button !mt-6 px-6 py-3 text-lg rounded-md !h-10 " :class="{ 'btn-disabled': codStore.codSummary <= 0 }" @click="openCODModal" :disabled="codStore.codSummary <= 0">ຢືນຢັນຮັບຍອດເງິນ COD</a-button> -->
       </a-card>
     </div>
 
@@ -99,9 +132,10 @@
 import {onMounted, ref} from 'vue';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
+import { EyeOutlined } from '@ant-design/icons-vue';
 type RangeValue = [Dayjs, Dayjs];
-// import cover from "@/assets/images/dashboard-image.png";
-import cover from "@/assets/images/banner2.png";
+import cover from "@/assets/images/dashboard-image.png";
+// import cover from '@/assets/images/census-cover.jpg';
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 const date = ref<RangeValue>([dayjs(), dayjs()]);

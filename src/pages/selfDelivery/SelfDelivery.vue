@@ -241,11 +241,12 @@
         </div>
       </a-card>
       <a-card class="!mb-2 custom-card">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+        <div class="mt-4 w-full flex gap-2">
           <!-- Origin Branch Select -->
-          <a-form-item
+          <div class="w-full">
+            <a-form-item
             label="ເລືອກປະເພດພັດສະດຸ"
-            class="w-full"
+            class="w-"
             name="parcelCategoryValue"
           >
             <a-select
@@ -257,7 +258,9 @@
               class="w-full custom-select"
             ></a-select>
           </a-form-item>
-          <a-form-item label="ກວ້າງ + ສູງ + ຍາວ" name="parcelDimensions">
+          </div>
+          <div class="w-full" v-if="form.parcelType === 'parcel'">
+            <a-form-item label="ກວ້າງ + ສູງ + ຍາວ" name="parcelDimensions">
             <a-input-number
               placeholder="ກວ້າງ + ສູງ + ຍາວ"
               :min="0"
@@ -268,7 +271,9 @@
               class="custom-select"
             />
           </a-form-item>
-          <a-form-item label="ນໍ້າໜັກ (kg)" name="weight">
+          </div>
+         <div class="w-full">
+           <a-form-item label="ນໍ້າໜັກ (kg)" name="weight">
             <a-input-number
               placeholder="ນໍ້າໜັກ (kg)"
               type="number"
@@ -278,6 +283,7 @@
               v-model:value="form.weight"
             />
           </a-form-item>
+         </div>
         </div>
         <div class="text-right !mt-2">
           <a-button
@@ -400,8 +406,6 @@
 import { ref, onMounted, computed } from "vue";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 import {
-  EditOutlined,
-  SaveOutlined,
   ArrowRightOutlined,
   CheckCircleOutlined,
   WarningOutlined,
@@ -515,7 +519,7 @@ const submitForm = async () => {
       startBranchId: form.value.originBranchValue || null,
       endBranchId: form.value.destinationBranchValue || null,
       calculateType:
-        form.value.parcelType === "document" ? "document" : "parcel",
+        form.value.parcelType === "envelope" ? "document" : "parcel",
       shipmentPayType: form.value.shipmentPayType || "origin_freight_fees",
     };
     const result = await manageOrderStore.calculateFreight(payload);
@@ -572,7 +576,7 @@ const submitOrder = async () => {
         {
           size: null,
           category_id: form.value.parcelCategoryValue,
-          dimension_length: JSON.parse(form.value.parcelDimensions),
+          dimension_length: String(form.value.parcelDimensions || ""),
           weight: JSON.parse(form.value.weight),
           price: form.value.parcelPrice,
           insurance_price: form.value.insuranceValue
@@ -584,11 +588,12 @@ const submitOrder = async () => {
     };
     const result = await manageOrderStore.createOrder(orderData);
     notification.success({
-      message: "Order Created",
-      description: `Order ${result.shipment_number} created successfully!`,
+      message: "ສ້າງບິນສຳເລັດ!",
+      description: `ບິນ ${result.shipment_number} ສ້າງສຳເລັດ!`,
       duration: 3,
     });
     isModalOpen.value = false;
+    ClearForm();
   } catch (error: any) {
     if (error.response?.data) {
       // Extract message from response
@@ -630,9 +635,9 @@ const ClearForm = () => {
     packageType: "",
     selectedServices: [],
     shipmentPayType: "origin_freight_fees",
-    originBranchValue: null,
+    originBranchValue: "1",
     destinationBranchValue: null,
-    parcelType: "",
+    parcelType: "envelope",
     originBranch: [],
     documentSizeValue: null,
     parcelCategoryValue: null,
