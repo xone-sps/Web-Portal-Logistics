@@ -297,11 +297,22 @@ const preview = ref<{
 
 // Computed property to get category name
 const selectedCategoryName = computed(() => {
-  if (form.value.parcelCategoryValue) {
-    return manageOrderStore.getCategoryNameById(form.value.parcelCategoryValue);
+  if (!form.value.parcelCategoryValue) return '';
+  
+  // Fallback method if getCategoryNameById is not available
+  if (typeof manageOrderStore.getCategoryNameById === 'function') {
+    try {
+      return manageOrderStore.getCategoryNameById(form.value.parcelCategoryValue);
+    } catch (error) {
+      console.warn('Error getting category name:', error);
+    }
   }
-
-  return '';
+  
+  // Fallback: find the category manually from the store
+  const category = manageOrderStore.parcelCategories.find((cat: any) => 
+    cat.value?.toString() === form.value.parcelCategoryValue?.toString()
+  );
+  return category?.label || `Category ${form.value.parcelCategoryValue}`;
 });
 
 const filterOptionDocumentSize = (input: string, option: any) => {
@@ -487,7 +498,7 @@ const submitOrder = async () => {
         dimension_length: parseFloat(form.value.parcelDimensions) || 1,
         weight: parseFloat(form.value.weight) || 1,
         price: form.value.parcelPrice ? parseFloat(form.value.parcelPrice) : 1,
-        insurance_price: form.value.insurancePrice || 1,
+        insurance_price: form.value.insurancePrice ? parseFloat(form.value.insurancePrice) : null,
         freight: form.value.freight || 1,
       },
     ];
