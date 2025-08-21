@@ -108,6 +108,28 @@
           <a-input-number placeholder="ລາຄາສິນຄ້າ" type="number" style="width: 100%" :min="0" :max="10000000"
             v-model:value="form.parcelPrice" />
         </a-form-item>
+        <div class="flex items-center">
+          <!-- Origin Branch Select -->
+          <a-form-item label="ສາຂາຕົ້ນທາງ" class="w-full !mr-2" name="originBranchValue">
+            <a-select v-model:value="form.originBranchValue" placeholder="ເລືອກສາຂາຕົ້ນທາງ" show-search
+              :options="manageOrderStore.originBranches" :filter-option="filterOptionOriginBranch"
+              class="w-full custom-select"></a-select>
+          </a-form-item>
+
+          <!-- Centered Arrow Icon with Reduced Space -->
+          <!--          <div class="justify-center arrow-button px-2">-->
+          <!--            <a-avatar size="default" class="custom-avatar !bg-red-500 flex items-center justify-center">-->
+          <!--              <ArrowRightOutlined class="text-white text-base"/>-->
+          <!--            </a-avatar>-->
+          <!--          </div>-->
+
+          <!-- Destination Branch Select -->
+          <a-form-item label="ສາຂາປາຍທາງ" class="w-full" name="destinationBranchValue">
+            <a-select v-model:value="form.destinationBranchValue" placeholder="ເລືອກສາຂາປາຍທາງ" show-search
+              :options="manageOrderStore.destinationBranches" :filter-option="filterOptionDestinationBranch"
+              class="w-full custom-select"></a-select>
+          </a-form-item>
+        </div>
         <div class="!mt-4">
           <div class="flex items-center">
             <a-form-item label="ເລືອກປະເພດພັດສະດຸ" class="w-full !mr-2" name="parcelCategoryValue">
@@ -168,7 +190,7 @@ import ModalSearchCustomer from "@/components/modals/ModalSearchCustomer.vue";
 import box_fill from "@/assets/icons/box-fill.svg";
 import { debounce } from "lodash";
 
-const manageOrderStore = useManageOrderStore();
+// Props definition
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -183,13 +205,24 @@ const props = defineProps({
     default: () => null,
   },
 });
+
+// Emits definition
+const emit = defineEmits<{
+  "update:modelValue": [value: boolean];
+  "confirm": [data: any];
+  "update": [];
+}>();
+
+// Store initialization
+const manageOrderStore = useManageOrderStore();
+
+// Form refs and reactive data
+const formRef = ref<any>(null);
+const rules = ref(validationRules);
 const checkCOD = ref(false);
 const checkCDC = ref(false);
 const insuranceValue = ref(false);
 const isReceiverInfoSaved = ref(false);
-const formRef = ref();
-const rules = ref(validationRules);
-const emit = defineEmits(["update:modelValue", "confirm", "update"]);
 const prefixPhone = ref<string>("020");
 const isSearchModalOpen = ref(false);
 const receiverPhone = ref<string>("");
@@ -257,9 +290,9 @@ const documentType = ref([
   { value: "A5", label: "A5" },
 ]);
 const preview = ref<{
-  freight: number | null;
+  freight: number | 12000;
 }>({
-  freight: null, // Default value
+  freight: 12000, // Default value
 });
 
 // Computed property to get category name
@@ -267,6 +300,7 @@ const selectedCategoryName = computed(() => {
   if (form.value.parcelCategoryValue) {
     return manageOrderStore.getCategoryNameById(form.value.parcelCategoryValue);
   }
+
   return '';
 });
 
@@ -313,11 +347,12 @@ const handleCancel = () => {
     note: "",
     shipmentPayType: "origin_freight_fees",
     documentSizeValue: null,
+    freight: 12000,
   };
   receiverPhone.value = "";
   prefixPhone.value = "020";
   isSearchModalOpen.value = false;
-  emit("update:modelValue", false); // Close the modal
+  emit("update:modelValue", false);
 };
 
 const parcelTypeChange = (value: any) => {
@@ -342,7 +377,7 @@ const openSearchModal = () => {
   isSearchModalOpen.value = true;
 };
 
-const handleReceiverSelect = (receiverData) => {
+const handleReceiverSelect = (receiverData: any) => {
   form.value.receiverName = receiverData.receiverName;
   form.value.receiverPhone = receiverData.receiverPhone;
   form.value.receiverAddress = receiverData.receiverAddress;
@@ -457,10 +492,10 @@ const submitOrder = async () => {
       },
     ];
     const orderData = {
-      id: preOrderId.value, // Use preOrderId for update, null for new
-      shipment_id: props.editData, // Use shipment ID for update
-      sender_branch_id: form.value.originBranchValue,
-      receive_branch_id: form.value.destinationBranchValue,
+      id: preOrderId.value,
+      shipment_id: typeof props.editData === 'string' ? props.editData : (props.editData?.shipment_id || props.editData?.shipment_number || ''),
+      sender_branch_id: 1,
+      receive_branch_id: 2,
       receiver: {
         full_name: form.value.receiverName,
         phone_number: form.value.receiverPhone,

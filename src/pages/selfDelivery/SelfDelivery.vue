@@ -12,7 +12,7 @@
             >
             <!-- Name and Edit Option -->
             <div class="flex items-center gap-2">
-              <p class="text-lg font-semibold">ຜູ້ສົ່ງ</p>
+              <p class="text-lg font-semibold">ຂໍ້ມູນຜູ້ຝາກ</p>
               <!-- <span class="text-blue-500 cursor-pointer flex items-center">
                 <EditOutlined class="!mr-1" /> ແກ້ໄຂຂໍ້ມູນ
               </span> -->
@@ -38,12 +38,12 @@
             <p class="text-gray-500 w-24">ເບີໂທລະສັບ</p>
             <p class="font-semibold">{{ profile?.userTel || "N/A" }}</p>
           </div>
-          <div class="flex">
+          <!-- <div class="flex">
             <p class="text-gray-500 w-24">ທີ່ຢູ່</p>
             <p class="font-semibold">
               {{ profile?.userProfile?.addresss || "N/A" }}
             </p>
-          </div>
+          </div> -->
         </div>
       </a-card>
     </div>
@@ -65,12 +65,11 @@
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-2 mt-4">
-
-                    <a-form-item label="ເບີໂທ" name="receiverPhone">
+          <a-form-item label="ເບີໂທ" name="receiverPhone">
             <a-input-group compact>
               <!-- Prefix Select -->
               <a-form-item-rest>
-                <a-select v-model:value="prefixPhone" style="width: 80px">
+                <a-select v-model:value="prefixPhone" style="width: 70px">
                   <a-select-option value="020">020</a-select-option>
                   <a-select-option value="030">030</a-select-option>
                 </a-select>
@@ -80,11 +79,23 @@
               <a-input
                 v-model:value="form.receiverPhone"
                 :maxlength="8"
-                style="width:85%"
+                style="width: calc(100% - 115px)"
                 placeholder="ເບີໂທ"
+                type="number"
               />
+              
+              <!-- Search Button -->
+              <a-button 
+                type="primary" 
+                @click="openSearchModal"
+                class="!bg-blue-500 hover:!bg-blue-600"
+                style="width: 45px"
+              >
+                <SearchOutlined />
+              </a-button>
             </a-input-group>
           </a-form-item>
+
           <a-form-item label="ຊື່" name="receiverName" class="!mr-2">
             <a-input
               placeholder="ຊື່ຜູ້ຮັບ"
@@ -150,7 +161,7 @@
                     @change="updateShipmentPayType"
                   >
                     COD
-                    <p class="text-xs">ເກັບຄ່າເຄື່ອງປາຍທາງ</p>
+                    <p class="text-xs">ມູນຄ່າສິນຄ້າປາຍທາງ</p>
                   </a-checkbox>
                 </div>
                 <div class="pr-6" v-if="form.parcelType !== 'envelope'">
@@ -200,7 +211,7 @@
           <!-- Origin Branch Select -->
           <a-form-item
             label="ສາຂາຕົ້ນທາງ"
-            class="w-full"
+            class="w-full "
             name="originBranchValue"
           >
             <a-select
@@ -213,8 +224,8 @@
             ></a-select>
           </a-form-item>
 
-          <!-- Centered Arrow Icon with Reduced Space -->
-          <div class="flex justify-center arrow-button">
+  
+         <div class="flex justify-center arrow-button">
             <a-avatar
               size="default"
               class="custom-avatar !bg-red-500 flex items-center justify-center"
@@ -349,22 +360,22 @@
           <div class="flex items-center">
             <!-- Origin Branch Select -->
 
-            <p class="text-gray-500 text-sm">
+            <!-- <p class="text-gray-500 text-sm">
               {{ selectedOriginBranch?.label || "-" }}
-            </p>
+            </p> -->
             <!-- Centered Arrow Icon with Reduced Space -->
-            <div class="flex justify-center arrow-button">
+            <!-- <div class="flex justify-center arrow-button">
               <a-avatar
                 size="default"
                 class="custom-avatar !bg-red-500 flex items-center justify-center"
               >
                 <ArrowRightOutlined class="text-white text-base" />
               </a-avatar>
-            </div>
+            </div> -->
 
             <!-- Destination Branch Select -->
             <p class="text-gray-500 text-sm">
-              {{ selectedDestinationBranch?.label || "-" }}
+              ຝາກເຄື່ອງໄປ  <ArrowRightOutlined class="text-white text-base" /> {{ selectedDestinationBranch?.label || "-" }}
             </p>
           </div>
           <div class="text-center">
@@ -374,11 +385,11 @@
             </p>
           </div>
 
-          <div class="dashed-line"></div>
+          <!-- <div class="dashed-line"></div>
           <div class="space-y-2 flex justify-between">
             <p>COD:</p>
             <p class="mt-2 text-gray-700">0 %</p>
-          </div>
+          </div> -->
 
           <!-- Receive Date -->
           <div
@@ -399,6 +410,14 @@
         </a-button>
       </div>
     </a-modal>
+
+    <ModalSearchCustomer
+      :isModalOpen="isSearchModalOpen"
+      @close="isSearchModalOpen = false"
+      @selectReceiver="handleReceiverSelect"
+      :selectedReceiverPhoneNumber="receiverPhone"
+      :selectedReceiverAddress="form.receiverAddress"
+    />
   </div>
 </template>
 
@@ -409,11 +428,14 @@ import {
   ArrowRightOutlined,
   CheckCircleOutlined,
   WarningOutlined,
+  SearchOutlined
 } from "@ant-design/icons-vue";
 import { notification } from "ant-design-vue";
+import { debounce } from "lodash";
 import box_fill from "@/assets/icons/box-fill.svg";
-import { useUserStore } from "@/stores/useUserStore";
+import { useUserStore } from "@/stores/useUserStore.js";
 import { validationRules } from "@/utils/validationRules";
+import ModalSearchCustomer from "@/components/modals/ModalSearchCustomer.vue";
 
 const userStore = useUserStore();
 const profile = computed(() => userStore.user);
@@ -434,9 +456,9 @@ const form = ref({
   packageType: "",
   selectedServices: [],
   shipmentPayType: "origin_freight_fees",
-  originBranchValue: null,
+  originBranchValue: "1",
   destinationBranchValue: null,
-  parcelType: "",
+  parcelType: "parcel",
   originBranch: [],
   documentSizeValue: null,
   parcelCategoryValue: null,
@@ -446,8 +468,10 @@ const form = ref({
   insuranceValue: "",
   parcelPrice: "",
 });
+const isSearchModalOpen = ref(false);
 const codStatus = ref(false);
 const prefixPhone = ref<string>("020");
+const receiverPhone = ref<string>("");
 const preview = ref({
   freight: 0, // Default value for freight
 });
@@ -485,6 +509,75 @@ const parcelTypeChange = (value: any) => {
     form.value.parcelType = "parcel";
   }
 };
+
+const onPhoneInput = (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  form.value.receiverPhone = input.value.replace(/\D/g, "");
+  
+  if (form.value.receiverPhone.length === 8) {
+    searchReceiverByPhone();
+  }
+};
+
+const searchReceiverByPhone = debounce(async () => {
+  if (form.value.receiverPhone && form.value.receiverPhone.length >= 8) {
+    try {
+      const fullPhoneNumber = form.value.receiverPhone;
+      const response = await manageOrderStore.searchReceiverByPhone(fullPhoneNumber);
+
+      if (response && response.length > 0) {
+        const latestOrder = response[0];
+        
+        if (latestOrder.receiver_customer) {
+          form.value.receiverName = latestOrder.receiver_customer.name || "";
+          form.value.receiverAddress = latestOrder.receiver_customer.location || "";
+        }
+
+        if (latestOrder.start_branch) {
+          form.value.originBranchValue = latestOrder.start_branch.id;
+        }
+        if (latestOrder.end_branch) {
+          form.value.destinationBranchValue = latestOrder.end_branch.id;
+        }
+
+        notification.success({
+          message: "ພົບຂໍ້ມູນ!",
+          description: "ໄດ້ເຕີມຂໍ້ມູນຜູ້ຮັບແລະບໍລິການທີ່ໃຊ້ຄັ້ງລ່າສຸດແລ້ວ",
+          placement: "topRight",
+          duration: 2,
+        });
+      }
+    } catch (error) {
+      console.error("Error searching receiver:", error);
+    }
+  }
+}, 500);
+const openSearchModal = () => {
+  receiverPhone.value = form.value.receiverPhone;
+  isSearchModalOpen.value = true;
+};
+
+const handleReceiverSelect = (receiverData: any) => {
+  form.value.receiverName = receiverData.receiverName;
+  form.value.receiverPhone = receiverData.receiverPhone;
+  form.value.receiverAddress = receiverData.receiverAddress;
+  
+  if (receiverData.originBranchId) {
+    form.value.originBranchValue = receiverData.originBranchId.toString();
+  }
+  if (receiverData.destinationBranchId) {
+    form.value.destinationBranchValue = receiverData.destinationBranchId.toString();
+  }
+  
+  isSearchModalOpen.value = false;
+  
+  notification.success({
+    message: "ສຳເລັດ!",
+    description: "ໄດ້ເລືອກຂໍ້ມູນຜູ້ຮັບແລ້ວ",
+    placement: "topRight",
+    duration: 2,
+  });
+};
 // shipment type
 const updateShipmentPayType = () => {
   if (checkCDC.value && checkCOD.value) {
@@ -513,11 +606,11 @@ const submitForm = async () => {
     await formRef.value.validate();
     // ✅ Map form values to store parameters
     const payload = {
-      weight: form.value.weight || 0,
-      dimensionLength: form.value.parcelDimensions || null,
-      parcelSize: form.value.documentSizeValue || null,
-      startBranchId: form.value.originBranchValue || null,
-      endBranchId: form.value.destinationBranchValue || null,
+      weight: String(form.value.weight || 0),
+      dimensionLength: String(form.value.parcelDimensions || ""),
+      parcelSize: form.value.documentSizeValue || undefined,
+      startBranchId: String(form.value.originBranchValue || ""),
+      endBranchId: String(form.value.destinationBranchValue || ""),
       calculateType:
         form.value.parcelType === "envelope" ? "document" : "parcel",
       shipmentPayType: form.value.shipmentPayType || "origin_freight_fees",
@@ -574,7 +667,7 @@ const submitOrder = async () => {
       pieces: 1,
       parcels: [
         {
-          size: null,
+          size: form.value.documentSizeValue ? form.value.documentSizeValue : null,
           category_id: form.value.parcelCategoryValue,
           dimension_length: String(form.value.parcelDimensions || ""),
           weight: JSON.parse(form.value.weight),
@@ -582,7 +675,7 @@ const submitOrder = async () => {
           insurance_price: form.value.insuranceValue
             ? form.value.insuranceValue
             : null,
-          freight: JSON.parse(manageOrderStore.packages.freight),
+          freight: preview.value.freight,
         },
       ],
     };
@@ -637,7 +730,7 @@ const ClearForm = () => {
     shipmentPayType: "origin_freight_fees",
     originBranchValue: "1",
     destinationBranchValue: null,
-    parcelType: "envelope",
+    parcelType: "parcel",
     originBranch: [],
     documentSizeValue: null,
     parcelCategoryValue: null,
@@ -664,6 +757,14 @@ onMounted(async () => {
   await manageOrderStore.fetchFilterBranch();
   await manageOrderStore.fetchOriginBranch();
   await manageOrderStore.fetchParcelCategory();
+  
+  // Set default origin branch after branches are loaded
+  if (manageOrderStore.originBranches.length > 0) {
+    const defaultBranch = manageOrderStore.originBranches.find(branch => branch.value === "1");
+    if (defaultBranch) {
+      form.value.originBranchValue = "1";
+    }
+  }
 });
 </script>
 
