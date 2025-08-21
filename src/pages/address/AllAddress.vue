@@ -1,7 +1,7 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" class="mb-4" @change="handleTabChange">
-      <a-tab-pane key="sender" tab="ທີ່ຢູ່ຜູ້ສົ່ງ" />
+      <!-- <a-tab-pane key="sender" tab="ທີ່ຢູ່ຜູ້ສົ່ງ" /> -->
       <a-tab-pane key="receiver" tab="ທີ່ຢູ່ຜູ້ຮັບ" />
     </a-tabs>
 
@@ -17,10 +17,10 @@ import { useRoute, useRouter } from "vue-router";
 const route = useRoute();
 const router = useRouter();
 
-const tabMapping = ["sender", "receiver"];
+const tabMapping = ["receiver", "sender"];
 
 const getActiveTab = (path: string) => {
-  return tabMapping.find((tab) => path.includes(tab)) || "sender";
+  return tabMapping.find((tab) => path.includes(tab)) || "receiver";
 };
 const activeTab = ref(getActiveTab(route.path));
 
@@ -37,10 +37,6 @@ const handleTabChange = (key: string) => {
 
 
 <style scoped>
-:deep(.ant-tabs-tab-active) {
-  /*font-weight: bold !important;*/
-}
-
 :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: #E00C16 !important; /* Custom active tab color */
   font-size: 15px !important;

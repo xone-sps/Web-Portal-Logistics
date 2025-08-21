@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, nextTick } from "vue";
-import { UserOutlined } from "@ant-design/icons-vue";
+import { UserOutlined, LoadingOutlined } from "@ant-design/icons-vue";
 import { validationRules } from "@/utils/validationRules";
 import { notification } from "ant-design-vue";
 import type { UserProfile } from "@/types/UserProfile";
@@ -8,6 +8,7 @@ import { fetchAddressData } from "@/api/address";
 import { fetchUserProfile, updateUserProfile } from "@/api/userProfile";
 import dayjs, { type Dayjs } from "dayjs";
 import { useUserStore } from "@/stores/useUserStore";
+import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton.vue";
 
 const userStore = useUserStore();
 
@@ -17,6 +18,7 @@ const rules = ref(validationRules);
 const open = ref(false);
 const imageUrl = ref<string | null>(null);
 const loading = ref(false);
+const pageLoading = ref(true);
 const form = ref<Partial<UserProfile & { dob: string | Dayjs | null }>>({
   name: "",
   surname: "",
@@ -165,26 +167,35 @@ const loadAddressData = async () => {
 };
 
 onMounted(async () => {
-  // Load data in parallel for better performance
-  const [userLoaded, addressLoaded] = await Promise.all([
-    loadUserProfile(),
-    loadAddressData()
-  ]);
+  pageLoading.value = true;
   
-  // Only update location filters if both data sets loaded successfully
-  if (userLoaded && addressLoaded) {
-    // Ensure reactive data is fully updated before filtering
-    await nextTick();
+  try {
+    // Load data in parallel for better performance
+    const [userLoaded, addressLoaded] = await Promise.all([
+      loadUserProfile(),
+      loadAddressData()
+    ]);
     
-    // Temporarily disable watchers during filtering to prevent interference
-    isInitialLoading.value = true;
-    
-    updateLocationFilters();
-    
-    // Re-enable watchers after a short delay
+    // Only update location filters if both data sets loaded successfully
+    if (userLoaded && addressLoaded) {
+      // Ensure reactive data is fully updated before filtering
+      await nextTick();
+      
+      // Temporarily disable watchers during filtering to prevent interference
+      isInitialLoading.value = true;
+      
+      updateLocationFilters();
+      
+      // Re-enable watchers after a short delay
+      setTimeout(() => {
+        isInitialLoading.value = false;
+      }, 50);
+    }
+  } finally {
+    // Add a small delay to prevent flashing
     setTimeout(() => {
-      isInitialLoading.value = false;
-    }, 50);
+      pageLoading.value = false;
+    }, 500);
   }
 });
 
@@ -299,8 +310,13 @@ const submitForm = async () => {
 
 <template>
   <div class="bg-gray-50 min-h-screen">
-    <!-- Profile Header Section -->
-    <div class="flex items-center gap-6 bg-white rounded-lg p-6">
+    <!-- Skeleton Loading -->
+    <ProfileSkeleton v-if="pageLoading" />
+
+    <!-- Actual Content -->
+    <div v-else>
+      <!-- Profile Header Section -->
+      <div class="flex items-center gap-6 bg-white rounded-lg p-6">
       <!-- Profile Avatar -->
       <a-avatar
         size="large"
@@ -343,7 +359,6 @@ const submitForm = async () => {
           <img v-if="imageUrl" :src="imageUrl" alt="avatar" />
           <div v-else>
             <loading-outlined v-if="loading"></loading-outlined>
-            <plus-outlined v-else></plus-outlined>
             <div class="ant-upload-text">Upload</div>
           </div>
         </a-upload>
@@ -467,6 +482,7 @@ const submitForm = async () => {
         </div>
       </a-form>
     </div>
+    </div> <!-- End of actual content div -->
   </div>
 </template>
 <style scoped></style>
