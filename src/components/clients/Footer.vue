@@ -1,5 +1,6 @@
+
 <template>
-  <a-layout-footer class="footer !px-7 h-full max-h-[222px] bottom-0 ">
+  <a-layout-footer class="footer !px-7">
     <a-layout-content>
       <div class="flex pb-2">
         <img
@@ -80,5 +81,6 @@ import { FacebookFilled, YoutubeFilled } from "@ant-design/icons-vue";
   padding: 20px 0;
   text-align: center;
   font-size: 14px;
+  position: relative !important;
 }
 </style>

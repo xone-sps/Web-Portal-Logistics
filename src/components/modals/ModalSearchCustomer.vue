@@ -58,12 +58,8 @@ async function onPhoneSearch() {
   isLoading.value = true;
 
   try {
-    const query = {
-      phone_number: trimmedPhone,
-      is_active: true,
-    };
-
     const res = await manageOrderStore.searchReceiverByPhone(trimmedPhone);
+    console.log("Search Result:", res);
     if (res) {
       customerData.value = res;
       searchedPhone.value = trimmedPhone;
@@ -83,18 +79,6 @@ async function onPhoneSearch() {
   }
 }
 
-const copyToClipboard = (item) => {
-  const formattedText = `${item.name} ${item.detail}`;
-  navigator.clipboard
-    .writeText(formattedText)
-    .then(() => {
-      // Optional notification
-      console.log("Copied:", formattedText);
-    })
-    .catch((err) => {
-      console.error("Copy failed", err);
-    });
-};
 
 const selectReceiver = (branch) => {
   // Emit the selected receiver data back to parent
@@ -119,15 +103,11 @@ defineExpose({
   doSearchPhone,
 });
 
-const searchPage = ref(null);
 
 function setModalClose(isModalOpen) {
   emit("close", isModalOpen);
 }
 
-function setNewBranch(value) {
-  emit("setNewBranch", value);
-}
 
 watch(
   () => props.isModalOpen,

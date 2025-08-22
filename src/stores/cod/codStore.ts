@@ -1,9 +1,9 @@
 import { defineStore } from "pinia";
+import type { Router } from "vue-router";
 import { ref } from "vue";
 import { api } from "@/plugins/axios";
 import dayjs, { Dayjs } from "dayjs";
 import { notification } from "ant-design-vue";
-import { Router } from "vue-router";
 import { formatDate } from "@/utils/format";
 
 export const useCodStore = defineStore("codStore", {

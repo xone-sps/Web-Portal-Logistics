@@ -39,6 +39,9 @@ interface UserState {
   refreshToken: string;
   permissions: Permission[];
   isLoading: boolean;
+  selectedProvince: { id: number; name: string } | null;
+  selectedDistrict: { id: number; name: string } | null;
+  selectedVillage: { id: number; name: string } | null;
 }
 
 // Get base URL from environment or use default
@@ -68,6 +71,9 @@ export const useUserStore = defineStore('user', {
         refreshToken: localStorage.getItem('refresh_token') || '',
         permissions: [],
         isLoading: false,
+        selectedProvince: null,
+        selectedDistrict: null,
+        selectedVillage: null,
     }),
     getters: {
         // Check if user is authenticated by verifying token exists
@@ -246,6 +252,25 @@ export const useUserStore = defineStore('user', {
         // Add loading state management
         setLoading(isLoading: boolean) {
             this.isLoading = isLoading;
+        },
+
+        // Location selection methods
+        setSelectedProvince(province: { id: number; name: string }) {
+            this.selectedProvince = province;
+        },
+
+        setSelectedDistrict(district: { id: number; name: string }) {
+            this.selectedDistrict = district;
+        },
+
+        setSelectedVillage(village: { id: number; name: string }) {
+            this.selectedVillage = village;
+        },
+
+        clearLocationSelections() {
+            this.selectedProvince = null;
+            this.selectedDistrict = null;
+            this.selectedVillage = null;
         },
     },
 });

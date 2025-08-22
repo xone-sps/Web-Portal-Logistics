@@ -526,7 +526,7 @@ const submitOrder = async () => {
       description: "ອັບເດດບິນສຳເລັດ!",
       duration: 2,
     });
-
+    await manageOrderStore.get
     emit('update'); // Notify parent to refresh
     emit("update:modelValue", false); // Close modal 
   } catch (error: any) {
