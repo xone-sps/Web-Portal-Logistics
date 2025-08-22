@@ -51,7 +51,7 @@ export const userRoutes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: "",
+    path: "/dashboard",
     component: DefaultLayout,
     children: [
       {

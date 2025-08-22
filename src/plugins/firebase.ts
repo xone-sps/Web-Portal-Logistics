@@ -1,7 +1,7 @@
-import { ref, Ref } from 'vue'
+import { type Ref, ref } from 'vue'
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
-import { getAuth, GoogleAuthProvider, signInWithPopup, getIdToken, User } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, getIdToken, } from "firebase/auth";
 import { initializeAppCheck, ReCaptchaV3Provider, getToken } from "firebase/app-check";
 
 // Firebase Web Configuration (Different from Mobile App keys)

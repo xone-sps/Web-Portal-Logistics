@@ -5,10 +5,14 @@
     <a-layout class="transition-all duration-300 flex flex-col min-h-screen">
       <Navbar :collapsed="collapsed" />
       <a-layout-content class="flex-1 bg-gray-100 overflow-auto">
-        <router-view />
+        <div class="flex flex-col">
+          <div>
+            <router-view />
+          </div>
+          <Footer :collapsed="collapsed" @update:collapsed="collapsed = $event" />
+        </div>
       </a-layout-content>
     </a-layout>
-        <Footer :collapsed="collapsed" @update:collapsed="collapsed = $event" />
   </a-layout>
 </template>
 

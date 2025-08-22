@@ -23,7 +23,7 @@ export const validationRules = {
     parcelCategoryValue: [{ required: true, message: "ກະລຸນາເລືອກປະເພດພັດສະດຸ", trigger: "change" }],
     parcelDimensions: [{ required: true, message: "ປ້ອນຂະໜາດ", trigger: "blur" }],
     weight: [{ required: true, message: "ປ້ອນນໍ້າໜັກ", trigger: "blur" }],
-    parcelPrice: [{ required: true, message: "ປ້ອນນໍ້າໜັກ", trigger: "blur" }],
+    parcelPrice: [{ required: true, message: "ປ້ອນລາຄາສິນຄ້າ", trigger: "blur" }],
     selectedServices: [
         {
             validator: (value:any) =>
@@ -36,6 +36,7 @@ export const validationRules = {
     name: [{ required: true, message: "ກະລຸນາປ້ອນຊື່", trigger: "blur" }],
     surname: [{ required: true, message: "ກະລຸນາປ້ອນນາມສະກຸນ", trigger: "blur" }],
     userAddress: [{ required: true, message: "ກະລຸນາປ້ອນທີ່ຢູ່", trigger: "change" }],
+    documentSizeValue: [{ required: true, message: "ເລືອກປະເພດເອກະສານ", trigger: "change" }],
     province_id: [{ required: true, message: "ເລືອກແຂວງ", trigger: "change" }],
     district_id: [{ required: true, message: "ເລືອກເມືອງ", trigger: "change" }],
     village_id: [{ required: true, message: "ເລືອກບ້ານ", trigger: "change" }],

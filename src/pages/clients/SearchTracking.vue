@@ -5,9 +5,9 @@
   >
     <div class="text-center mb-6">
       <h2 class="text-3xl font-bold text-[#E60012] mb-2">
-        ພວກເຮົາຈະ <span class="text-[#E60012]">ຂົນສົ່ງ</span>
+        ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ
       </h2>
-      <p class="text-lg text-gray-700">ພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມິພາກ</p>
+      <p class="text-lg text-gray-700">ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ</p>
     </div>
     <div class="w-full max-w-xl relative">
       <input

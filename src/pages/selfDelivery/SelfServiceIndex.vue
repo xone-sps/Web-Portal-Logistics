@@ -1,8 +1,8 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange">
-      <a-tab-pane key="multiple-parcel" tab="ຝາກເຄື່ອງເອງ"/>
-      <a-tab-pane key="my-parcel" tab="ບິນສ້າງເອງ"/>
+            <a-tab-pane key="one-parcel" tab="ສ້າງບິນ"/>
+      <a-tab-pane key="my-parcel" tab="ລາຍການສ້າງບິນ"/>
       <a-tab-pane key="import-excel" tab="ເພີ່ມໄຟລຂໍ້ມູນ (Excel)"/>
     </a-tabs>
 
@@ -19,8 +19,8 @@ const route = useRoute();
 const router = useRouter();
 
 const activeTab = ref(
-    route.path.includes("multiple-parcel")
-        ? "multiple-parcel"
+    route.path.includes("one-parcel")
+        ? "one-parcel"
             : route.path.includes("my-parcel")
                 ? "my-parcel"
                 : route.path.includes("import-excel")
@@ -29,8 +29,8 @@ const activeTab = ref(
 );
 
 watch(() => route.path, (newPath) => {
-  activeTab.value = newPath.includes("multiple-parcel")
-      ? "multiple-parcel"
+  activeTab.value = newPath.includes("one-parcel")
+      ? "one-parcel"
       : newPath.includes("my-parcel")
           ? "my-parcel"
           : newPath.includes("import-excel")

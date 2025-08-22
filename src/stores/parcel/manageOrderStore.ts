@@ -47,6 +47,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
     orderData: null,
     currentShipmentId: null as string | null,
     loading: false,
+    receiverSearchCache: new Map() as Map<string, { data: any; timestamp: number }>,
     pagination: {
       nextPageUrl: null,
       prevPageUrl: null,
@@ -60,6 +61,10 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
     clearOrderData() {
       this.orderData = null;
       this.currentShipmentId = null;
+    },
+    
+    clearReceiverSearchCache() {
+      this.receiverSearchCache.clear();
     },
     async fetchOriginBranch() {
       this.loading = true;
@@ -256,12 +261,9 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
 
       this.loading = true;
       try {
-        console.log("Fetching details for shipment:", shipmentId);
         const response = await api.get(
           `v1/auth/users/me/shipments/orders/${shipmentId}/details`
         );
-        console.log("API Response:", response);
-
         if (response?.data) {
           // Clear previous data first
           this.orderData = null;
@@ -272,7 +274,6 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         }
         throw new Error("No data received from API");
       } catch (error: any) {
-        console.error("Error fetching preorder detail:", error);
         const errorMessage =
           error.response?.data?.message ||
           error.message ||
@@ -294,10 +295,26 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
     
 
     async searchReceiverByPhone(phoneNumber: string) {
+      const cacheKey = phoneNumber;
+      const cacheExpiry = 5 * 60 * 1000; // 5 minutes
+      
+      // Check cache first
+      const cached = this.receiverSearchCache.get(cacheKey);
+      if (cached && (Date.now() - cached.timestamp) < cacheExpiry) {
+        return cached.data;
+      }
+      
       try {
         const response = await api.get("receiver-address/"+`${phoneNumber}`);
+        console.log("API Response:", response);
         if (response.data && !response.data.error) {
-          return response.data.data || [];
+          const data = response.data.data || [];
+          // Cache the result
+          this.receiverSearchCache.set(cacheKey, {
+            data,
+            timestamp: Date.now()
+          });
+          return data;
         }
         return [];
       } catch (error) {
@@ -305,26 +322,6 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         throw error;
       }
     },
-    // async searchReceiverByPhone(phoneNumber: string) {
-    //   try {
-    //     const params = {
-    //       status: "pending",
-    //       limit: 50,
-    //       phone_search: true,
-    //       q: phoneNumber,
-    //     };
-    //     const response = await api.get("v1/auth/users/me/shipments/orders", {
-    //       params,
-    //     });
-    //     if (response.data && !response.data.error) {
-    //       return response.data.data || [];
-    //     }
-    //     return [];
-    //   } catch (error) {
-    //     console.error("API error:", error);
-    //     throw error;
-    //   }
-    // },
 
     // Helper function to validate and build update preorder payload
     buildUpdatePreOrderPayload(params: {

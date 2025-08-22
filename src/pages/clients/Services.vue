@@ -118,7 +118,7 @@ const services = [
   {
     icon: "/icons/cod.svg",
     label: "COD",
-    link: "/parcel/cod",
+    link: "/cod/summary",
     auth: true, // Requires authentication
   },
   {
