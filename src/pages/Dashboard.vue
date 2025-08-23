@@ -219,8 +219,8 @@ const outboundParcel = () => {
   });
 };
 onMounted(async () => {
+    await fetchShippingData();
   await codStore.fetchCodData();
-  await fetchShippingData();
 });
 </script>
 
