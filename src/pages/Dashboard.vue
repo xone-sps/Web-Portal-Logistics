@@ -13,16 +13,16 @@
         <!-- Buttons and Date Picker aligned to the end -->
         <div class="flex gap-2 ml-auto">
           <p class="text-gray-600 !my-auto text-lg mr-4">ສະຖິຕິພາບລວມ</p>
-          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2">7 ມື້</a-button>
-          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2">1 ເດືອນ</a-button>
-          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2">ລ່າສຸດ</a-button>
+          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2" @click="setDateRange(7)">7 ມື້</a-button>
+          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2" @click="setLastMonth()">1 ເດືອນ</a-button>
+          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2" @click="setLatest()">ລ່າສຸດ</a-button>
           <a-range-picker v-model:value="date" class="w-72"/>
         </div>
       </div>
 
       <!-- Summary Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 !mt-2">
-        <a-card class="p-4">
+        <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ</span>
@@ -34,20 +34,23 @@
           <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.in_bound.processing.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.in_bound.arrived_destination.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.in_bound.arrived_destination.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.in_bound.success.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.in_bound.success.total_freight || 0) }}</p>
             </div>
           </div>
         </a-card>
 
-        <a-card class="p-4">
+        <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-lg">ພັດສະດຸອອກ</span>
@@ -60,19 +63,22 @@
           <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.out_bound.processing.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.out_bound.arrived_destination.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.out_bound.arrived_destination.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.out_bound.success.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.out_bound.success.total_freight || 0) }}</p>
             </div>
           </div>
         </a-card>
-         <a-card class="p-4">
+         <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
               <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ</span>
@@ -83,20 +89,19 @@
           </template>
           <div class="flex justify-between text-md">
             <div>
-              <p class="text-gray-600">ຮອດກໍານົດຕີກັບ</p>
-              <p class="text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
+              <p class="text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.reject.processing.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ກຳລັງຕີກັບ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="text-gray-600">ຮອດຕົ້ນທາງ</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.reject.arrived_origin.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.reject.arrived_origin.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຕີກກັບຮອດຕົ້ນທາງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
-            </div>
-             <div>
               <p class="text-gray-600">ຕີກັບສໍາເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">0</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.reject.success.qty || 0 }}</p>
+              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.reject.success.total_freight || 0) }}</p>
             </div>
           </div>
         </a-card>
@@ -104,7 +109,7 @@
       </div>
 
       <!-- COD Section -->
-      <a-card class="!mt-4 p-6">
+      <a-card class="!mt-2 p-6">
         <span class="font-semibold text-lg">ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ</span>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
           <div>
@@ -129,7 +134,7 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref} from 'vue';
+import {onMounted, ref, watch, computed} from 'vue';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 import { EyeOutlined } from '@ant-design/icons-vue';
@@ -138,11 +143,59 @@ import cover from "@/assets/images/dashboard-image.png";
 // import cover from '@/assets/images/census-cover.jpg';
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
-const date = ref<RangeValue>([dayjs(), dayjs()]);
-const modalStore = useModalStore();
+import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
 
+const date = ref<RangeValue>([dayjs().subtract(7, 'day'), dayjs()]);
+const modalStore = useModalStore();
 const router = useRouter();
 const codStore = useCodStore();
+const shippingData = ref<ShippingDemandData | null>(null);
+const loading = ref(false);
+
+// Format currency helper function
+const formatCurrency = (amount: number): string => {
+  return `${amount.toLocaleString()} LAK`;
+};
+
+// Computed formatted dates
+const formattedStartDate = computed(() => date.value[0]?.format('YYYY-MM-DD'));
+const formattedEndDate = computed(() => date.value[1]?.format('YYYY-MM-DD'));
+
+// Fetch shipping demand data
+const fetchShippingData = async () => {
+  if (!formattedStartDate.value || !formattedEndDate.value) return;
+  
+  loading.value = true;
+  try {
+    const response = await ShippingDemandApi.getCustomerShippingDemand(
+      formattedStartDate.value,
+      formattedEndDate.value
+    );
+    shippingData.value = response.data;
+  } catch (error) {
+    console.error('Failed to fetch shipping data:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+// Quick date range setters
+const setDateRange = (days: number) => {
+  date.value = [dayjs().subtract(days, 'day'), dayjs()];
+};
+
+const setLastMonth = () => {
+  date.value = [dayjs().subtract(1, 'month'), dayjs()];
+};
+
+const setLatest = () => {
+  date.value = [dayjs().subtract(7, 'day'), dayjs()];
+};
+
+// Watch for date changes
+watch(date, () => {
+  fetchShippingData();
+}, { deep: true });
 
 const openCODModal = () => {
   modalStore.showModal({
@@ -167,6 +220,7 @@ const outboundParcel = () => {
 };
 onMounted(async () => {
   await codStore.fetchCodData();
+  await fetchShippingData();
 });
 </script>
 

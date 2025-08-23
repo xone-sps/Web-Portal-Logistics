@@ -46,13 +46,7 @@ interface UserState {
 
 // Get base URL from environment or use default
 const getBaseURL = (): string => {
-  try {
-    // Try to access import.meta.env if available (Vite environment)
-    return (globalThis as any)?.import?.meta?.env?.VITE_BASE_API_URL || 'http://localhost:3000/api';
-  } catch {
-    // Fallback for other environments
-    return 'http://localhost:3000/api';
-  }
+  return import.meta.env.VITE_BASE_API_URL || 'http://localhost:3000/api';
 };
 
 // Create axios instance to avoid circular dependency
