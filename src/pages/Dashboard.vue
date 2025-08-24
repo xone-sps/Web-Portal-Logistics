@@ -113,17 +113,19 @@
         <span class="font-semibold text-lg">ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ</span>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
           <div>
-            <p class="text-gray-600">ມູນຄ່າສິນຄ້າທັງໝົດ</p>
-            <p class="text-red-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{codStore.codSummary.toLocaleString()}} LAK</p>
+            <p class="text-gray-600">ມູນຄ່າສິນຄ້າລໍຖ້າຢືນຢັນການໂອນ</p>
+            <p class="text-red-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(codStore.codSummary) || 0}}</p>
             <!-- <p class="text-gray-600 pt-6 pb-4">ຄ່າທຳນຽມ {{codStore.cod_fee_percent.toLocaleString()}} % <span class="pl-4">ຄ່າທຳນຽມໂອນ {{codStore.transferFee.toLocaleString()}} LAK</span></p> -->
           </div>
           <div>
-                        <p class="text-gray-600">ໂອນສຳເລັດ</p>
-            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">0 LAK</p>
+            <p class="text-gray-600">ລໍຖ້າການໂອນ</p>
+            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(sumPendingCodData) || 0}}</p>
+            <p class="text-xs text-gray-500">{{pendingCodCount}} ໃບບິນ</p>
           </div>
           <div>
-                 <p class="text-gray-600">ລໍຖ້າການໂອນ</p>
-            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">0 LAK</p>
+            <p class="text-green-600">ໂອນສຳເລັດ</p>
+            <p class="text-green-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(successCodData) || 0}}</p>
+            <p class="text-xs text-gray-500">{{successCodCount}} ໃບບິນ</p>
           </div>
         </div>
         <!-- <div class="divider !mt-2"></div>
@@ -150,6 +152,10 @@ const modalStore = useModalStore();
 const router = useRouter();
 const codStore = useCodStore();
 const shippingData = ref<ShippingDemandData | null>(null);
+const sumPendingCodData = ref(0);
+const successCodData = ref(0);
+const pendingCodCount = ref(0);
+const successCodCount = ref(0);
 const loading = ref(false);
 
 // Format currency helper function
@@ -179,6 +185,60 @@ const fetchShippingData = async () => {
   }
 };
 
+const fetchCodPendingData = async () => {
+  if (!formattedStartDate.value || !formattedEndDate.value) return;
+  
+  loading.value = true;
+  try {
+    const response = await codStore.fetchCodStatusData({
+      status: "pending",
+      start_date: formattedStartDate.value,
+      end_date: formattedEndDate.value
+    });
+    
+    // Calculate sum of total_price and count invoices from data array
+    const dataArray = response?.data?.data?.data || [];
+    const totalPriceSum = dataArray.reduce((sum: number, item: any) => {
+      return sum + parseFloat(item.total_price || 0);
+    }, 0);
+    
+    sumPendingCodData.value = totalPriceSum;
+    pendingCodCount.value = dataArray.length;
+    console.log('Pending COD - Total Price Sum:', totalPriceSum, 'Invoice Count:', dataArray.length);
+  } catch (error) {
+    console.error('Failed to fetch pending COD data:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const fetchCodSuccessData = async () => {
+  if (!formattedStartDate.value || !formattedEndDate.value) return;
+  
+  loading.value = true;
+  try {
+    const response = await codStore.fetchCodStatusData({
+      status: "success",
+      start_date: formattedStartDate.value,
+      end_date: formattedEndDate.value
+    });
+    
+    // Calculate sum of total_price and count invoices from data array
+    const dataArray = response?.data?.data?.data || [];
+    const totalPriceSum = dataArray.reduce((sum: number, item: any) => {
+      return sum + parseFloat(item.total_price || 0);
+    }, 0);
+    
+    successCodData.value = totalPriceSum;
+    successCodCount.value = dataArray.length;
+    console.log('Success COD - Total Price Sum:', totalPriceSum, 'Invoice Count:', dataArray.length);
+  } catch (error) {
+    console.error('Failed to fetch success COD data:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
 // Quick date range setters
 const setDateRange = (days: number) => {
   date.value = [dayjs().subtract(days, 'day'), dayjs()];
@@ -195,6 +255,9 @@ const setLatest = () => {
 // Watch for date changes
 watch(date, () => {
   fetchShippingData();
+  fetchCodPendingData();
+  fetchCodSuccessData();
+  codStore.fetchCodData();
 }, { deep: true });
 
 const openCODModal = () => {
@@ -219,8 +282,12 @@ const outboundParcel = () => {
   });
 };
 onMounted(async () => {
-    await fetchShippingData();
+  await fetchShippingData();
+  await fetchCodPendingData();
+  await fetchCodSuccessData();
   await codStore.fetchCodData();
+  
+  console.log(codStore.codList);
 });
 </script>
 
