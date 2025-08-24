@@ -42,6 +42,8 @@ export const useCodStore = defineStore("codStore", {
             cursor,
             per_page: this.pagination.pageSize,
             current_page: this.pagination.currentPage,
+            status: "pending",
+            
             start_date: formatDate(this.startDate)
               ? formatDate(this.startDate)
               : null,
@@ -72,7 +74,7 @@ export const useCodStore = defineStore("codStore", {
         this.loading = false;
       }
     },
-    async fetchCodStatusData({ status = "", cursor = "" } = {}) {
+    async fetchCodStatusData({ status = "", cursor = "",start_date = "", end_date = "" } = {}) {
       this.loading = true;
 
       // Clear existing data when switching status or starting fresh
@@ -86,12 +88,12 @@ export const useCodStore = defineStore("codStore", {
         const response = await api.get("/cod/owner/list", {
           params: {
             status: status,
-            start_date: formatDate(this.startDate)
+            start_date: start_date || (formatDate(this.startDate)
               ? formatDate(this.startDate)
-              : null,
-            end_date: formatDate(this.endDate)
+              : null),
+            end_date: end_date || (formatDate(this.endDate)
               ? formatDate(this.endDate)
-              : null,
+              : null),
             use_cursor: true,
             cursor,
             per_page: this.pagination.pageSize,
@@ -112,6 +114,7 @@ export const useCodStore = defineStore("codStore", {
           this.pagination.prevPageUrl = data?.prev_page_url || null;
           this.pagination.cursor = cursor;
           this.pagination.totalItems = data?.total_qty || 0;
+          return response;
         }
       } catch (error) {
         console.error("Error fetching COD status data:", error);
