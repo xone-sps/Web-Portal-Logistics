@@ -43,35 +43,34 @@ onMounted(() => {
         v-for="(item, idx) in shipmentInfo"
         :key="idx"
       >
-        <!-- Header Section -->
-        <div class="flex justify-center items-center">
-          <h2 class="text-2xl font-bold">ບິນກອກຂໍ້ມູນລ່ວງໜ້າ</h2>
+        <!-- Title Section -->
+        <div class="text-center mb-4">
+          <h2 class="text-lg font-bold">ບິນກອກຂໍ້ມູນລ່ວງໜ້າ</h2>
         </div>
-        <div class="flex justify-between items-center pb-3">
-          <div class="flex items-center gap-2">
-            <img :src="logo" alt="Logo" class="w-12 h-12" />
-            <div>
-              <h3 class="font-semibold">ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ</h3>
-              <p class="text-xs">ໂນ້ຍາດ່ວນ: 1419</p>
-            </div>
+        
+        <!-- Company Info -->
+        <div class="flex items-center gap-2 mb-3">
+          <img :src="logo" alt="Logo" class="w-10 h-10" />
+          <div>
+            <h3 class="font-semibold text-sm">ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ</h3>
+            <p class="text-xs">ສາຍດ່ວນ: 1419</p>
           </div>
-          <div class="text-right">
-            <p class="text-xs">ວັນທີສົ່ງບິນ</p>
-            <p class="font-semibold">
+          <div class="ml-auto text-right">
+            <p class="text-xs">ວັນທີສ້າງບິນ</p>
+            <p class="text-xs">
               {{ formatDate(item.start_date_expected) }}
             </p>
           </div>
         </div>
-        <div class="dashed-line"></div>
         <!-- Tracking Info -->
         <div class="my-4">
           <div class="flex justify-between items-center">
             <span class="text-sm">ເລກພັດສະດຸ</span>
-            <span class="font-semibold">
+            <span class="text-sm">
               {{ item.shipment_number }}
             </span>
           </div>
-          <div class="flex justify-center my-2">
+          <div class="flex justify-center my-2 mx-2">
             <Barcode :value="item.shipment_number" />
           </div>
           <div class="flex justify-between items-center text-sm">
@@ -85,29 +84,27 @@ onMounted(() => {
           </div>
         </div>
 
-        <h4
-          class="font-semibold bg-gray-100 mb-2 p-3 rounded text-center"
-        >
-          {{ item.parcel.parcel_category.name }}
-        </h4>
+        <div class="text-center my-3">
+          <span class="text-sm font-medium">{{ item.parcel.parcel_category.name }}</span>
+        </div>
         <!-- Sender/Receiver Info -->
         <div class="my-2 py-2">
           <div class="flex justify-between">
             <div>
-              <p class="text-sm">ຜູ້ຝາກ</p>
-              <p class="font-semibold">
+              <p class="text-xs">ຜູ້ຝາກ</p>
+              <p class="text-xs">
                 {{ item.sender_customer.name }}
               </p>
-              <p class="text-sm">
+              <p class="text-xs">
                 {{ item.sender_customer.tel }}
               </p>
             </div>
             <div class="text-right">
-              <p class="text-sm">ຜູ້ຮັບ</p>
-              <p class="font-semibold">
+              <p class="text-xs">ຜູ້ຮັບ</p>
+              <p class="text-xs">
                 {{ item.receiver_customer.name }}
               </p>
-              <p class="text-sm">
+              <p class="text-xs">
                 {{ item.receiver_customer.tel }}
               </p>
             </div>
@@ -216,21 +213,29 @@ onMounted(() => {
 
 @media print {
   .bill-capture {
-    /* width: 8.5cm;
-    height: 22cm; */
-    /* Optional: Remove margins and center on page */
-    margin: 0 auto;
+    width: 7cm;
+    height: 12cm;
+    margin: 0 auto 2cm auto;
     box-sizing: border-box;
-    /* Optional: Remove page margins */
-    page-break-after: avoid;
-    padding-left: 8px;
-    padding-right: 8px;
+    page-break-after: always;
+    page-break-before: always;
+    page-break-inside: avoid;
+    padding: 6px 8px 6px 14px;
+    /* Balanced padding for left and right, reduced for smaller height */
   }
-  @page {
-    margin-top: 0;
+  
+  .bill-capture:first-child {
+    page-break-before: auto;
+  }
+  
+  .bill-capture:last-child {
+    page-break-after: avoid;
     margin-bottom: 0;
-    margin-left: 0.5cm;   /* optional: set side margins as needed */
-    margin-right: 0.5cm;
+  }
+  
+  @page {
+    size: 7.5cm 13cm;
+    margin: 0;
   }
   body {
     margin: 0 !important;
@@ -238,9 +243,11 @@ onMounted(() => {
   }
 }
 
-/* Optional: Set the print page size for all pages */
-@page {
-  size: 7.5cm 22cm;
-  margin: 0;
+/* General styling for better balance */
+.bill-capture {
+  max-width: 7.5cm;
+  margin: 0 auto;
+  padding: 10px 8px 10px 14px;
+  font-family: Arial, sans-serif;
 }
 </style>
