@@ -5,6 +5,7 @@ import Home from "@/pages/HomeView.vue";
 import Parcel from "@/pages/clients/Parcel.vue";
 import ParcelDetail from "@/pages/clients/TrackingDetail.vue";
 import Register from "@/pages/clients/Register.vue";
+import CalCulateFreight from "@/pages/clients/CalculateFreight.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
@@ -46,6 +47,18 @@ export const clientRoutes: RouteRecordRaw[] = [
                 name: "register",
                 component: Register,
                 meta: {title: "Register", description: "ສະໝັກສະມາຊິກ" },
+            },
+        ],
+    }, 
+            {
+        path: "/calculate-freight",
+        component: AuthLayout,
+        children: [
+            {
+                path: "",
+                name: "calculate-freight",
+                component: CalCulateFreight,
+                meta: {title: "Calculate Freight", description: "ຄິດຄະແນນຄ່າຂົນສົ່ງ" },
             },
         ],
     }, 

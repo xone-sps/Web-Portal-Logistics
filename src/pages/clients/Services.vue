@@ -142,8 +142,8 @@ const services = [
   {
     icon: "/icons/calculator.svg",
     label: "ຄິດໄລ່ຄ່າຂົນສົ່ງ",
-    link: "/calculate",
-    external: true,
+    link: "/calculate-freight",
+    external: false,
     // No auth property = no authentication required (external link)
   },
 ];
