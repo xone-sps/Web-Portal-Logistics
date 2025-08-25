@@ -157,6 +157,9 @@
             <a-input-number placeholder="ນໍ້າໜັກ (kg)" type="number" :min="0" :max="1000" style="width: 100%"
               v-model:value="form.weight" @keydown.enter="calculateFreight" @change="calculateFreight" />
           </a-form-item>
+          <!-- <a-form-item label="ໝາຍເຫດ:">
+                   <a-input placeholder="ໝາຍເຫດ" v-model:value="form.remark" />
+          </a-form-item> -->
           <div class="" v-if="preview.freight">
             <p class="text-red-600 font-bold text-2xl">
               ຄ່າຂົນສົ່ງ: {{ preview.freight.toLocaleString() || "-" }} LAK
@@ -250,7 +253,7 @@ interface ParcelForm {
   parcelCategoryValue: number | null;
   parcelType: string;
   courierService: string;
-  note: string;
+  remark: string;
   shipmentPayType: string;
   documentSizeValue: string | null;
   freight: number | 12000;
@@ -276,7 +279,7 @@ const form = ref<ParcelForm>({
   parcelCategoryValue: null,
   parcelType: "parcel",
   courierService: "",
-  note: "",
+  remark: "",
   shipmentPayType: "origin_freight_fees",
   documentSizeValue: null,
   freight: 12000, // Default value
@@ -298,7 +301,7 @@ const preview = ref<{
 // Computed property to get category name
 const selectedCategoryName = computed(() => {
   if (!form.value.parcelCategoryValue) return '';
-  
+
   // Fallback method if getCategoryNameById is not available
   if (typeof manageOrderStore.getCategoryNameById === 'function') {
     try {
@@ -307,9 +310,9 @@ const selectedCategoryName = computed(() => {
       console.warn('Error getting category name:', error);
     }
   }
-  
+
   // Fallback: find the category manually from the store
-  const category = manageOrderStore.parcelCategories.find((cat: any) => 
+  const category = manageOrderStore.parcelCategories.find((cat: any) =>
     cat.value?.toString() === form.value.parcelCategoryValue?.toString()
   );
   return category?.label || `Category ${form.value.parcelCategoryValue}`;
@@ -355,10 +358,10 @@ const handleCancel = () => {
     parcelCategoryValue: null,
     parcelType: "parcel",
     courierService: "",
-    note: "",
     shipmentPayType: "origin_freight_fees",
     documentSizeValue: null,
     freight: 12000,
+    remark: "",
   };
   receiverPhone.value = "";
   prefixPhone.value = "020";
@@ -491,8 +494,7 @@ const submitOrder = async () => {
     const _parcels = [
       {
         id: preOrderParcelId.value, // Use ID for update, null for new
-        name: "ພັດສະດຸ",
-        detail: "",
+        name: "",
         size: form.value.documentSizeValue || null,
         category_id: form.value.parcelCategoryValue,
         dimension_length: parseFloat(form.value.parcelDimensions) || 1,
@@ -517,10 +519,10 @@ const submitOrder = async () => {
       shipment_type: "express",
       parcel_type: form.value.parcelType,
       pieces: 1,
-      remark: "Order updated",
+      // remark: form.value.remark || "",
       parcels: _parcels,
     };
-     await manageOrderStore.updateOrder(orderData);
+    await manageOrderStore.updateOrder(orderData);
     notification.success({
       message: "ສຳເລັດ!",
       description: "ອັບເດດບິນສຳເລັດ!",
@@ -614,7 +616,7 @@ watch(
             originBranchValue: originBranchId,
             destinationBranchValue: destinationBranchId,
             shipmentPayType: data.shipment_pay_type || "origin_freight_fees",
-            note: data.remark || "",
+            remark: data.remark || "",
           };
           // Set checkbox states based on response
           checkCDC.value = data.shipment_pay_type?.includes('destination_freight_fees') || false;
