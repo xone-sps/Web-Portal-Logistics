@@ -476,8 +476,8 @@ const PrintBill = async (id: any, items: any): Promise<void> => {
 const componentRef = ref();
 const { handlePrint } = useVueToPrint({
   content: componentRef,
-  documentTitle: "AwesomeFileName",
-  removeAfterPrint: true,
+  // documentTitle: "AwesomeFileName",
+  // removeAfterPrint: true,
 });
 
 const deleteItemOption = async (): Promise<void> => {
