@@ -57,7 +57,6 @@ async function loadTrackingData(trackingNumber: string) {
     const response = await fetchTracking(trackingNumber);
     
     if (response) {
-      console.log("Tracking API response:", response);
       
       // Set shipment info
       if (response.shipment_info) {
@@ -73,7 +72,6 @@ async function loadTrackingData(trackingNumber: string) {
     }
   } catch (error) {
     // Error is already handled in useTracking composable
-    console.error("Failed to load tracking data:", error);
   }
 }
 
@@ -190,8 +188,7 @@ const latestIndex = computed((): number => {
         <div class="flex items-center mb-2">
           <div>
             <span class="font-semibold text-gray-700">
-              {{ shipmentInfo.from_branch_code
-              }}{{ shipmentInfo.from_branch_prefix }}-{{
+            {{ shipmentInfo.from_branch_prefix }}-{{
                 shipmentInfo.from_branch
               }}
             </span>
@@ -267,8 +264,7 @@ const latestIndex = computed((): number => {
           </svg>
           <div class="ml-2">
             <span class="font-semibold text-gray-700 justify-end items-end">
-              {{ shipmentInfo.destination_branch_code
-              }}{{ shipmentInfo.destination_branch_prefix }}-{{
+             {{ shipmentInfo.destination_branch_prefix }}-{{
                 shipmentInfo.destination_branch
               }}
             </span>

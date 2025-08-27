@@ -1,14 +1,17 @@
 import type { RouteRecordRaw } from "vue-router";
 import ClientLayout from "@/layouts/ClientLayout.vue";
 import AuthLayout from "@/layouts/AuthLayout.vue";
+import NavbarOnlyLayout from "@/layouts/NavbarOnlyLayout.vue";
 import Home from "@/pages/HomeView.vue";
 import Parcel from "@/pages/clients/Parcel.vue";
 import ParcelDetail from "@/pages/clients/TrackingDetail.vue";
 import Register from "@/pages/clients/Register.vue";
+import CalCulateFreight from "@/pages/clients/CalculateFreight.vue";
+import AboutUs from "@/pages/clients/AboutUs.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
-        path: "/",
+        path: "",
         component: ClientLayout,
         children: [
             {
@@ -21,7 +24,7 @@ export const clientRoutes: RouteRecordRaw[] = [
     }, 
     {
         path: "/parcel",
-        component: ClientLayout,
+        component: NavbarOnlyLayout,
         children: [
             {
                 path: "",
@@ -46,6 +49,30 @@ export const clientRoutes: RouteRecordRaw[] = [
                 name: "register",
                 component: Register,
                 meta: {title: "Register", description: "ສະໝັກສະມາຊິກ" },
+            },
+        ],
+    }, 
+            {
+        path: "/calculate-freight",
+        component: NavbarOnlyLayout,
+        children: [
+            {
+                path: "",
+                name: "calculate-freight",
+                component: CalCulateFreight,
+                meta: {title: "Calculate Freight", description: "ຄິດຄະແນນຄ່າຂົນສົ່ງ" },
+            },
+        ],
+    }, 
+    {
+        path: "/about-us",
+        component: NavbarOnlyLayout,
+        children: [
+            {
+                path: "",
+                name: "about-us",
+                component: AboutUs,
+                meta: {title: "About Us", description: "ກ່ຽວກັບພວກເຮົາ" },
             },
         ],
     }, 

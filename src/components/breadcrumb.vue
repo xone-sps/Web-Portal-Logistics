@@ -34,13 +34,26 @@ const breadcrumbMap: Record<string, string> = {
   "/parcel/inbound/detail": "ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ",
  "/": "ໜ້າຫຼັກ",
   "/parcel": "ພັດສະດຸ ",
+  "/calculate-freight": "ຄິດໄລ່ຄ່າຂົນສົ່ງ",
+  "/about-us": "ກ່ຽວກັບພວກເຮົາ",
 };
 
 // ✅ Generate breadcrumbs dynamically
 const breadcrumbs = computed(() => {
   const paths = route.path.split("/").filter(Boolean);
   let fullPath = "";
-  const breadcrumbList = paths
+  const breadcrumbList = [];
+  
+  // ✅ Always add home as first item for non-root pages
+  if (route.path !== "/") {
+    breadcrumbList.push({
+      label: "ໜ້າຫຼັກ",
+      path: "/",
+      clickable: true,
+    });
+  }
+  
+  const pathItems = paths
       .map((segment, index) => {
         fullPath += `/${segment}`;
 
@@ -64,6 +77,8 @@ const breadcrumbs = computed(() => {
         };
       })
       .filter(Boolean); // ✅ Remove skipped values
+
+  breadcrumbList.push(...pathItems);
 
   // ✅ Add trackingId at the end (if present)
   if (route.params.trackingId) {

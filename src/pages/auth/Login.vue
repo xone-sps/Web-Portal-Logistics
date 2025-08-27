@@ -64,11 +64,11 @@
         </a-form>
 
         <!-- Forgot Password & Register -->
-        <div class="text-center mt-4">
+        <!-- <div class="text-center mt-4">
           <span class="text-gray-600">ຍັງບໍ່ທັນມີບັນຊີ ?</span>
           <span class="!mx-2 text-gray-400">|</span>
           <a class="!text-red-600 cursor-pointer" href="/register">ສະໝັກສະມາຊິກ</a>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>
