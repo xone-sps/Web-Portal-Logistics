@@ -1,11 +1,16 @@
 <template>
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl w-full space-y-8">
+      <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
+    <div class="flex items-center h-10 mx-auto max-w-3xl">
+      <Breadcrumb />
+    </div>
+  </div>
+  <div class="min-h-screen bg-gray-50 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl w-full space-y-8 bg-white rounded-lg py-8">
       <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 mb-8">ຄິດໄລ່ຄ່າຂົນສົ່ງ</h2>
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">ຄິດໄລ່ຄ່າຂົນສົ່ງ</h2>
       </div>
       
-      <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="px-6">
         <a-form
           :model="form"
           layout="vertical"
@@ -109,9 +114,9 @@
           </a-form-item>
         </a-form>
       </div>
-      
+      <div class="border-t border-gray-200 mx-6"></div>
       <!-- Result Card -->
-      <div v-if="showResult && freightResult" class="bg-white rounded-lg shadow-md p-6 mt-4">
+      <div v-if="showResult && freightResult" class="bg-gray-50 rounded-lg border border-gray-200 p-6 mt-4 mx-6">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-4">
             <div class="w-19 h-22 rounded-lg flex items-center justify-center">
@@ -142,6 +147,7 @@ import { ArrowRightOutlined } from "@ant-design/icons-vue";
 import { Form, message } from 'ant-design-vue';
 import { api } from '@/plugins/axios';
 import ParcelBoxIcon from '@/assets/icons/parcel_box.png';
+import Breadcrumb from "@/components/breadcrumb.vue";
 const loading = ref(false);
 const formRef = ref<InstanceType<typeof Form> | null>(null);
 const showResult = ref(false);
@@ -261,7 +267,6 @@ const calculateFreight = async (values: any) => {
       }
     });
 
-    console.log('Freight calculation result:', response.data);
     
     // Handle the response
     if (response.data && !response.data.error) {
@@ -269,15 +274,11 @@ const calculateFreight = async (values: any) => {
       // Store result and show result card
       freightResult.value = freightData;
       showResult.value = true;
-      console.log('Freight result:', freightResult.value);
-      console.log('Show result:', showResult.value);
     } else {
       message.error('ບໍ່ສາມາດຄິດໄລ່ຄ່າຂົນສົ່ງໄດ້');
     }
     
   } catch (error: any) {
-    console.error('Error calculating freight:', error);
-    
     // Show error message to user
     const errorMessage = error.response?.data?.message || 'ເກີດຂໍ້ຜິດພາດໃນການຄິດໄລ່ຄ່າຂົນສົ່ງ';
     message.error(errorMessage);
@@ -303,11 +304,9 @@ onMounted(async () => {
         originBranches.value = provinces;
         destinationBranches.value = provinces;
       } else {
-        console.error('Provinces data is not an array:', provincesList);
       }
     }
   } catch (error) {
-    console.error('Error loading provinces:', error);
   }
 });
 </script>

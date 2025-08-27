@@ -186,18 +186,20 @@ function loadDefaultData() {
 </script>
 
 <template>
-  <!-- <div class="flex mx-auto left-8">
-    <Breadcrumb />
-  </div> -->
+      <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
+    <div class="flex items-center h-8 mx-auto max-w-3xl">
+      <Breadcrumb />
+    </div>
+  </div>
 <section
     class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4"
   >
   <div class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-4 sm:py-2 md:py-6 lg:py-4">
     <div class="text-center mb-6">
       <h2 class="text-3xl font-bold text-[#E60012] mb-2">
-        ພວກເຮົາຈະ <span class="text-[#E60012]">ຂົນສົ່ງ</span>
+        ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ 
       </h2>
-      <p class="text-lg text-gray-700">ພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມິພາກ</p>
+      <p class="text-lg text-gray-700">ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ</p>
     </div>
     <div class="w-full max-w-3xl relative">
       <input
@@ -205,11 +207,13 @@ function loadDefaultData() {
         type="text"
         placeholder="ປ້ອນເລກພັດສະດຸ, ເບີໂທ"
         class="w-full h-14 px-6 pr-36 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E60012] text-base bg-white shadow"
+        @keyup.enter="onSearch"
       />
       <!-- Close icon: set right-24 to place it before the button -->
       <CloseCircleFilled
         v-if="trackingNumber"
-        class="absolute top-2 right-34 h-10 w-10 flex items-center justify-center !text-gray-400 text-xl cursor-pointer"
+        class="absolute top-1/2 transform -translate-y-1/2 right-34 h-10 w-10 flex items-center justify-center !text-gray-400 text-xl cursor-pointer"
+        style="display: flex !important;"
         @click="trackingNumber = ''"
       />
       <button

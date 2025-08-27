@@ -66,7 +66,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
     clearReceiverSearchCache() {
       this.receiverSearchCache.clear();
     },
-    async fetchOriginBranch() {
+    async fetchOriginBranch() { 
       this.loading = true;
       try {
         const response = await api.get("v1/listing/branches");

@@ -18,13 +18,13 @@
       <!-- Menu Bar -->
       <div class="w-[70%] flex justify-end items-center">
         <div class="flex space-x-6 py-2 px-4 rounded-full">
-          <a href="/" class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ບໍລິການ</a>
-          <a href="/aboutus" class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec] !mr-2">ກ່ຽວກັບພວກເຮົາ</a>
-          <a href="/parcel" class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white">ຕິດຕາມພັດສະດຸ</a>
+          <a href="/" class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec]">ບໍລິການ</a>
+          <a href="/parcel" class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ຕິດຕາມພັດສະດຸ</a>
+          <a href="/about-us" class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec]">ກ່ຽວກັບພວກເຮົາ</a>
         </div>
         <div class="flex items-center space-x-2 py-2 px-4">
           <a class="!text-white text-sm px-2 py-1 rounded hover:bg-[#c2000f]" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
-          <a class="!text-white text-sm px- py-1 rounded-full !ml-2" href="/register"> ລົງທະບຽນ</a>
+          <a class="!text-white text-sm px- py-1 rounded-full !ml-2 cursor-pointer" @click.prevent="showAlert = true"> ລົງທະບຽນ</a>
         </div>
       </div>
     </div>
@@ -91,9 +91,8 @@
           </a> 
           <span class="!text-white flex items-center justify-center"> | </span>
           <a 
-            class="!text-white text-sm py-2 px-3 rounded hover:bg-[#c2000f] transition-colors text-center"
-            href="/register"
-            @click="closeMobileMenu"
+            class="!text-white text-sm py-2 px-3 rounded hover:bg-[#c2000f] transition-colors text-center cursor-pointer"
+            @click.prevent="showAlert = true; closeMobileMenu()"
           >
             ລົງທະບຽນ
           </a>
@@ -101,7 +100,11 @@
       </div>
     </div>
   </a-layout-header>
-
+        <AlertModal 
+      v-model="showAlert" 
+      title="ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ" 
+      message="ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ກາລຸນາລົງທະບຽນຜ່ານແອັບມືຖື" 
+    />
 </template>
 
 <script setup lang="ts">
@@ -111,6 +114,8 @@ import { LogoutOutlined } from "@ant-design/icons-vue";
 import router from "@/router";
 import {useUserStore} from "@/stores/useUserStore";
 import logo from "@/assets/images/logo.png";
+import AlertModal from "@/components/modals/AlertModal.vue";
+const showAlert = ref(false);
 
 const route = useRoute();
 const userStore = useUserStore();
