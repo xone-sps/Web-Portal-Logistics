@@ -7,50 +7,16 @@
   padding: 0px;
 }
 
-@font-face {
-  font-family: "NotoSanLao";
-  src: url(fonts/NotoSansLao-ExtraBold.ttf) format("truetype");
-  font-weight: 800;
-}
-
-@font-face {
-  font-family: "NotoSanLao";
-  src: url(fonts/NotoSansLao-Bold.ttf) format("truetype");
-  font-weight: 700;
-}
-
-@font-face {
-  font-family: "NotoSanLao";
-  src: url(fonts/NotoSansLao-SemiBold.ttf) format("truetype");
-  font-weight: 600;
-}
-
-@font-face {
-  font-family: "NotoSanLao";
-  src: url(fonts/NotoSansLao-Medium.ttf) format("truetype");
-  font-weight: 500;
-}
-
-@font-face {
-  font-family: "NotoSanLao";
-  src: url(fonts/NotoSansLao-Regular.ttf) format("truetype");
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: "NotoSanLao";
-  src: url(fonts/NotoSansLao-Light.ttf) format("truetype");
-  font-weight: 300;
-}
+/* Google Fonts Noto Sans Lao Looped is now loaded from index.html */
 
 /* Apply Tailwind class */
 .font-notosan {
-  font-family: "NotoSanLao", sans-serif;
+  font-family: "Noto Sans Lao Looped", sans-serif;
 }
 
 /* Override Ant Design's Font */
 :root {
-  --ant-font-family: "NotoSanLao", sans-serif !important;
+  --ant-font-family: "Noto Sans Lao Looped", sans-serif !important;
 }
 
 .ant-typography,
@@ -58,14 +24,14 @@
 .ant-menu-item,
 .ant-layout,
 .ant-input,label,ant-form-item-explain-error,* {
-  font-family: "NotoSanLao", sans-serif !important;
+  font-family: "Noto Sans Lao Looped", sans-serif !important;
 }
 h1,h2,h3,h4,p {
   margin: 0;
-  font-family: "NotoSanLao", sans-serif !important;
+  font-family: "Noto Sans Lao Looped", sans-serif !important;
 }
 .ant-modal-title{
-  font-family: "NotoSanLao", sans-serif !important;
+  font-family: "Noto Sans Lao Looped", sans-serif !important;
 }
 #app {
   margin: 0 auto;
@@ -82,7 +48,7 @@ a:hover{
 }
 h1,h2,h3,h4,p, span,a,.ant-tabs,.ant-table-wrapper .ant-table {
   margin: 0 !important;
-  font-family: "NotoSanLao";
+  font-family: "Noto Sans Lao Looped", sans-serif;
 }
 .ant-layout-sider {
   height: 100vh !important;

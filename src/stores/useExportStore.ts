@@ -95,8 +95,14 @@ export const useExportStore = defineStore("export", {
           formData: false,
           download: true,
         };
-        const res = await api.post("download/pre-shipment/template", body);
-        if (res) {
+        const res = await api.post("download/pre-shipment/template", body, {
+          responseType: "blob", // Important for binary files
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          },
+        });
+        if (res && res.data) {
           const blob = new Blob([res.data], {
             type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           });
@@ -108,6 +114,7 @@ export const useExportStore = defineStore("export", {
           a.click();
           document.body.removeChild(a);
           window.URL.revokeObjectURL(url);
+          message.success("ດາວໂຫຼດ template ສຳເລັດ");
         }
       } catch (error: any) {
         message.error(error?.message || "Template export failed");

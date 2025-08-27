@@ -6,7 +6,11 @@ export default defineConfig({
         "./src/**/*.{vue,js,ts,jsx,tsx}",
     ],
     theme: {
-        extend: {},
+        extend: {
+            fontFamily: {
+                'noto-lao': ['"Noto Sans Lao Looped"', 'sans-serif'],
+            },
+        },
     },
     plugins: [],
 });

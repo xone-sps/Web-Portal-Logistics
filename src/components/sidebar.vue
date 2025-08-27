@@ -23,7 +23,7 @@
         </a-avatar>
         <div class="flex-1">
           <p class="font-semibold text-gray-800 text-memu pb-1">{{ profile?.userName || 'No Name' }}</p>
-          <p class="font-semibold text-gray-800 text-memu">{{ profile?.userTel || 'ືN/A' }}</p>
+          <p class="font-semibold text-gray-800 text-memu">{{ profile?.userTel || 'N/A' }}</p>
         </div>
         <DownOutlined class="text-gray-500"/>
       </div>
