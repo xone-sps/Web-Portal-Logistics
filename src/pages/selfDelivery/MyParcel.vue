@@ -391,7 +391,7 @@ const ImportExcel = async (): Promise<void> => {
         duration: 3,
       });
     }
-  } catch (e) {
+  } catch (e: any) {
     console.error("Error importing Excel file:", e);
     notification.error({
       message: "ຜິດພາດ!",

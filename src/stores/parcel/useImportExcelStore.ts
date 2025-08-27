@@ -44,7 +44,7 @@ interface ApiErrorResponse {
     shipment_file?: {
       invalid_file_columns?: boolean;
     };
-  };
+  } | string;
   message?: string;
 }
 
@@ -201,29 +201,42 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 this.showValidateDialogExcel();
                 this.groupedRows = this.mapGroupedRows(this.excelErrors.rows);
             } catch (e) {
-                let mes = "ມີບາງຢ່າງຜິດພາດໃນການອັບໂຫລດ.";
                 const error = e as AxiosError<ApiErrorResponse>;
-                const responseData = error?.response?.data;
+                
+                // Check if the error has a response with status code 422
+                if (error.response?.status === 422 && error.response?.data?.data === "ERROR NOT REGISTER COD") {
+                    notification.error({
+                        message: "ຜິດພາດ!",
+                        description: "ທ່ານຍັງບໍ່ໄດ້ສະໝັກ COD. ຕ້ອງສະໝັກ COD ກ່ອນຈຶ່ງນຳໃຊ້ໄດ້.",
+                        placement: "topRight",
+                        duration: 6,
+                    });
+                } else {
+                    let mes = "ມີບາງຢ່າງຜິດພາດໃນການອັບໂຫລດ.";
+                    const responseData = error?.response?.data;
 
-                if (responseData) {
-                    const errorData = responseData.data;
+                    if (responseData) {
+                        const errorData = responseData.data;
 
-                    if (errorData?.shipment_file?.invalid_file_columns) {
-                        mes = "ໄຟລ Excel ບໍ່ຖືກຮູບແບບ: ຄໍລຳບໍ່ຖືກຕ້ອງ.";
+                        if (typeof errorData === 'object' && errorData?.shipment_file?.invalid_file_columns) {
+                            mes = "ໄຟລ Excel ບໍ່ຖືກຮູບແບບ: ຄໍລຳບໍ່ຖືກຕ້ອງ.";
+                        }
+                        // Optionally handle column_names and rows if present (only for object type)
+                        if (typeof errorData === 'object' && errorData) {
+                            this.excelErrors.column_names = errorData.column_names || [];
+                            this.excelErrors.rows.splice(0, this.excelErrors.rows.length, ...(errorData.rows || []));
+                            this.rowWatchers = new Map();
+                        }
+                        // Or use the main message if exists
+                        mes = responseData.message || mes;
                     }
-                    // Optionally handle column_names and rows if present
-                    this.excelErrors.column_names = errorData?.column_names || [];
-                    this.excelErrors.rows.splice(0, this.excelErrors.rows.length, ...(errorData?.rows || []));
-                    this.rowWatchers = new Map();
-                    // Or use the main message if exists
-                    mes = responseData.message || mes;
+                    notification.error({
+                        message: "ຜິດພາດ!",
+                        description: mes,
+                        placement: "topRight",
+                        duration: 3,
+                    });
                 }
-                notification.error({
-                    message: "ຜິດພາດ!",
-                    description: mes,
-                    placement: "topRight",
-                    duration: 3,
-                });
                 this.cleanUp();
             }
             // this.groupedRows = this.mapGroupedRows(this.excelErrors.rows);
@@ -332,21 +345,32 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 });
                 this.cleanUp();
             } catch (e) {
-                let ms = "ມີບາງຢ່າງຜິດພາດໃນການບັນທຶກຂໍ້ມູນ.";
                 const error = e as AxiosError<ApiErrorResponse>;
-                const errorData = error?.response?.data?.data;
-                if (errorData) {
-                    if (!errorData.shipment_file) {
-                        this.excelErrors.column_names = errorData.column_names || [];
-                        // Update rows array in-place so its reference stays the same:
-                        this.excelErrors.rows.splice(0, this.excelErrors.rows.length, ...(errorData.rows || []));
-                        // Reset map watcher
-                        this.rowWatchers = new Map();
+                
+                // Check if the error has a response with status code 422
+                if (error.response?.status === 422 && error.response?.data?.data === "ERROR NOT REGISTER COD") {
+                    notification.error({
+                        message: "ຜິດພາດ!",
+                        description: "ERROR NOT REGISTER COD",
+                        placement: "topRight",
+                        duration: 5,
+                    });
+                } else {
+                    let ms = "ມີບາງຢ່າງຜິດພາດໃນການບັນທຶກຂໍ້ມູນ.";
+                    const errorData = error?.response?.data?.data;
+                    if (errorData && typeof errorData === 'object') {
+                        if (!errorData.shipment_file) {
+                            this.excelErrors.column_names = errorData.column_names || [];
+                            // Update rows array in-place so its reference stays the same:
+                            this.excelErrors.rows.splice(0, this.excelErrors.rows.length, ...(errorData.rows || []));
+                            // Reset map watcher
+                            this.rowWatchers = new Map();
+                        }
+                    } else if (error?.response?.data) {
+                        ms = error?.response?.data?.message ?? ms;
                     }
-                } else if (error?.response?.data) {
-                    ms = error?.response?.data?.message ?? ms;
+                    message.error("ມີບາງຢ່າງຜິດພາດໃນການບັນທຶກຂໍ້ມູນ");
                 }
-                message.error("ມີບາງຢ່າງຜິດພາດໃນການບັນທຶກຂໍ້ມູນ");
                 this.cleanUp()
             }
         },
