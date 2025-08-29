@@ -124,7 +124,7 @@ onMounted(() => {
         <!-- Sender/Receiver Info -->
 
         <div class="dashed-line"></div>
-                <p style="font-size: 9px;">
+                <p style="font-size: 9px;" v-if="item.remark ">
                 ໝາຍເຫດ: {{ item.remark }}
               </p>
         <!-- Parcel Details -->
