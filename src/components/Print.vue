@@ -73,7 +73,7 @@ onMounted(() => {
           <div class="flex justify-center my-2 mx-2">
             <Barcode :value="item.shipment_number" />
           </div>
-          <div class="flex justify-between items-center text-sm">
+          <div class="flex justify-between items-center text-sm border-1 px-2 border-back text-sm">
             <span>
               {{ item.start_branch.prefix }}-{{ item.start_branch.name }}
             </span>
@@ -84,10 +84,6 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="text-center my-3">
-          <span class="text-sm font-medium">{{ item.parcel.parcel_category.name }}</span>
-        </div>
-        <!-- Sender/Receiver Info -->
         <div class="my-2 py-2">
           <div class="flex justify-between">
             <div>
@@ -111,7 +107,26 @@ onMounted(() => {
           </div>
         </div>
 
-        <!-- <div class="dashed-line"></div> -->
+        <div class="text-center my-3">
+          <span class="text-sm font-medium">{{ item.parcel.parcel_category.name }}</span>
+        </div>
+             <div class="flex justify-between" v-if="item.total_price > 0">
+                <span class="">COD:</span>
+                <span class="text-sm">
+                  {{
+                    item.total_price != null
+                      ? item.total_price.toLocaleString()
+                      : "-"
+                  }}
+                  LAK</span
+                >
+              </div>
+        <!-- Sender/Receiver Info -->
+
+        <div class="dashed-line"></div>
+                <p style="font-size: 9px;">
+                ໝາຍເຫດ: {{ item.remark }}
+              </p>
         <!-- Parcel Details -->
         <!-- <div class="space-y-2 text-sm">
               <div class="flex justify-between">
@@ -249,5 +264,9 @@ onMounted(() => {
   margin: 0 auto;
   padding: 10px 8px 10px 14px;
   font-family: Arial, sans-serif;
+}
+.dashed-line {
+  border-top: 1px dashed #d1d5db; /* Gray color */
+  margin: 16px 0;
 }
 </style>
