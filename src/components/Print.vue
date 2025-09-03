@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, toRefs } from "vue";
-import logo from "@/assets/images/logo.png";
+// import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/hal_logo.png";
 import Barcode from "@/components/barcode.vue";
 import { formatDate } from "@/utils/format";
 import { ArrowRightOutlined } from "@ant-design/icons-vue";
@@ -70,10 +71,10 @@ onMounted(() => {
               {{ item.shipment_number }}
             </span>
           </div>
-          <div class="flex justify-center my-2 mx-2">
+          <div class="flex justify-centerm my-2">
             <Barcode :value="item.shipment_number" />
           </div>
-          <div class="flex justify-between items-center text-sm">
+          <div class="flex justify-between items-center text-sm text-sm">
             <span>
               <!-- {{ item.start_branch.prefix }}-{{ item.start_branch.name }} -->
                 ສາຂາປາຍທາງ
@@ -85,34 +86,49 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="text-center my-3">
-          <span class="text-sm font-medium">{{ item.parcel.parcel_category.name }}</span>
-        </div>
-        <!-- Sender/Receiver Info -->
         <div class="my-2 py-2">
           <div class="flex justify-between">
             <div>
-              <p class="text-xs">ຜູ້ຝາກ</p>
+              <p class="text-xs py-2">ຜູ້ຝາກ</p>
               <p class="text-xs">
-                {{ item.sender_customer.name }}
+               ຊື່: {{ item.sender_customer.name }}
               </p>
               <p class="text-xs">
-                {{ item.sender_customer.tel }}
+                ເບີໂທ: {{ item.sender_customer.tel }}
               </p>
             </div>
             <div class="text-right">
-              <p class="text-xs">ຜູ້ຮັບ</p>
+              <p class="text-xs py-2">ຜູ້ຮັບ</p>
               <p class="text-xs">
-                {{ item.receiver_customer.name }}
+                ຊື່: {{ item.receiver_customer.name }}
               </p>
               <p class="text-xs">
-                {{ item.receiver_customer.tel }}
+                ເບີໂທ:{{ item.receiver_customer.tel }}
               </p>
             </div>
           </div>
         </div>
 
-        <!-- <div class="dashed-line"></div> -->
+        <div class="text-center my-3">
+          <span class="text-sm font-medium">{{ item.parcel.parcel_category.name }}</span>
+        </div>
+             <div class="flex justify-between" v-if="item.total_price > 0">
+                <span class="">ມູນຄ່າສິນຄ້າ(COD):</span>
+                <span class="text-sm">
+                  {{
+                    item.total_price != null
+                      ? item.total_price.toLocaleString()
+                      : "-"
+                  }}
+                  LAK</span
+                >
+              </div>
+        <!-- Sender/Receiver Info -->
+
+        <div class="dashed-line"></div>
+                <p class="text-sm" v-if="item.remark ">
+                ໝາຍເຫດ: {{ item.remark }}
+              </p>
         <!-- Parcel Details -->
         <!-- <div class="space-y-2 text-sm">
               <div class="flex justify-between">
@@ -250,5 +266,9 @@ onMounted(() => {
   margin: 0 auto;
   padding: 10px 8px 10px 14px;
   font-family: Arial, sans-serif;
+}
+.dashed-line {
+  border-top: 1px dashed #d1d5db; /* Gray color */
+  margin: 16px 0;
 }
 </style>
