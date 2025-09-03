@@ -264,7 +264,7 @@ onMounted(() => {
 .bill-capture {
   max-width: 7.5cm;
   margin: 0 auto;
-  padding: 10px 8px 10px 14px;
+  padding: 10px 0px 10px 0px;
   font-family: Arial, sans-serif;
 }
 .dashed-line {
