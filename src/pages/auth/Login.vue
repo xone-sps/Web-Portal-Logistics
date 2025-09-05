@@ -11,7 +11,7 @@
       <div class="!w-full max-w-md">
         <!-- Logo -->
         <div class="flex justify-center mb-6">
-          <img :src="logo" alt="Logo" class="w-32 h-32"/>
+          <img :src="logo" alt="Logo" class="w-36 h-36"/>
         </div>
 
         <!-- Title -->
@@ -79,7 +79,7 @@ import {ref, inject, onMounted} from "vue";
 import {LockOutlined, PhoneOutlined} from "@ant-design/icons-vue";
 import brandImage from "@/assets/images/brandImage.jpg";
 // import brandImage from "@/assets/images/banner.jpg";
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo_hal.png";
 import {validationRules} from "@/utils/validationRules";
 import {useUserStore} from '@/stores/useUserStore';
 import {useRouter, useRoute} from "vue-router";
