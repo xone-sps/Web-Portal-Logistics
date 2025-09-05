@@ -3,7 +3,7 @@
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange">
             <a-tab-pane key="one-parcel" tab="ສ້າງບິນ"/>
       <a-tab-pane key="my-parcel" tab="ລາຍການສ້າງບິນ"/>
-      <a-tab-pane key="import-excel" tab="ເພີ່ມໄຟລຂໍ້ມູນ (Excel)"/>
+      <a-tab-pane key="import-excel" tab="ສ້າງບິນຫຼາຍບິນ (ອັບໂຫຼດໄຟລ)"/>
     </a-tabs>
 
     <!-- Dynamic Content Based on Router -->

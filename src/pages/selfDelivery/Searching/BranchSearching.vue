@@ -118,7 +118,6 @@ const branchStatus = ref(true) // true = ເປີດ, false = ປິດ
 
 // Watch branchStatus changes and fetch data
 watch(branchStatus, () => {
-    console.log(branchStatus.value)
   getAllBranch(selectedProvince.value, selectedDistrict.value)
 })
 

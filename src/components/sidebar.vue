@@ -146,7 +146,7 @@ import user from "@/assets/icons/user.svg";
 import location from "@/assets/icons/location.svg";
 import change_password from "@/assets/icons/chang_password.svg";
 
-import logo from "@/assets/images/logo2.png";
+import logo from "@/assets/images/logo_hal.png";
 import router from "@/router";
 
 const collapsed = ref(false);

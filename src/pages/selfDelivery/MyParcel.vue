@@ -34,7 +34,7 @@
           </a-button>
         </div>
 
-        <div class="flex">
+        <!-- <div class="flex">
           <a-button
             type="primary"
             class="export-button !text-white !mr-2 !bg-green-600"
@@ -52,7 +52,7 @@
             <FileExcelOutlined class="!mr-1" />
             ຟອມສ້າງຂໍ້ມູນ
           </a-button>
-        </div>
+        </div> -->
       </div>
     </a-card>
 

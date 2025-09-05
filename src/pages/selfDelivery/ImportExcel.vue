@@ -1,5 +1,16 @@
 <template>
   <div class="px-3">
+        <div class="flex justify-end">
+      <a-button
+        type="primary"
+        class="export-button !text-white !mb-4"
+        @click="exportTemplate"
+        :loading="exportStore.isExportTemplate"
+      >
+            <FileExcelOutlined class="!mr-1" />
+            ຟອມສ້າງຂໍ້ມູນ
+          </a-button>
+        </div>
     <a-steps :current="importExcelStore.current">
       <a-step
           v-for="(step, index) in stepRoutes"
@@ -34,11 +45,17 @@
 <script lang="ts" setup>
 import {watch} from 'vue';
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
+import { useExportStore } from "@/stores/useExportStore";
 import UploadExcel from "@/pages/selfDelivery/UploadExcel.vue";
 import UploadPreview from "@/pages/selfDelivery/UploadPreview.vue";
 import Success from "@/pages/selfDelivery/Success.vue";
 import {useRouter, useRoute} from 'vue-router';
+import { notification } from "ant-design-vue";
+import {FileExcelOutlined} from "@ant-design/icons-vue";
 
+
+
+const exportStore = useExportStore();
 const route = useRoute();
 const importExcelStore = useImportExcelStore();
 const router = useRouter();
@@ -48,6 +65,36 @@ const stepRoutes = [
   {title: 'ສໍາເລັດ', component: Success, name: 'import-excel-success'}
 ];
 
+
+interface ApiResponse {
+  data: {
+    message: string;
+  };
+}
+
+
+const exportTemplate = async (): Promise<void> => {
+  try {
+    const res = await exportStore.exportTemplate();
+    const response = res as unknown as ApiResponse;
+    if (response?.data?.message) {
+      notification.success({
+        message: "ສຳເລັດ!",
+        description: response.data.message || "ດາວໂຫຼດສສໍາເລັດ",
+        placement: "topRight",
+        duration: 3,
+      });
+    }
+  } catch (e) {
+    console.error("Error downloading the Excel template:", e);
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template",
+      placement: "topRight",
+      duration: 3,
+    });
+  }
+};
 const handleStepClick = (index: number, name: string) => {
   importExcelStore.current = index;
   router.push({ name });

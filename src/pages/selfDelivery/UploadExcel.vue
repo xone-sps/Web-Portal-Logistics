@@ -9,10 +9,12 @@
           @remove="importExcelStore.handleRemove"
           accept=".xls,.xlsx"
       >
+      <div class="border-1 border-dashed rounded-lg px-4 py-2 cursor-pointer hover:border-blue-400">
         <p class="ant-upload-drag-icon">
           <FileExcelOutlined class="!text-green-600 text-2xl"/>
         </p>
         <p class="ant-upload-text !p-3">Click ອັບໂຫຼດໄຟລ Excel</p>
+      </div>
       </a-upload>
     </div>
     <!-- <div class="flex">
