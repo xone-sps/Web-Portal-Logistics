@@ -7,7 +7,7 @@
     </a-typography-title>
     <!-- Avatar aligned to end -->
     <div class="flex items-center">
-          <img :src="logo" class="w-16 h-16 rounded-full object-contain px-4" alt="Logo" href="/" target="_blank">
+          <img :src="logo" class="w-22 h-22 rounded-full object-contain px-2" alt="Logo" href="/" target="_blank">
          <span class="!mr-12">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
          <div class="!ml-8">
                 <a-button class="cursor-pointer !bg-red-500 !text-white" @click="Logout">
@@ -26,7 +26,7 @@ import { useRoute } from "vue-router";
 import { LogoutOutlined } from "@ant-design/icons-vue";
 import router from "@/router";
 import {useUserStore} from "@/stores/useUserStore";
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo_hal.png";
 
 const route = useRoute();
 const userStore = useUserStore();

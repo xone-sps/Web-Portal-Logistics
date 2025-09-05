@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, toRefs } from "vue";
 // import logo from "@/assets/images/logo.png";
-import logo from "@/assets/images/hal_logo.png";
+import logo from "@/assets/images/logo_hal.png";
 import Barcode from "@/components/barcode.vue";
 import { formatDate } from "@/utils/format";
 import { ArrowRightOutlined } from "@ant-design/icons-vue";
