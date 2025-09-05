@@ -56,6 +56,7 @@
           <li
               v-for="(item, index) in customerData"
               :key="index"
+                     @click="handleSelectedBranch(item)"
             class="cursor-pointer border-b-2 border-gray-400 py-3 px-1 flex justify-content-between"
               style="list-style: none; font-size: 14px;"
               :style="{
@@ -108,7 +109,7 @@ const props = defineProps([
   'selectedReceiverAddress'
 ]);
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'change', 'selectedStartBranch'])
 const phoneQuery = ref('')
 const searchedPhone = ref('')
 const isLoading = ref(false)
@@ -121,7 +122,9 @@ watch(phoneQuery, (newVal, oldVal) => {
     phoneError.value = ''
   }
 })
-
+function handleSelectedBranch(branch) {
+  emit('selectedStartBranch', branch)
+}
 const debouncedSearch = debounce(() => {
   onPhoneSearch()
 }, 500)
@@ -195,6 +198,9 @@ const copyToClipboard = (item) => {
       .catch((err) => {
              message.error('Copy failed', err)
       });
+        if (props.excelSearch) {
+    emit('close', formattedText)
+  }
 }
 
 // Expose the ref and methods to parent components

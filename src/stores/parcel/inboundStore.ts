@@ -50,7 +50,7 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         if (response.data && !response.data.error) {
           const data = response.data;
           this.totalQty = data.per_page;
-          this.inboundList = data.data;
+          this.inboundList = data.data.reverse();
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;

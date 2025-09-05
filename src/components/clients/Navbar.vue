@@ -3,10 +3,10 @@
     <!-- Desktop Navbar -->
     <div class="hidden md:flex w-full">
       <!-- Left: Logo and Company Name -->
-      <div class="w-[30%] flex bg-[#E60012]">
+      <div class="w-[30%] flex">
         <div class="flex items-left justify-between py-2 px-4">
-          <router-link to="/" class="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity">
-            <img :src="logo" alt="HAL Logistics" class="w-12 h-12 rounded-full bg-white p-1" />
+          <router-link to="/" class="flex items-center space-x-3 cursor-pointer">
+            <img :src="logo" alt="HAL Logistics" class="w-22 h-22 rounded-full p-1" />
             <div class="text-white font-bold text-lg leading-tight">
               HAL Logistics<br />
               <span class="text-xs font-normal">ຮຸ່ງອາລຸນ ສົ່ງດ່ວນ</span>
@@ -113,7 +113,7 @@ import { useRoute } from "vue-router";
 import { LogoutOutlined } from "@ant-design/icons-vue";
 import router from "@/router";
 import {useUserStore} from "@/stores/useUserStore";
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo_hal.png";
 import AlertModal from "@/components/modals/AlertModal.vue";
 const showAlert = ref(false);
 
