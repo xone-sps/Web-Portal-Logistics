@@ -20,6 +20,16 @@
             format="DD-MM-YYYY"
             :disabled-date="disableEndDate"
           />
+          <a-select
+            v-model:value="parcelType"
+            placeholder="ປະເພດສິນຄ້າ"
+            class="!mr-3"
+            style="width: 220px"
+          >
+            <a-select-option value="all">ທັງໝົດ</a-select-option>
+            <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
+            <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
+          </a-select>
           <a-button
             type="primary"
             class="search-button !text-white !mr-4"
@@ -121,6 +131,7 @@ import ViewTracking from "@/components/modals/TrackingView.vue";
 const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
 const router = useRouter();
+const parcelType = ref("all");
 
 const searchQuery = ref("");
 const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));

@@ -18,6 +18,16 @@
             style="width: 200px"
             format="DD-MM-YYYY"
           />
+                               <a-select
+            v-model:value="parcelType"
+            placeholder="ປະເພດສິນຄ້າ"
+            class="!mr-3"
+            style="width: 220px"
+          >
+            <a-select-option value="all">ທັງໝົດ</a-select-option>
+            <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
+            <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
+          </a-select>
           <a-button
             type="primary"
             class="search-button !text-white !mr-4"
@@ -112,7 +122,7 @@ import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 
 const outboundStore = useOutboundParcelStore();
-
+const parcelType = ref("all");
 const exportStore = useExportStore();
 const searchQuery = ref("");
 const modalStore = useModalStore();

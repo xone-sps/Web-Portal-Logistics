@@ -31,6 +31,7 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       startDate = "",
       endDate = "",
       type = "receive",
+      
     } = {}) {
       this.loading = true;
       try {

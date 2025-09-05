@@ -89,7 +89,7 @@
               <span v-if="!collapsed" class="text-menu">ພັດສະດຸອອກ</span>
             </router-link>
           </a-menu-item>
-          <a-menu-item key="/parcel/return/pending">
+          <a-menu-item key="/parcel/return">
             <router-link to="/parcel/return/pending" class="flex items-center gap-2">
               <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
               <span v-if="!collapsed" class="text-menu">ພັດສະດຸຕີກັບ</span>

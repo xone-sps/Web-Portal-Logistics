@@ -359,14 +359,7 @@ const gotoImportExcel = (): void => {
   router.push({ name: "import-excel" });
 };
 
-const handleExport = async (): Promise<void> => {
-  await exportStore.exportExcel({
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-    status: "pending",
-    query: "",
-  });
-};
+
 
 function handleUpload(): void {
   ImportExcel();
