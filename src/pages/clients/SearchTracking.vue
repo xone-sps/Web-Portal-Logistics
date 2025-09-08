@@ -12,7 +12,7 @@
       <input
         v-model="trackingNumber"
         type="text"
-        placeholder="ປ້ອນເລກພັດສະດຸ, ເບີໂທ"
+        placeholder="ປ້ອນເລກພັດສະດຸ"
         class="w-full h-14 px-6 pr-36 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E60012] text-base bg-white shadow"
         @keyup.enter="onSearch"
       />

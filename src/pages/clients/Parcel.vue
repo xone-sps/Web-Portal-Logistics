@@ -40,23 +40,16 @@ const {
 
 // Search for tracking data using the composable
 async function onSearch() {
-  console.log("Search triggered with trackingNumber:", trackingNumber.value);
-  
   if (!trackingNumber.value.trim()) {
-    console.log("No tracking number provided");
     return;
   }
 
   try {
-    console.log("Calling fetchTracking...");
     const result = await fetchTracking(trackingNumber.value.trim());
-    console.log("fetchTracking result:", result);
     
     if (result) {
-      console.log("Transforming and displaying data...");
       transformAndDisplayData(result);
     } else {
-      console.log("No result from fetchTracking");
       parcels.value = [];
     }
   } catch (error) {
@@ -68,11 +61,9 @@ async function onSearch() {
 
 // Transform API data to display format
 function transformAndDisplayData(apiData: any) {
-  console.log("transformAndDisplayData called with:", apiData);
   const transformedData: Parcel[] = [];
   
   if (apiData.shipment_info) {
-    console.log("Found shipment_info:", apiData.shipment_info);
     const shipment = apiData.shipment_info;
     const lastEvent = apiData.tracking_events?.[apiData.tracking_events.length - 1];
     
@@ -97,7 +88,6 @@ function transformAndDisplayData(apiData: any) {
       progress: getComposableProgress(shipment.status)
     });
   } else {
-    console.log("No shipment_info found, using fallback");
     // Fallback for unexpected data structure
     transformedData.push({
       status: "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້",
@@ -114,11 +104,7 @@ function transformAndDisplayData(apiData: any) {
       progress: 0
     });
   }
-  
-  console.log("Transformed data:", transformedData);
-  console.log("Setting parcels.value to:", transformedData);
   parcels.value = transformedData;
-  console.log("parcels.value is now:", parcels.value);
 }
 
 const parcelDetail = (code: string) => {
@@ -144,7 +130,6 @@ onMounted(async () => {
           transformAndDisplayData(result);
         }
       } catch (error) {
-        console.error("Error fetching search data:", error);
         loadDefaultData();
       }
     }
@@ -155,7 +140,6 @@ onMounted(async () => {
       const parsedData = JSON.parse(searchData);
       transformAndDisplayData(parsedData);
     } catch (error) {
-      console.error("Error parsing search data:", error);
       loadDefaultData();
     }
   } else if (!searchQuery) {
@@ -167,20 +151,6 @@ onMounted(async () => {
 // Load default demo data
 function loadDefaultData() {
   parcels.value = [
-    {
-      status: "ກຳລັງຈັດສົ່ງ",
-      statusColor: "bg-orange-50 text-orange-500",
-      statusText: "ກຳລັງຈັດສົ່ງ",
-      date: new Date().toLocaleDateString(),
-      code: "DEMO001",
-      name: "ພັດສະດຸຕົວຢ່າງ",
-      from: "VTE - ວຽງຈັນ",
-      to: "LPB - ຫລວງພະບາງ",
-      cod: null,
-      codColor: "text-red-500",
-      icon: "/icons/box_parcel.svg",
-      progress: 70
-    }
   ];
 }
 </script>
@@ -205,21 +175,21 @@ function loadDefaultData() {
       <input
         v-model="trackingNumber"
         type="text"
-        placeholder="ປ້ອນເລກພັດສະດຸ, ເບີໂທ"
+        placeholder="ປ້ອນເລກພັດສະດຸ"
         class="w-full h-14 px-6 pr-36 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E60012] text-base bg-white shadow"
         @keyup.enter="onSearch"
       />
       <!-- Close icon: set right-24 to place it before the button -->
       <CloseCircleFilled
         v-if="trackingNumber"
-        class="absolute top-1/2 transform -translate-y-1/2 right-34 h-10 w-10 flex items-center justify-center !text-gray-400 text-xl cursor-pointer"
+        class="absolute top-1/2 transform -translate-y-1/2 right-36 h-10 w-10 flex items-center justify-center !text-gray-400 text-xl cursor-pointer"
         style="display: flex !important;"
         @click="trackingNumber = ''"
       />
       <button
         @click="onSearch"
         :disabled="loading"
-        class="absolute top-2 right-3 h-10 px-6 rounded-xl bg-[#E60012] !text-white font-semibold text-base shadow hover:bg-[#c2000f] transition disabled:opacity-50 disabled:cursor-not-allowed"
+        class="absolute top-2 right-3 h-10 px-6 rounded-xl bg-[#E60012] !text-white shadow hover:bg-[#c2000f] transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <span v-if="loading" class="flex items-center">
           <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

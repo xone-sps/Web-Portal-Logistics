@@ -70,8 +70,23 @@ export function useTracking() {
       loading.value = true
       error.value = null
       
-      const response = await api.get(`/v1/orders/tracking/${trackingNumber.trim()}`)
+      const trimmedTrackingNumber = trackingNumber.trim()
       
+      // Check if input is a phone number (contains only digits)
+      const isPhoneNumber = /^\d+$/.test(trimmedTrackingNumber)
+      
+      console.log("Input:", trimmedTrackingNumber)
+      console.log("Is phone number:", isPhoneNumber)
+      
+      let response
+      if (isPhoneNumber) {
+        console.log("Calling phone API")
+        response = await api.get(`/v1/orders/tracking/${trimmedTrackingNumber}`)
+      } else {
+        console.log("Calling tracking API")
+        response = await api.get(`/v1/orders/tracking/${trimmedTrackingNumber}`)
+      }
+      console.log("Tracking response:", response.data)
       if (response.data) {
         // Update reactive state
         shipmentInfo.value = response.data.shipment_info || null

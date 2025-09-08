@@ -6,6 +6,26 @@
       <p class="text-sub-title">{{pageDescription}}</p>
     </a-typography-title>
     <!-- Avatar aligned to end -->
+
+    <div class="!w-full max-w-md mx-8 relative">
+      <div class="vertical-center flex">
+        <!-- Search Icon -->
+                    <a-input-search
+              v-model:value="trackingNumber"
+              placeholder="ຄົ້ນຫາເລກພັດສະດຸ, ເບີໂທ"
+              class="!w-full !pl-10 text-left"
+              @search="onSearch"
+              @pressEnter="onSearch"
+            >
+              <template #enterButton>
+                <a-button class="!bg-red-600 !border-red-600 !text-white hover:!bg-red-700">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
+      </div>
+    </div>
+
     <div class="flex items-center">
           <img :src="logo" class="w-22 h-22 rounded-full object-contain px-2" alt="Logo" href="/" target="_blank">
          <span class="!mr-12">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
@@ -21,13 +41,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed,ref } from "vue";
 import { useRoute } from "vue-router";
-import { LogoutOutlined } from "@ant-design/icons-vue";
+import { LogoutOutlined, SearchOutlined, CloseCircleFilled } from "@ant-design/icons-vue";
 import router from "@/router";
 import {useUserStore} from "@/stores/useUserStore";
 import logo from "@/assets/images/logo_hal.png";
+import { useTracking } from "@/composables/useTracking";
 
+
+const trackingNumber = ref("");
+
+// Use the tracking composable
+const { loading, fetchTracking } = useTracking();
 const route = useRoute();
 const userStore = useUserStore();
 // Dynamically update the title from meta
@@ -39,6 +65,25 @@ const Logout = () =>{
   router.push({
     name: "login",
   });
+}
+
+async function onSearch() {
+  try {
+    const result = await fetchTracking(trackingNumber.value);
+    
+    if (result) {
+      // Open Parcel page in new tab with tracking data and search query
+      const routeUrl = router.resolve({
+        name: 'parcel',
+        query: {
+          search: trackingNumber.value.trim(),
+        }
+      });
+      window.open(routeUrl.href, '_blank');
+    }
+  } catch (error) {
+    // Error is already handled in useTracking composable
+  }
 }
 </script>
 

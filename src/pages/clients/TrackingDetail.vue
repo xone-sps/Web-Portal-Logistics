@@ -55,19 +55,19 @@ const { loading, fetchTracking, formatDate } = useTracking();
 async function loadTrackingData(trackingNumber: string) {
   try {
     const response = await fetchTracking(trackingNumber);
-    
+
     if (response) {
-      
+
       // Set shipment info
       if (response.shipment_info) {
         shipmentInfo.value = response.shipment_info;
       }
-      
+
       // Set tracking events
       if (response.tracking_events) {
         trackingEvent.value = response.tracking_events;
       }
-      
+
       return response;
     }
   } catch (error) {
@@ -118,7 +118,7 @@ const copyTrackingParcel = async (billNumber: string): Promise<void> => {
 const latestIndex = computed((): number => {
   const reversed = trackingEvent.value.slice().reverse();
   if (reversed.length === 0) return 0;
-  
+
   return reversed.reduce((maxIndex, item, index) => {
     return item.delivery_state > reversed[maxIndex].delivery_state
       ? index
@@ -147,9 +147,9 @@ const latestIndex = computed((): number => {
                 ສາຂາ{{ shipmentInfo.from_branch }} -
                 <span class="text-green-600">{{ shipmentInfo.status || 'ຈັດສົ່ງສໍາເລັດ' }}</span>
               </h3>
-              <p class="text-xs text-gray-500">
+              <!-- <p class="text-xs text-gray-500">
                 ສໍາເລັດການຮັບຝາກ ຂອບໃຈທີ່ໃຊ້ບໍລິການ
-              </p>
+              </p> -->
             </div>
           </div>
           <div class="text-right">
@@ -169,7 +169,7 @@ const latestIndex = computed((): number => {
               </div>
               <span class="text-sm text-gray-800">{{
                 shipmentInfo.parcel_category_name
-              }}</span>
+                }}</span>
             </div>
 
             <div class="flex items-center gap-2">
@@ -177,10 +177,8 @@ const latestIndex = computed((): number => {
                 {{ shipmentInfo.bill_number }}
               </p>
 
-              <CopyOutlined
-                class="!text-red-500 text-lg cursor-pointer"
-                @click="copyToClipboard(shipmentInfo.bill_number)"
-              />
+              <CopyOutlined class="!text-red-500 text-lg cursor-pointer"
+                @click="copyToClipboard(shipmentInfo.bill_number)" />
             </div>
           </div>
         </div>
@@ -188,57 +186,30 @@ const latestIndex = computed((): number => {
         <div class="flex items-center mb-2">
           <div>
             <span class="font-semibold text-gray-700">
-            {{ shipmentInfo.from_branch_prefix }}-{{
-                shipmentInfo.from_branch
+              {{ shipmentInfo.from_branch_prefix }}-{{
+              shipmentInfo.from_branch
               }}
             </span>
           </div>
-          <div
-            class="w-4 h-4 rounded-full bg-white !border-5 !border-orange-500 ml-2"
-          ></div>
+          <div class="w-4 h-4 rounded-full bg-white !border-5 !border-orange-500 ml-2"></div>
           <div class="flex-1 h-0.5 bg-gray-200 rounded-full relative">
-            <div
-              class="h-0.5 bg-red-400 rounded-full absolute top-0 left-0"
-              :style="{ width: 100 + '%' }"
-            ></div>
+            <div class="h-0.5 bg-red-400 rounded-full absolute top-0 left-0" :style="{ width: 100 + '%' }"></div>
             <!-- Car icon -->
-            <svg
-              width="26"
-              height="20"
-              viewBox="0 0 33 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              class="absolute -top-4"
-              :style="{ left: `calc(50% - 16px)` }"
-            >
+            <svg width="26" height="20" viewBox="0 0 33 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+              class="absolute -top-4" :style="{ left: `calc(50% - 16px)` }">
               <circle cx="24.0382" cy="21.3337" r="2.66667" fill="#262626" />
               <circle cx="7.37175" cy="21.3337" r="2.66667" fill="#262626" />
               <path
                 d="M16.0381 0C18.9835 2.6843e-06 21.3709 2.38764 21.3711 5.33301V21.333H5.37109C2.42573 21.3328 0.0380862 18.9454 0.0380859 16L0.0380859 5.33301C0.0382646 2.38775 2.42584 0.000176276 5.37109 0L16.0381 0ZM26.1631 5.66699C27.3367 5.66705 28.435 6.24628 29.0977 7.21484L31.751 11.0918C32.1555 11.6831 32.372 12.3832 32.3721 13.0996V18.667C32.3719 20.1395 31.1777 21.333 29.7051 21.333H21.3721V5.66699H26.1631Z"
-                fill="url(#paint0_radial_189_121)"
-              />
+                fill="url(#paint0_radial_189_121)" />
               <path
                 d="M26.0276 7.11084H23.7605C23.2696 7.11084 22.8716 7.50881 22.8716 7.99973V12.4442C22.8716 12.9351 23.2696 13.3331 23.7605 13.3331H29.0938C29.5847 13.3331 29.9827 12.9351 29.9827 12.4442V11.6926C29.9827 11.5442 29.9455 11.3981 29.8746 11.2677L28.3699 8.5028C27.9029 7.64486 27.0043 7.11084 26.0276 7.11084Z"
-                fill="white"
-                fill-opacity="0.81"
-              />
+                fill="white" fill-opacity="0.81" />
               <!-- Brand logo image -->
-              <image
-                href="/icons/logo.png"
-                x="8"
-                y="6"
-                height="10"
-                width="10"
-              />
+              <image href="/icons/logo.png" x="8" y="6" height="10" width="10" />
               <defs>
-                <radialGradient
-                  id="paint0_radial_189_121"
-                  cx="0"
-                  cy="0"
-                  r="1"
-                  gradientUnits="userSpaceOnUse"
-                  gradientTransform="translate(-0.239696 2.85063e-06) scale(31.5562 47.8257)"
-                >
+                <radialGradient id="paint0_radial_189_121" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+                  gradientTransform="translate(-0.239696 2.85063e-06) scale(31.5562 47.8257)">
                   <stop stop-color="#FF787E" />
                   <stop offset="1" stop-color="#BF0009" />
                 </radialGradient>
@@ -246,26 +217,18 @@ const latestIndex = computed((): number => {
             </svg>
           </div>
           <!-- Destinaiton icon -->
-          <svg
-            width="18"
-            height="20"
-            viewBox="0 0 23 26"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+          <svg width="18" height="20" viewBox="0 0 23 26" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M11.179 23.621C10.7176 24.1263 9.92184 24.1263 9.46043 23.621L3.01474 16.5618C-2.78267 10.2126 1.72173 -7.51644e-07 10.3195 0C18.9172 7.51634e-07 23.4217 10.2124 17.6245 16.5617L11.179 23.621Z"
-              fill="#E00C16"
-            />
+              fill="#E00C16" />
             <path
               d="M15.0367 9.62893C15.0367 12.1992 12.9531 14.2828 10.3828 14.2828C7.81255 14.2828 5.72894 12.1992 5.72894 9.62893C5.72894 7.05867 7.81255 4.97506 10.3828 4.97506C12.9531 4.97506 15.0367 7.05867 15.0367 9.62893Z"
-              fill="white"
-            />
+              fill="white" />
           </svg>
           <div class="ml-2">
             <span class="font-semibold text-gray-700 justify-end items-end">
-             {{ shipmentInfo.destination_branch_prefix }}-{{
-                shipmentInfo.destination_branch
+              {{ shipmentInfo.destination_branch_prefix }}-{{
+              shipmentInfo.destination_branch
               }}
             </span>
           </div>
@@ -275,19 +238,10 @@ const latestIndex = computed((): number => {
           <!-- <a @click="saveBill" target="_blank" rel="noopener" class="!mr-3">
           <SaveOutlined class="text-2xl !text-gray-600" />
         </a> -->
-          <a
-            @click="copyTrackingParcel(shipmentInfo.bill_number)"
-            target="_blank"
-            rel="noopener"
-            class="!mr-3"
-          >
+          <a @click="copyTrackingParcel(shipmentInfo.bill_number)" target="_blank" rel="noopener" class="!mr-3">
             <LinkOutlined class="text-2xl !text-blue-600" />
           </a>
-          <a
-            :href="`https://wa.me/+856020${shipmentInfo.receiver_phone_number}`"
-            target="_blank"
-            rel="noopener"
-          >
+          <a :href="`https://wa.me/+856020${shipmentInfo.receiver_phone_number}`" target="_blank" rel="noopener">
             <WhatsAppOutlined class="text-2xl !text-green-600" />
           </a>
         </div>
@@ -334,45 +288,40 @@ const latestIndex = computed((): number => {
               <span class="text-gray-500">ຂະໜາດ</span>
               <span class="font-semibold">
                 {{ shipmentInfo.total_dimension_length }}
-                {{ shipmentInfo.volume_unit }}</span
-              >
+                {{ shipmentInfo.volume_unit }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">COD</span>
               <span class="font-semibold">
                 {{
-                  shipmentInfo.total_price != null
-                    ? shipmentInfo.total_price.toLocaleString()
-                    : "-"
+                shipmentInfo.total_price != null
+                ? shipmentInfo.total_price.toLocaleString()
+                : "-"
                 }}
-                LAK</span
-              >
+                LAK</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">ຄ່າຂົນສົ່ງ</span>
               <span class="font-semibold">
                 {{
-                  shipmentInfo.total_freight != null
-                    ? shipmentInfo.total_freight.toLocaleString()
-                    : "-"
+                shipmentInfo.total_freight != null
+                ? shipmentInfo.total_freight.toLocaleString()
+                : "-"
                 }}
-                LAK</span
-              >
+                LAK</span>
             </div>
-            <div
-              class="flex justify-between font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center"
-            >
+            <div class="flex justify-between font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center">
               <span class="text-gray-500">ຍອດທີ່ຕ້ອງຈ່າຍ</span>
               <span class="font-semibold text-red-500">
                 {{
-                  (
-                    (shipmentInfo.total_freight != null
-                      ? shipmentInfo.total_freight
-                      : 0) +
-                    (shipmentInfo.total_price != null
-                      ? shipmentInfo.total_price
-                      : 0)
-                  ).toLocaleString() || "-"
+                (
+                (shipmentInfo.total_freight != null
+                ? shipmentInfo.total_freight
+                : 0) +
+                (shipmentInfo.total_price != null
+                ? shipmentInfo.total_price
+                : 0)
+                ).toLocaleString() || "-"
                 }}
                 LAK
               </span>
@@ -383,35 +332,33 @@ const latestIndex = computed((): number => {
     </div>
 
     <!-- Tracking Timeline -->
-    <div class="flex mt-3">
+    <div v-if="trackingEvent.length > 0" class="flex mt-3">
       <div class="p-4 bg-white w-full max-w-3xl mx-auto rounded-2xl">
-        <h4 class="text-md font-semibold !mb-6">ການເຄື່ອນໄຫວຂອງພັດສະດຸ</h4>
+        <h4 class="text-md font-semibold !mb-6">ການເຄື່ອນໄຢວຂອງພັດສະດຸ</h4>
         <!-- Tracking Timeline -->
         <a-timeline mode="left">
-          <a-timeline-item
-            v-for="(item, index) in reversedTrackingEvent"
-            :key="index"
-            :color="index === latestIndex ? 'green' : 'gray'"
-            class="!flex !gap-4"
-          >
-            <div class="!flex !flex-col !items-start min-w-[120px]">
-              <!-- Move Date and Time to Left -->
-              <span class="text-sm font-semibold text-gray-800">{{
-                item.date
-              }}</span>
-            </div>
-
-            <div>
-              <div class="font-semibold text-gray-800">
-                {{ item.place }}
-                <span v-if="index === latestIndex" class="ml-1 text-green-500"
-                  >●</span
-                >
-              </div>
-              <div class="text-sm text-gray-600">
-                {{ item.message }}
-              </div>
-            </div>
+          <a-timeline-item v-for="(item, index) in reversedTrackingEvent" :key="index"
+            :color="index === latestIndex ? 'green' : 'gray'">
+   
+                <template #label>
+                  <div class="text-right pr-2 w-[120px] max-w-[120px]">
+                    <span class="text-xs font-semibold text-gray-700 block">{{
+                      item.date
+                      }}</span>
+                  </div>
+                </template>
+           
+        
+                <div class="pl-2 !flex-1">
+                  <div class="font-semibold text-gray-800">
+                    {{ item.place }}
+                    <span v-if="index === latestIndex" class="ml-1 text-green-500">●</span>
+                  </div>
+                  <div class="text-sm text-gray-600 mt-1">
+                    {{ item.message }}
+                  </div>
+                </div>
+    
           </a-timeline-item>
         </a-timeline>
       </div>
@@ -424,6 +371,7 @@ const latestIndex = computed((): number => {
   background: #fff !important;
   border-color: #ccc !important;
 }
+
 /* Timeline item alignment */
 .a-timeline-item {
   padding-left: 10px !important;
@@ -432,6 +380,26 @@ const latestIndex = computed((): number => {
 /* Adjust the spacing and alignment of the circle and text */
 .a-timeline-item-head-green {
   background-color: #10b981 !important;
+}
+
+/* Override Ant Design timeline spacing to move timeline closer to left */
+:deep(.ant-timeline-item-label) {
+  width: 120px !important;
+  text-align: right !important;
+}
+
+:deep(.ant-timeline.ant-timeline-label .ant-timeline-item-left .ant-timeline-item-content) {
+  left: calc(120px + 22px) !important;
+  margin-left: 0 !important;
+  width: calc(100% - (120px + 22px)) !important;
+}
+
+:deep(.ant-timeline.ant-timeline-label .ant-timeline-item-left .ant-timeline-item-tail) {
+  left: calc(120px + 12px) !important;
+}
+
+:deep(.ant-timeline.ant-timeline-label .ant-timeline-item-left .ant-timeline-item-head) {
+  left: calc(120px + 12px) !important;
 }
 
 .a-timeline-item-head-gray {
