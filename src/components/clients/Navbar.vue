@@ -7,9 +7,9 @@
         <div class="flex items-left justify-between py-2 px-4">
           <router-link to="/" class="flex items-center space-x-3 cursor-pointer">
             <img :src="logo" alt="HAL Logistics" class="w-22 h-22 rounded-full p-1" />
-            <div class="text-white font-bold text-lg leading-tight">
+            <div class="text-white font-bold lg:text-lg md:text-sm leading-tight">
               HAL Logistics<br />
-              <span class="text-xs font-normal">ຮຸ່ງອາລຸນ ສົ່ງດ່ວນ</span>
+              <span class="text-xs font-normal">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
             </div>
           </router-link>
         </div>
@@ -18,13 +18,13 @@
       <!-- Menu Bar -->
       <div class="w-[70%] flex justify-end items-center">
         <div class="flex space-x-6 py-2 px-4 rounded-full">
-          <a href="/" class="text-base !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec]">ບໍລິການ</a>
-          <a href="/parcel" class="text-base font-medium text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ຕິດຕາມພັດສະດຸ</a>
-          <a href="/about-us" class="text-base !text-white py-2 rounded-full hover:bg-[#fbeaec]">ກ່ຽວກັບພວກເຮົາ</a>
+          <a href="/" class="lg:text-l md:text-sm !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec]">ບໍລິການ</a>
+          <a href="/parcel" class="lg:text-l md:text-sm text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ຕິດຕາມພັດສະດຸ</a>
+          <a href="/about-us" class="lg:text-l md:text-sm !text-white py-2 rounded-full hover:bg-[#fbeaec]">ກ່ຽວກັບພວກເຮົາ</a>
         </div>
         <div class="flex items-center space-x-2 py-2 px-4">
-          <a class="!text-white text-sm px-2 py-1 rounded hover:bg-[#c2000f]" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
-          <a class="!text-white text-sm px- py-1 rounded-full !ml-2 cursor-pointer" @click.prevent="showAlert = true"> ລົງທະບຽນ</a>
+          <a class="!text-white lg:text-l md:text-sm px-2 py-1 rounded hover:bg-[#c2000f]" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
+          <a class="!text-white lg:text-l md:text-sm px- py-1 rounded-full !ml-2 cursor-pointer" @click.prevent="showAlert = true"> ລົງທະບຽນ</a>
         </div>
       </div>
     </div>
@@ -61,14 +61,14 @@
     >
       <div class="flex flex-col">
         <a 
-          href="services" 
+          href="/" 
           class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
           @click="closeMobileMenu"
         >
           ບໍລິການ
         </a>
         <a 
-          href="/aboutus" 
+          href="/about-us" 
           class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
           @click="closeMobileMenu"
         >

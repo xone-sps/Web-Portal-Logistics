@@ -1,12 +1,12 @@
 <template>
   <section
-    class="w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#fff0f0] to-white px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4 min-h-[calc(50vh-4rem)]"
+    class="w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#fff0f0] to-white px-4 sm:px-6 md:px-8 lg:px-4 lg:py-4 sm:py-4 md:py-6 lg:py-4 lg:min-h-[calc(40vh-3rem)]"
   >
-    <div class="text-center mb-6">
-      <h2 class="text-3xl font-bold text-[#E60012] mb-2">
+    <div class="text-center mb-6 mt-2">
+      <h2 class="lg:text-3xl md:text-2xl sm:text-xl font-bold text-[#E60012] mb-2">
         ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ
       </h2>
-      <p class="text-lg text-gray-700">ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ</p>
+      <p class="lg:text-lg md:text-2xl sm:text-xl text-gray-700 py-2">ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ</p>
     </div>
     <div class="w-full max-w-xl relative">
       <input

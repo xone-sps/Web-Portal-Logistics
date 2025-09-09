@@ -1,10 +1,10 @@
 <template>
-      <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
+      <div class="!bg-white fixed lg:top-24 md:top-20 sm:top-14 left-0 right-0 w-full z-20">
     <div class="flex items-center h-10 mx-auto max-w-3xl">
       <Breadcrumb />
     </div>
   </div>
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
+  <div class="lg:min-h-200 md:min-h-180 sm:min-h-180 pt-18 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl w-full space-y-8 bg-white rounded-lg py-8">
       <div class="text-center">
         <h2 class="text-2xl font-bold text-gray-900 mb-4">ຄິດໄລ່ຄ່າຂົນສົ່ງ</h2>
@@ -20,7 +20,7 @@
           @finish="calculateFreight"
         >
           <!-- Origin and Destination -->
-          <div class="flex gap-3 items-center">
+          <div class="flex flex-col md:flex-row gap-3 md:items-center">
             <div class="flex-1">
               <a-form-item label="ຕົ້ນທາງ" name="originBranchValue" class="mb-0">
                 <a-select 
@@ -33,14 +33,15 @@
                 />
               </a-form-item>
             </div>
-            <div class="justify-center arrow-button">
+            <div class="flex justify-center arrow-button md:block">
               <a-avatar
                 size="default"
                 class="custom-avatar !bg-red-500 flex items-center justify-center"
               >
-              <ArrowRightOutlined class="text-white text-base" />
-            </a-avatar>
-          </div>
+                <ArrowRightOutlined v-if="isDesktop" class="text-white text-base" />
+                <ArrowDownOutlined v-else class="text-white text-base" />
+              </a-avatar>
+            </div>
             
             <div class="flex-1">
               <a-form-item label="ປາຍທາງ" name="destinationBranchValue" class="mb-0">
@@ -142,8 +143,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { ArrowRightOutlined } from "@ant-design/icons-vue";
+import { ref, onMounted, onUnmounted } from "vue";
+import { ArrowRightOutlined, ArrowDownOutlined } from "@ant-design/icons-vue";
 import { Form, message } from 'ant-design-vue';
 import { api } from '@/plugins/axios';
 import ParcelBoxIcon from '@/assets/icons/parcel_box.png';
@@ -160,7 +161,7 @@ const formatCurrency = (amount: number): string => {
 
 // Reset form and results
 const resetForm = () => {
-  formRef.value?.resetFields();
+  // formRef.value?.resetFields();
   showResult.value = false;
   freightResult.value = null;
 };
@@ -222,6 +223,13 @@ const rules = ref({
     }
   ],
 });
+
+// Screen size detection
+const isDesktop = ref(false);
+
+const checkScreenSize = () => {
+  isDesktop.value = window.innerWidth >= 768; // md breakpoint
+};
 
 // Form data
 const form = ref({
@@ -289,6 +297,10 @@ const calculateFreight = async (values: any) => {
 
 // Load province data on mount
 onMounted(async () => {
+  // Initialize screen size detection
+  checkScreenSize();
+  window.addEventListener('resize', checkScreenSize);
+  
   try {
     // Fetch provinces from API
     const response = await api.get('/v1/listing/provinces');
@@ -308,6 +320,10 @@ onMounted(async () => {
     }
   } catch (error) {
   }
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkScreenSize);
 });
 </script>
 

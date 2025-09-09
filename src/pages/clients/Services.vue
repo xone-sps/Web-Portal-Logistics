@@ -2,7 +2,7 @@
   <!-- Tracking Parcel -->
   <section class="w-full py-10 bg-white my-2">
     <div class="text-center mb-6 mx-8">
-      <h2 class="text-2xl">ບໍລິການຂອງພວກເຮົາ</h2>
+      <h2 class="lg:text-2xl md:text-xl sm:text-base">ບໍລິການຂອງພວກເຮົາ</h2>
     </div>
    <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-6 px-4">
        <component
@@ -124,7 +124,7 @@ const services = [
   {
     icon: "/icons/location.svg",
     label: "ຈຸດບໍລິການ",
-    link: "",
+    link: "/branch",
     // No auth property = no authentication required
   },
   {

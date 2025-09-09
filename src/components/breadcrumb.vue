@@ -1,5 +1,5 @@
 <template>
-  <a-breadcrumb separator=">" class="!mb-2 text-gray-600">
+  <a-breadcrumb separator=">" class="!mb-2">
     <a-breadcrumb-item
         v-for="(breadcrumb, index) in breadcrumbs"
         :key="index"
@@ -7,6 +7,7 @@
       <router-link
           v-if="breadcrumb.path && breadcrumb.clickable"
           :to="breadcrumb.path"
+          class="!text-black"
       >
         {{ breadcrumb.label }}
       </router-link>

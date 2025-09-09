@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="py-2 text-left">
-          <h2 class="text-2xl">ບໍລິການ</h2>
+          <h2 class="text-base">ບໍລິການ</h2>
           <div 
             v-for="service in services" 
             :key="service.label"

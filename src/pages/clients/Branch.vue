@@ -1,12 +1,16 @@
 <template>
-    <div class="!bg-white fixed top-15 left-0 right-0 w-full z-20">
-        <div class="flex items-center h-10 mx-auto max-w-3xl">
+    <!-- Fixed Breadcrumb -->
+      <div class="!bg-white fixed lg:top-24 md:top-20 sm:top-14 left-0 right-0 w-full z-20">
+        <div class="flex items-center h-8 mx-auto max-w-3xl">
             <Breadcrumb />
         </div>
     </div>
-    <div class="bg-gray-50 flex items-center justify-center py-4 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl w-full space-y-8 bg-white rounded-lg py-8 min-h-[calc(100vh-8rem)]">
-            <div class="branch-search px-6">
+    
+    <!-- Main Content with proper top margin -->
+    <div class="min-h-screen bg-gray-50 pt-6">
+        <div class="flex justify-center py-6 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl w-full space-y-6 bg-white rounded-lg shadow-sm p-6">
+                <div class="branch-search">
                 <h2 class="text-xl">ຄົ້ນຫາຈຸດບໍລິການ</h2>
                 <div class="w-full flex justify-content-center">
                     <div class="w-full">
@@ -50,18 +54,18 @@
                             <div class="w-full lg:w-1/2 order-1 lg:order-1">
                                 <div v-if="!isLoading" class="overflow-auto lg:max-h-[650px] max-h-[400px]">
                                     <ul class="p-0 text-base mt-0">
-                                        <li v-for="(item, index) in allBranches" :key="index"
+                                        <a-card v-for="(item, index) in allBranches" :key="index"
                                             @click="handleSelectedBranch(item)"
-                                            class="cursor-pointer border-b-2 border-gray-400 py-3 px-1 flex justify-content-between"
+                                            class="cursor-pointer border-b-1 border-gray-400 py-3 px-1 flex justify-content-between !my-2"
                                             style="list-style: none; font-size: 14px; max-width: 100%;" :style="{
                                                 maxHeight: props.excelSearch ? '650px' : '',
                                             }">
-                                            <div class="flex-1 min-w-0 pr-2">
+                                             <div class="flex-1 min-w-0 pr-2">
                                                 <!-- Branch info with profile image -->
                                                 <div class="flex items-start gap-3 mb-2">
                                                     <!-- Branch Profile Image -->
-                                                    <!-- <div class="flex-shrink-0">
-                                                        <div class="w-12 h-12 rounded-full overflow-hidden">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="w-16 h-16 rounded-full overflow-hidden">
                                                             <img 
                                                                 :src="getBranchImageUrl(item)" 
                                                                 :alt="`ສາຂາ ${item.name}`"
@@ -69,7 +73,7 @@
                                                                 @error="$event.target.src='/icons/logo.png'"
                                                             />
                                                         </div>
-                                                    </div> -->
+                                                    </div>
                                                     
                                                     <!-- Branch Details -->
                                                     <div class="flex-1 min-w-0">
@@ -103,8 +107,8 @@
                                             </div>
                                             <!-- <CopyOutlined class="!ml-1 text-xl !text-blue-500 cursor-pointer"
                                                 @click.stop="copyToClipboard(item)" /> -->
-                                            <div class="border-bottom-1 border-gray-300"></div>
-                                        </li>
+                                            <!-- <div class="border-bottom-1 border-gray-300"></div> -->
+                                        </a-card>
                                     </ul>
                                 </div>
                             </div>
@@ -123,6 +127,7 @@
                         </div>
                         <SkeletonSearchBranch v-if="isLoading" />
                     </div>
+                </div>
                 </div>
             </div>
         </div>
@@ -271,8 +276,6 @@ async function getAllBranch(provinceId = null, districtId = null) {
         
         // Debug: Log the first branch to see available fields
         if (res.data && res.data.length > 0) {
-            console.log('Branch data fields:', Object.keys(res.data[0]))
-            console.log('First branch data:', res.data[0])
         }
         
         return res.data
@@ -304,7 +307,6 @@ async function listingBranch(provinceId = null) {
 
 function filterBranch() {
     const query = selectBranch.value.trim().toLowerCase()
-    console.log('Filtering branches with query:', query)
     if (query === '') {
         allBranches.value = allBranchesOriginal.value
     } else {
@@ -318,6 +320,7 @@ function filterBranch() {
         focusMapOnFilteredBranches()
     }, 100) // Small delay to ensure markers are updated
 }
+
 
 // Get branch image URL from backend data
 function getBranchImageUrl(branch) {
@@ -478,7 +481,6 @@ function highlightMarker(branch) {
 // Get user's location and show nearby branches
 function getUserLocationAndShowNearbyBranches() {
     if (!navigator.geolocation) {
-        console.log('Geolocation is not supported by this browser')
         return
     }
 
@@ -545,7 +547,6 @@ function getUserLocationAndShowNearbyBranches() {
                     break
             }
 
-            console.log('Geolocation error:', error.message)
             message.info(errorMessage)
         },
         {

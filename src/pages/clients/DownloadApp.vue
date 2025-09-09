@@ -2,7 +2,7 @@
   <!-- Tracking Parcel -->
   <section class="w-full py-10 bg-white my-2">
     <div class="text-center mb-6 mx-8">
-      <h2 class="text-2xl">ດາວໂຫຼດແອັບພິເຄຊັນ HAL Super App</h2>
+      <h2 class="lg:text-lg md:text-xl sm:text-base">ດາວໂຫຼດແອັບພິເຄຊັນ HAL Super App</h2>
       <p class="leading-5">ສະແກນ QR Code ເພື່ອດາວໂຫຼດແອັບພິເຄຊັ່ນ HAL Super App <br/>ເພື່ອຕິດຕາມພັດສະດຸຂອງທ່ານ ແລະ ໃຊ້ບໍລິການຂອງພວກເຮົາຜ່ານມືຖືໄດ້ຢ່າງສະດວກ</p>
     </div>
    <div class="mx-auto">
