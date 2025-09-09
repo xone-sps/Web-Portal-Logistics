@@ -1,0 +1,745 @@
+<template>
+    <div class="!bg-white fixed top-15 left-0 right-0 w-full z-20">
+        <div class="flex items-center h-10 mx-auto max-w-3xl">
+            <Breadcrumb />
+        </div>
+    </div>
+    <div class="bg-gray-50 flex items-center justify-center py-4 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl w-full space-y-8 bg-white rounded-lg py-8 min-h-[calc(100vh-8rem)]">
+            <div class="branch-search px-6">
+                <h2 class="text-xl">ຄົ້ນຫາຈຸດບໍລິການ</h2>
+                <div class="w-full flex justify-content-center">
+                    <div class="w-full">
+                        <a-row :gutter="16" class="text-base">
+                            <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
+                                <div class="field pb-1">
+                                    <label name="province">ເລືອກແຂວງ</label>
+                                    <a-select class="w-full" v-model:value="selectedProvince" :options="provinces"
+                                        :field-names="{ label: 'name', value: 'id' }" @change="handleChangeProvince"
+                                        show-clear clear-icon="pi pi-times-circle" placeholder="ເລືອກແຂວງ" />
+                                </div>
+                            </a-col>
+                            <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
+                                <div class="field pb-1">
+                                    <label name="district">ເລືອກເມືອງ</label>
+                                    <a-select v-model:value="selectedDistrict" show-clear class="w-full"
+                                        :options="district" :field-names="{ label: 'name', value: 'id' }"
+                                        @change="handleChangeDistrict" clear-icon="pi pi-times-circle"
+                                        placeholder="ເລືອກເມືອງ" :disabled="!selectedProvince" />
+                                </div>
+                            </a-col>
+                            <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
+                                <div class="field">
+                                    <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ</label>
+                                    <a-input v-model:value="selectBranch" @input="filterBranch"
+                                        placeholder="ປ້ອນຊື່ສາຂາ..." class="w-full" />
+                                </div>
+                            </a-col>
+                        </a-row>
+
+
+                        <div class="flex items-center mt-2 text-base pb-2">
+                            ສະຖານະສາຂາ <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span
+                                    :class="branchStatus ? 'bg-green-600' : 'bg-red-600'"
+                                    class="text-white px-2 rounded">{{ branchStatus ? 'ເປີດ' : 'ປິດ'
+                                    }}</span></a-checkbox>
+                        </div>
+
+                        <div class="flex flex-col lg:flex-row gap-4">
+                            <!-- list branches -->
+                            <div class="w-full lg:w-1/2 order-1 lg:order-1">
+                                <div v-if="!isLoading" class="overflow-auto lg:max-h-[650px] max-h-[400px]">
+                                    <ul class="p-0 text-base mt-0">
+                                        <li v-for="(item, index) in allBranches" :key="index"
+                                            @click="handleSelectedBranch(item)"
+                                            class="cursor-pointer border-b-2 border-gray-400 py-3 px-1 flex justify-content-between"
+                                            style="list-style: none; font-size: 14px; max-width: 100%;" :style="{
+                                                maxHeight: props.excelSearch ? '650px' : '',
+                                            }">
+                                            <div class="flex-1 min-w-0 pr-2">
+                                                <!-- Branch info with profile image -->
+                                                <div class="flex items-start gap-3 mb-2">
+                                                    <!-- Branch Profile Image -->
+                                                    <!-- <div class="flex-shrink-0">
+                                                        <div class="w-12 h-12 rounded-full overflow-hidden">
+                                                            <img 
+                                                                :src="getBranchImageUrl(item)" 
+                                                                :alt="`ສາຂາ ${item.name}`"
+                                                                class="w-full h-full object-cover"
+                                                                @error="$event.target.src='/icons/logo.png'"
+                                                            />
+                                                        </div>
+                                                    </div> -->
+                                                    
+                                                    <!-- Branch Details -->
+                                                    <div class="flex-1 min-w-0">
+                                                        <div class="flex items-center flex-wrap mb-1">
+                                                            <span class="bg-red-500 px-3 text-white rounded">ສາຂາ.{{ item.name }}</span>
+                                                            <span
+                                                                :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'"
+                                                                class="px-2 rounded !ml-2">
+                                                                {{ item.status === 1 ? 'ເປີດ' : 'ປິດ' }}
+                                                            </span>
+                                                            <span
+                                                                v-if="item.distance !== undefined && item.distance !== Infinity"
+                                                                class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs !ml-2">
+                                                                {{ item.distance.toFixed(1) }} km
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="break-words text-sm text-gray-600">
+                                                            | ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{
+                                                                item.village?.name }} |
+                                                            ລະຫັດສາຂາ.{{ item.code }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div @click.stop="copyToClipboard(item)" class="cursor-pointer mr-2">
+                                                <i v-if="props.excelSearch" style="font-size: 22px !important;"
+                                                    class="fas fa-save text-primary"></i>
+                                                <i v-else style="font-size: 22px !important;"
+                                                    class="pi pi-copy text-primary"></i>
+                                            </div>
+                                            <!-- <CopyOutlined class="!ml-1 text-xl !text-blue-500 cursor-pointer"
+                                                @click.stop="copyToClipboard(item)" /> -->
+                                            <div class="border-bottom-1 border-gray-300"></div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <!-- Map Section -->
+                            <div class="w-full lg:w-1/2 order-2 lg:order-2">
+                                <div class="h-96 lg:h-[650px] border-2 border-gray-300 rounded-lg overflow-hidden">
+                                    <div id="map" class="w-full h-full"></div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div v-if="allBranches.length <= 0" class="p-scrollpanel p-component"
+                            style="width: 100%; height: 400px; min-width: 650px;">
+                            <div></div>
+                        </div>
+                        <SkeletonSearchBranch v-if="isLoading" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, onMounted, watch } from 'vue';
+import { api } from '@/plugins/axios';
+import { message } from "ant-design-vue";
+import Breadcrumb from "@/components/breadcrumb.vue";
+import SkeletonSearchBranch from '@/components/SkeletonSearchBranch.vue';
+
+const emit = defineEmits(['change', 'selectedStartBranch'])
+const props = defineProps(['excelSearch'])
+const allBranches = ref([])
+const allBranchesOriginal = ref([])
+const provinces = ref([])
+const selectedProvince = ref(null)
+const allDistrict = ref([])
+const district = ref([])
+const selectedDistrict = ref(null)
+const selectBranch = ref('')
+const isLoading = ref(false)
+const branchStatus = ref(true) // true = ເປີດ, false = ປິດ
+
+// Google Maps variables
+let map = null
+let markers = []
+const selectedBranch = ref(null)
+
+// Watch branchStatus changes and fetch data
+watch(branchStatus, () => {
+    getAllBranch(selectedProvince.value, selectedDistrict.value)
+})
+
+// Watch allBranches changes to update map markers
+watch(allBranches, () => {
+    if (map) {
+        updateMapMarkers()
+    }
+}, { deep: true })
+
+function openDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open('branchDB', 1)
+        request.onupgradeneeded = e => {
+            const db = e.target.result
+            if (!db.objectStoreNames.contains('branches')) {
+                const objectStore = db.createObjectStore('branches', { keyPath: 'id', autoIncrement: true })
+                objectStore.createIndex('name', 'name', { unique: false })
+            }
+        }
+        request.onsuccess = e => {
+            resolve(e.target.result)
+        }
+        request.onerror = e => {
+            reject(e)
+        }
+    })
+}
+
+function getBranchesFromIndexedDB() {
+    return new Promise(async (resolve) => {
+        const db = await openDB()
+        const transaction = db.transaction('branches', 'readonly')
+        const store = transaction.objectStore('branches')
+        const getAllReq = store.getAll()
+        getAllReq.onsuccess = () => {
+            resolve(getAllReq.result)
+        }
+        getAllReq.onerror = () => {
+            resolve([])
+        }
+    })
+}
+
+function storeBranchesInIndexedDB(data) {
+    openDB().then(db => {
+        const transaction = db.transaction('branches', 'readwrite')
+        const store = transaction.objectStore('branches')
+        store.clear().onsuccess = () => {
+            data.forEach(item => {
+                store.put(item)
+            })
+        }
+    })
+}
+
+function handleChangeProvince(province) {
+    if (province) {
+        selectedDistrict.value = null
+        district.value = []
+        selectBranch.value = ''
+        allBranches.value = []
+        allBranchesOriginal.value = []
+        const provinceId = province
+        listingBranch(provinceId)
+        getAllBranch(provinceId, null).then(() => {
+            // After getting branches, focus map on the filtered area
+            focusMapOnFilteredBranches()
+        })
+    } else {
+        selectedDistrict.value = null
+        district.value = allDistrict.value
+        selectBranch.value = ''
+        allBranches.value = allBranchesOriginal.value = []
+        getAllBranch(null, null).then(() => {
+            // After getting all branches, reset map view
+            resetMapView()
+        })
+    }
+}
+
+function handleChangeDistrict(district) {
+    const districtId = district
+    const provinceId = selectedProvince.value
+    getAllBranch(provinceId, districtId).then(() => {
+        // After getting branches, focus map on the filtered area
+        focusMapOnFilteredBranches()
+    })
+}
+
+const copyToClipboard = (branch) => {
+    const formattedText = `ສາຂາ.${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
+    navigator.clipboard.writeText(formattedText).then(() => {
+        message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
+    })
+    if (props.excelSearch) {
+        emit('close', formattedText)
+    }
+}
+
+async function getAllBranch(provinceId = null, districtId = null) {
+    isLoading.value = true
+    try {
+        const query = {
+            is_active: branchStatus.value,
+            ...(provinceId !== undefined && provinceId !== null && { province: provinceId }),
+            ...(districtId !== undefined && districtId !== null && { district: districtId })
+        };
+        const res = await api.get('v1/listing/branches', { params: query });
+        allBranchesOriginal.value = res.data
+        allBranches.value = res.data
+        storeBranchesInIndexedDB(res.data)
+        
+        // Debug: Log the first branch to see available fields
+        if (res.data && res.data.length > 0) {
+            console.log('Branch data fields:', Object.keys(res.data[0]))
+            console.log('First branch data:', res.data[0])
+        }
+        
+        return res.data
+    } catch (error) {
+        console.error('Get branch error:', error)
+        return []
+    } finally {
+        isLoading.value = false
+    }
+}
+
+async function listingBranch(provinceId = null) {
+    try {
+
+        const res = await api.get('filter-branch', {
+            params: {
+                ...(provinceId && { province_id: provinceId })
+            }
+        });
+        provinces.value = res.data.provinces;
+        allDistrict.value = res.data.districts;
+        district.value = provinceId
+            ? allDistrict.value.filter(item => item.province_id === provinceId)
+            : allDistrict.value;
+    } catch (error) {
+        console.error('Filter branch error:', error)
+    }
+}
+
+function filterBranch() {
+    const query = selectBranch.value.trim().toLowerCase()
+    console.log('Filtering branches with query:', query)
+    if (query === '') {
+        allBranches.value = allBranchesOriginal.value
+    } else {
+        allBranches.value = allBranchesOriginal.value.filter(branch =>
+            branch.name.toLowerCase().includes(query)
+        )
+    }
+
+    // After filtering, focus map on the filtered branches
+    setTimeout(() => {
+        focusMapOnFilteredBranches()
+    }, 100) // Small delay to ensure markers are updated
+}
+
+// Get branch image URL from backend data
+function getBranchImageUrl(branch) {
+    // Check for different possible field names that backend might use
+    const imageFields = [
+        'image',           // Standard image field
+        'profile_image',   // Profile image field
+        'branch_image',    // Branch image field
+        'photo',          // Photo field
+        'picture',        // Picture field
+        'avatar',         // Avatar field
+        'logo',           // Logo field
+        'thumbnail'       // Thumbnail field
+    ]
+    
+    // Try to find an image URL from any of the possible fields
+    for (const field of imageFields) {
+        if (branch[field]) {
+            // If the field contains a full URL, use it directly
+            if (branch[field].startsWith('http')) {
+                return branch[field]
+            }
+            // If it's a relative path, you might need to prepend base URL
+            // Adjust this based on your backend setup
+            return branch[field]
+        }
+    }
+    
+    // Fallback to HAL logo if no image found
+    return '/icons/logo.png'
+}
+
+function handleSelectedBranch(branch) {
+    selectedBranch.value = branch
+    emit('selectedStartBranch', branch)
+
+    // Center map on selected branch if coordinates exist
+    if (branch.lat && branch.lng && map) {
+        const position = [parseFloat(branch.lat), parseFloat(branch.lng)]
+        map.setView(position, 15)
+
+        // Highlight selected marker
+        highlightMarker(branch)
+    }
+}
+
+// Initialize Leaflet Map
+function initMap() {
+    // Default center (Vientiane, Laos)
+    const defaultCenter = [17.9757, 102.6331]
+
+    map = L.map('map').setView(defaultCenter, 7)
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map)
+
+    // Add markers for all branches
+    updateMapMarkers()
+
+    // Try to get user's location and center map nearby branches
+    getUserLocationAndShowNearbyBranches()
+}
+
+// Update map markers based on current branches
+function updateMapMarkers() {
+    if (!map) return
+
+    // Clear existing markers
+    markers.forEach(marker => map.removeLayer(marker))
+    markers = []
+
+    // Add new markers
+    allBranches.value.forEach(branch => {
+        if (branch.lat && branch.lng) {
+            const position = [parseFloat(branch.lat), parseFloat(branch.lng)]
+
+            // Create custom icon with logo based on status
+            const statusColor = branch.status === 1 ? '#10b981' : '#E60012'
+            const customIcon = L.divIcon({
+                html: `
+                    <div style="
+                        width: 40px; 
+                        height: 40px; 
+                        background-color: white; 
+                        border-radius: 50%; 
+                        border: 3px solid ${statusColor}; 
+                        box-shadow: 0 0 8px rgba(0,0,0,0.3);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        position: relative;
+                    ">
+                        <img src="/icons/logo.png" style="
+                            width: 24px; 
+                            height: 24px; 
+                            border-radius: 50%;
+                            object-fit: contain;
+                        " alt="HAL Logo" />
+                        <div style="
+                            position: absolute;
+                            bottom: -2px;
+                            right: -2px;
+                            width: 12px;
+                            height: 12px;
+                            background-color: ${statusColor};
+                            border: 2px solid white;
+                            border-radius: 50%;
+                        "></div>
+                    </div>
+                `,
+                className: 'custom-div-icon',
+                iconSize: [40, 40],
+                iconAnchor: [20, 40]
+            })
+
+            const marker = L.marker(position, { icon: customIcon }).addTo(map)
+
+            // Popup content
+            const popupContent = `
+                <div class="p-2">
+                    <h3 class="font-bold text-red-600 mb-2">ສາຂາ.${branch.name}</h3>
+                    <p class="text-sm mb-1"><strong>ສະຖານະ:</strong> 
+                        <span class="${branch.status === 1 ? 'text-green-600' : 'text-red-600'}">
+                            ${branch.status === 1 ? 'ເປີດ' : 'ປິດ'}
+                        </span>
+                    </p>
+                    <p class="text-sm mb-1"><strong>ທີ່ຢູ່:</strong><br>ຂ.${branch.province?.name} | ມ.${branch.district?.name}<br>ບ.${branch.village?.name}</p>
+                    <p class="text-sm"><strong>ລະຫັດສາຂາ:</strong> ${branch.code}</p>
+                </div>
+            `
+
+            marker.bindPopup(popupContent)
+
+            marker.on('click', () => {
+                // Select branch in the list
+                selectedBranch.value = branch
+            })
+
+            markers.push(marker)
+        }
+    })
+}
+
+// Highlight selected marker
+function highlightMarker(branch) {
+    const marker = markers.find(m => {
+        const pos = m.getLatLng()
+        return pos.lat === parseFloat(branch.lat) && pos.lng === parseFloat(branch.lng)
+    })
+
+    if (marker) {
+        marker.openPopup()
+    }
+}
+
+// Get user's location and show nearby branches
+function getUserLocationAndShowNearbyBranches() {
+    if (!navigator.geolocation) {
+        console.log('Geolocation is not supported by this browser')
+        return
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            const userLat = position.coords.latitude
+            const userLng = position.coords.longitude
+            const userLocation = [userLat, userLng]
+
+            // Add user location marker
+            const userIcon = L.divIcon({
+                html: `
+                    <div style="
+                        width: 20px; 
+                        height: 20px; 
+                        background-color: #3b82f6; 
+                        border-radius: 50%; 
+                        border: 3px solid white; 
+                        box-shadow: 0 0 8px rgba(0,0,0,0.3);
+                        position: relative;
+                    ">
+                        <div style="
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
+                            width: 8px;
+                            height: 8px;
+                            background-color: white;
+                            border-radius: 50%;
+                        "></div>
+                    </div>
+                `,
+                className: 'user-location-icon',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            })
+
+            L.marker(userLocation, { icon: userIcon })
+                .addTo(map)
+                .bindPopup('ທີ່ຢູ່ຂອງທ່ານ')
+
+            // Center map on user location with appropriate zoom
+            map.setView(userLocation, 12)
+
+            // Sort branches by distance and show nearby ones prominently
+            sortBranchesByDistance(userLat, userLng)
+
+            // Show success message
+            message.success('ພົບທີ່ຢູ່ຂອງທ່ານແລ້ວ! ສາຂາຈະຖືກຈັດລຽງຕາມໄລຍະທາງ')
+        },
+        (error) => {
+            let errorMessage = 'ບໍ່ສາມາດຊອກຫາທີ່ຢູ່ຂອງທ່ານໄດ້'
+
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMessage = 'ທ່ານປະຕິເສດການເຂົ້າເຖິງທີ່ຢູ່ - ສາຂາທັງໝົດຈະຖືກສະແດງ'
+                    break
+                case error.POSITION_UNAVAILABLE:
+                    errorMessage = 'ຂໍ້ມູນທີ່ຢູ່ບໍ່ສາມາດໃຊ້ງານໄດ້'
+                    break
+                case error.TIMEOUT:
+                    errorMessage = 'ການຊອກຫາທີ່ຢູ່ໃຊ້ເວລານານເກີນໄປ'
+                    break
+            }
+
+            console.log('Geolocation error:', error.message)
+            message.info(errorMessage)
+        },
+        {
+            timeout: 10000,
+            enableHighAccuracy: false
+        }
+    )
+}
+
+// Calculate distance between two points using Haversine formula
+function calculateDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371 // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180
+    const dLng = (lng2 - lng1) * Math.PI / 180
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2)
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+    return R * c
+}
+
+// Sort branches by distance from user location
+function sortBranchesByDistance(userLat, userLng) {
+    const branchesWithDistance = allBranches.value.map(branch => {
+        if (branch.lat && branch.lng) {
+            const distance = calculateDistance(
+                userLat,
+                userLng,
+                parseFloat(branch.lat),
+                parseFloat(branch.lng)
+            )
+            return { ...branch, distance }
+        }
+        return { ...branch, distance: Infinity }
+    })
+
+    // Sort by distance
+    branchesWithDistance.sort((a, b) => a.distance - b.distance)
+
+    // Update the branch list to show nearest first
+    allBranches.value = branchesWithDistance
+    allBranchesOriginal.value = branchesWithDistance
+}
+
+// Load Leaflet (OpenStreetMap) API - Free alternative to Google Maps
+function loadLeafletAPI() {
+    if (window.L) {
+        initMap()
+        return
+    }
+
+    // Load Leaflet CSS
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+    document.head.appendChild(link)
+
+    // Load Leaflet JS
+    const script = document.createElement('script')
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+    script.onload = () => {
+        initMap()
+    }
+    script.onerror = () => {
+        showMapError()
+    }
+    document.head.appendChild(script)
+}
+
+// Show error message when map fails to load
+function showMapError() {
+    const mapDiv = document.getElementById('map')
+    if (mapDiv) {
+        mapDiv.innerHTML = `
+            <div class="flex items-center justify-center h-full bg-gray-100 text-center p-4">
+                <div>
+                    <div class="text-red-500 text-4xl mb-4">⚠️</div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">ແຜນທີ່ບໍ່ສາມາດໂຫຼດໄດ້</h3>
+                    <p class="text-sm text-gray-500">ກະລຸນາລອງໃໝ່ຫຼືຕິດຕໍ່ຜູ້ດູແລລະບົບ</p>
+                </div>
+            </div>
+        `
+    }
+}
+
+// Focus map on filtered branches
+function focusMapOnFilteredBranches() {
+    if (!map || allBranches.value.length === 0) return
+
+    // Get branches with valid coordinates
+    const branchesWithCoords = allBranches.value.filter(branch => branch.lat && branch.lng)
+
+    if (branchesWithCoords.length === 0) return
+
+    if (branchesWithCoords.length === 1) {
+        // If only one branch, center on it
+        const branch = branchesWithCoords[0]
+        const position = [parseFloat(branch.lat), parseFloat(branch.lng)]
+        map.setView(position, 13)
+    } else {
+        // If multiple branches, fit all in view
+        const group = new L.featureGroup(markers.filter(marker => marker.getLatLng))
+        if (group.getLayers().length > 0) {
+            map.fitBounds(group.getBounds(), { padding: [20, 20] })
+        }
+    }
+}
+
+// Reset map view to default (all branches)
+function resetMapView() {
+    if (!map) return
+
+    // Default center (Vientiane, Laos)
+    const defaultCenter = [17.9757, 102.6331]
+
+    if (allBranches.value.length === 0) {
+        map.setView(defaultCenter, 7)
+        return
+    }
+
+    // Get branches with valid coordinates
+    const branchesWithCoords = allBranches.value.filter(branch => branch.lat && branch.lng)
+
+    if (branchesWithCoords.length === 0) {
+        map.setView(defaultCenter, 7)
+        return
+    }
+
+    // Fit all branches in view
+    const group = new L.featureGroup(markers.filter(marker => marker.getLatLng))
+    if (group.getLayers().length > 0) {
+        map.fitBounds(group.getBounds(), { padding: [20, 20] })
+    } else {
+        map.setView(defaultCenter, 7)
+    }
+}
+
+onMounted(async () => {
+    const indexedData = await getBranchesFromIndexedDB()
+    if (indexedData && indexedData.length > 0) {
+        allBranchesOriginal.value = indexedData
+        allBranches.value = indexedData
+    } else {
+        await getAllBranch()
+    }
+    listingBranch()
+
+    // Initialize Leaflet Maps
+    loadLeafletAPI()
+})
+</script>
+
+
+<style scoped>
+.branch-search {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.mt-2 {
+    margin-top: 0.5rem;
+}
+
+/* Custom styling for the freight calculator */
+.ant-select {
+    border-radius: 8px;
+}
+
+.ant-input {
+    border-radius: 8px;
+}
+
+.ant-btn-primary {
+    background-color: #ef4444 !important;
+    border-color: #ef4444 !important;
+    border-radius: 8px;
+}
+
+.ant-btn-primary:hover {
+    background-color: #dc2626 !important;
+    border-color: #dc2626 !important;
+}
+
+.ant-form-item-label>label {
+    font-weight: 500;
+    color: #374151;
+}
+
+.arrow-button {
+    /*height: 40px;*/
+    margin-top: 6px;
+    padding: 0px 16px;
+    border-radius: 40%;
+}
+</style>

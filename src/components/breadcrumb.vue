@@ -36,6 +36,7 @@ const breadcrumbMap: Record<string, string> = {
   "/parcel": "ພັດສະດຸ ",
   "/calculate-freight": "ຄິດໄລ່ຄ່າຂົນສົ່ງ",
   "/about-us": "ກ່ຽວກັບພວກເຮົາ",
+  "/branch": "ຈຸດບໍລິການ",
 };
 
 // ✅ Generate breadcrumbs dynamically

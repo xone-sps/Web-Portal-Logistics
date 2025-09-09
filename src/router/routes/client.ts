@@ -8,6 +8,7 @@ import ParcelDetail from "@/pages/clients/TrackingDetail.vue";
 import Register from "@/pages/clients/Register.vue";
 import CalCulateFreight from "@/pages/clients/CalculateFreight.vue";
 import AboutUs from "@/pages/clients/AboutUs.vue";
+import Branch from "@/pages/clients/Branch.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
@@ -64,6 +65,19 @@ export const clientRoutes: RouteRecordRaw[] = [
             },
         ],
     }, 
+      {
+        path: "/branch",
+        component: NavbarOnlyLayout,
+        children: [
+            {
+                path: "",
+                name: "branch",
+                component: Branch,
+                meta: {title: "Branch", description: "ຈຸດບໍລິການ" },
+            },
+        ],
+    }, 
+    
     {
         path: "/about-us",
         component: NavbarOnlyLayout,
