@@ -36,6 +36,7 @@ import ImportPreview from "@/pages/selfDelivery/UploadPreview.vue";
 import MyParcel from "@/pages/selfDelivery/MyParcel.vue";
 import ChangePasswordVue from "@/pages/auth/ChangePassword.vue";
 import SearchBranch from "@/pages/selfDelivery/Searching/SearchPage.vue";
+import ReportParcel from "@/pages/reportParcel/ReportParcel.vue";
 
 
 export const userRoutes: RouteRecordRaw[] = [
@@ -407,6 +408,18 @@ export const userRoutes: RouteRecordRaw[] = [
         name: "search-branch",
         component: SearchBranch,
         meta: { requiresAuth: true, title: "ຄົ້ນຫາຂໍ້ມູນສາຂາ", description: "" },
+      },
+    ],
+  },
+  {
+    path: "/report",
+    component: DefaultLayout,
+    children: [
+      {
+        path: "parcel",
+        name: "search-parcel",
+        component:  ReportParcel,
+        meta: { requiresAuth: true, title: "ແຈ້ງເຄື່ອງເສຍຫາຍ", description: "" },
       },
     ],
   },

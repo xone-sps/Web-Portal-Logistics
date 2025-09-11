@@ -27,8 +27,8 @@
     </div>
 
     <div class="flex items-center">
-          <img :src="logo" class="w-22 h-22 rounded-full object-contain px-2" alt="Logo" href="/" target="_blank">
-         <span class="!mr-12">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
+          <!-- <img :src="logo" class="w-22 h-22 rounded-full object-contain px-2" alt="Logo" href="/" target="_blank">
+         <span class="!mr-12">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span> -->
          <div class="!ml-8">
                 <a-button class="cursor-pointer !bg-red-500 !text-white" @click="Logout">
                             ອອກຈາກລະບົບ

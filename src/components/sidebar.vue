@@ -95,6 +95,12 @@
               <span v-if="!collapsed" class="text-menu">ພັດສະດຸຕີກັບ</span>
             </router-link>
           </a-menu-item>
+          <a-menu-item key="/report/parcel">
+            <router-link to="/report/parcel" class="flex items-center gap-2">
+              <img :src="issue" alt="Open Box Icon" class="w-12 h-12"/>
+              <span v-if="!collapsed" class="text-menu">ແຈ້ງເຄື່ອງເສຍຫາຍ</span>
+            </router-link>
+          </a-menu-item>
         </a-menu>
       </div>
 
@@ -145,6 +151,7 @@ import dashboard_data from "@/assets/icons/dashboard.svg";
 import user from "@/assets/icons/user.svg";
 import location from "@/assets/icons/location.svg";
 import change_password from "@/assets/icons/chang_password.svg";
+import issue from "/icons/feedback.svg";
 
 import logo from "@/assets/images/logo_hal.png";
 import router from "@/router";

@@ -136,7 +136,8 @@ const services = [
   {
     icon: "/icons/feedback.svg",
     label: "ແຈ້ງເຄື່ອງເສຍຫາຍ",
-    link: "",
+    link: "/report/parcel",
+      auth: true, // Requires authentication
     // No auth property = no authentication required (but no link either)
   },
   {
