@@ -141,7 +141,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 import { EyeOutlined } from '@ant-design/icons-vue';
 type RangeValue = [Dayjs, Dayjs];
-import cover from "@/assets/images/dashboard-image.png";
+import cover from "@/assets/images/dashboard-cover.png";
 // import cover from '@/assets/images/census-cover.jpg';
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
