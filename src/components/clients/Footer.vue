@@ -1,7 +1,7 @@
 <template>
   <a-layout-footer class="footer !px-7">
     <a-layout-content>
-      <div class="flex pb-2">
+      <div class="flex flex-col md:flex-row pb-2">
         <img :src="logo" class="w-22 h-22 rounded-full object-contain" alt="Logo" />
         <div class="mt-2 text-left pl-2 pr-8">
           <h2 class="text-lg font-bold">HAL Logistics</h2>
@@ -24,7 +24,7 @@
             </div>
           </div>
         </div>
-        <div class="py-2 text-left">
+        <div class="py-2 text-left md:text-left">
           <h2 class="text-base">ບໍລິການ</h2>
           <div 
             v-for="service in services" 
@@ -36,9 +36,9 @@
             {{ service.label }}
           </div>
         </div>
-        <div class="py-2 text-right justify-end items-end flex-1">
+        <div class="py-2 text-center md:text-right justify-center md:justify-end items-center md:items-end flex-1">
           <div class="flex flex-col items-center">
-            <img src="/icons/qr_code.svg" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class="w-full h-40 mb-2" />
+            <img src="/icons/qr_code.svg" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class="w-32 h-32 md:w-full md:h-40 mb-2" />
           </div>
         </div>
       </div>

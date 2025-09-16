@@ -156,13 +156,13 @@ function loadDefaultData() {
 </script>
 
 <template>
-      <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
-    <div class="flex items-center h-8 mx-auto max-w-3xl">
-      <Breadcrumb />
+      <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
+        <div class="flex items-center h-8 mx-auto max-w-3xl">
+            <Breadcrumb />
+        </div>
     </div>
-  </div>
 <section
-    class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4"
+    class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4 pt-6"
   >
   <div class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-4 sm:py-2 md:py-6 lg:py-4">
     <div class="text-center mb-6">

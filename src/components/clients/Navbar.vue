@@ -152,7 +152,11 @@ const Logout = () =>{
   display: flex;
   align-items: center;
   color: #fff;
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
   line-height: 52px;
 }
 
@@ -168,7 +172,7 @@ const Logout = () =>{
 
 /* Ensure mobile menu appears above other content */
 .mobile-menu {
-  z-index: 1000;
+  z-index: 1010;
 }
 
 /* Smooth transitions for menu items */

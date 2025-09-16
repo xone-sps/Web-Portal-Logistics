@@ -3,7 +3,7 @@
     <!-- Main Content -->
     <a-layout class="transition-all duration-300 flex flex-col min-h-screen">
       <Navbar :collapsed="collapsed" />
-      <a-layout-content class="flex-1 bg-gray-100 overflow-auto">
+      <a-layout-content class="flex-1 bg-gray-100 overflow-auto pt-[70px] md:pt-[94px] lg:pt-[94px]">
         <router-view />
       </a-layout-content>
     </a-layout>

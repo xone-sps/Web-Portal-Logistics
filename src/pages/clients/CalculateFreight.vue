@@ -1,9 +1,9 @@
 <template>
-      <div class="!bg-white fixed lg:top-24 md:top-20 sm:top-14 left-0 right-0 w-full z-20">
-    <div class="flex items-center h-10 mx-auto max-w-3xl">
-      <Breadcrumb />
+     <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
+        <div class="flex items-center h-8 mx-auto max-w-3xl">
+            <Breadcrumb />
+        </div>
     </div>
-  </div>
   <div class="lg:min-h-200 md:min-h-180 sm:min-h-180 pt-18 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl w-full space-y-8 bg-white rounded-lg py-8">
       <div class="text-center">
@@ -174,8 +174,7 @@ const rules = ref({
     { required: true, message: "ກະລຸນາປ້ອນນ້ຳໜັກ", trigger: "blur" },
     { 
       validator: (_rule: any, value: string) => {
-        if (!value) return Promise.reject(new Error("ກະລຸນາປ້ອນນ້ຳໜັກ"));
-        if (isNaN(Number(value)) || Number(value) <= 0) {
+        if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
           return Promise.reject(new Error("ນ້ຳໜັກຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
         }
         return Promise.resolve();
@@ -187,8 +186,7 @@ const rules = ref({
     { required: true, message: "ກະລຸນາປ້ອນຄວາມຍາວ", trigger: "blur" },
     { 
       validator: (_rule: any, value: string) => {
-        if (!value) return Promise.reject(new Error("ກະລຸນາປ້ອນຄວາມຍາວ"));
-        if (isNaN(Number(value)) || Number(value) <= 0) {
+        if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
           return Promise.reject(new Error("ຄວາມຍາວຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
         }
         return Promise.resolve();
@@ -200,8 +198,7 @@ const rules = ref({
     { required: true, message: "ກະລຸນາປ້ອນຄວາມກວ້າງ", trigger: "blur" },
     { 
       validator: (_rule: any, value: string) => {
-        if (!value) return Promise.reject(new Error("ກະລຸນາປ້ອນຄວາມກວ້າງ"));
-        if (isNaN(Number(value)) || Number(value) <= 0) {
+        if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
           return Promise.reject(new Error("ຄວາມກວ້າງຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
         }
         return Promise.resolve();
@@ -213,8 +210,7 @@ const rules = ref({
     { required: true, message: "ກະລຸນາປ້ອນຄວາມສູງ", trigger: "blur" },
     { 
       validator: (_rule: any, value: string) => {
-        if (!value) return Promise.reject(new Error("ກະລຸນາປ້ອນຄວາມສູງ"));
-        if (isNaN(Number(value)) || Number(value) <= 0) {
+        if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
           return Promise.reject(new Error("ຄວາມສູງຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
         }
         return Promise.resolve();

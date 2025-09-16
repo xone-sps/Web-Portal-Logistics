@@ -1,13 +1,13 @@
 <template>
     <!-- Fixed Breadcrumb -->
-      <div class="!bg-white fixed lg:top-24 md:top-20 sm:top-14 left-0 right-0 w-full z-20">
+      <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
         <div class="flex items-center h-8 mx-auto max-w-3xl">
             <Breadcrumb />
         </div>
     </div>
     
     <!-- Main Content with proper top margin -->
-    <div class="min-h-screen bg-gray-50 pt-6">
+    <div class="bg-gray-50 pt-6">
         <div class="flex justify-center py-6 px-4 sm:px-6 lg:px-8">
             <div class="max-w-4xl w-full space-y-6 bg-white rounded-lg shadow-sm p-6">
                 <div class="branch-search">
@@ -56,13 +56,13 @@
                                     <ul class="p-0 text-base mt-0">
                                         <a-card v-for="(item, index) in allBranches" :key="index"
                                             @click="handleSelectedBranch(item)"
-                                            class="cursor-pointer border-b-1 border-gray-400 py-3 px-1 flex justify-content-between !my-2"
+                                            class="cursor-pointer border-b-1 border-gray-400 flex justify-content-between !my-2 custom-card-padding"
                                             style="list-style: none; font-size: 14px; max-width: 100%;" :style="{
                                                 maxHeight: props.excelSearch ? '650px' : '',
                                             }">
                                              <div class="flex-1 min-w-0 pr-2">
                                                 <!-- Branch info with profile image -->
-                                                <div class="flex items-start gap-3 mb-2">
+                                                <div class="flex items-start">
                                                     <!-- Branch Profile Image -->
                                                     <div class="flex-shrink-0">
                                                         <div class="w-16 h-16 rounded-full overflow-hidden">
@@ -710,6 +710,11 @@ onMounted(async () => {
 
 .mt-2 {
     margin-top: 0.5rem;
+}
+
+/* Custom card padding */
+.custom-card-padding :deep(.ant-card-body) {
+    padding: 8px 6px !important;
 }
 
 /* Custom styling for the freight calculator */
