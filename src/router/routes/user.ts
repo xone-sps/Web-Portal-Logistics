@@ -161,16 +161,6 @@ export const userRoutes: RouteRecordRaw[] = [
             },
           },
           {
-            path: "my-parcel", // ✅ Correct relative path
-            name: "my-parcel",
-            component: MyParcel,
-            meta: {
-              requiresAuth: true,
-              title: "ລາຍການສ້າງບິນ",
-              description: "",
-            },
-          },
-          {
             path: "import-excel", // ✅ Correct relative path
             name: "import-excel",
             component: ImportExcel,
@@ -202,6 +192,16 @@ export const userRoutes: RouteRecordRaw[] = [
           },
         ],
       },
+                {
+            path: "my-parcel", // ✅ Correct relative path
+            name: "my-parcel",
+            component: MyParcel,
+            meta: {
+              requiresAuth: true,
+              title: "ລາຍການສ້າງບິນ",
+              description: "",
+            },
+          },
     ],
   },
   // Outbound parcel  and Inbound parcel

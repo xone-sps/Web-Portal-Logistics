@@ -28,9 +28,9 @@
             <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
             <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
           </a-select>
-          <a-button
+              <a-button
             type="primary"
-            class="search-button !text-white !mr-4"
+            class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
             ຄົ້ນຫາ
@@ -75,7 +75,13 @@
               @keydown.enter="debouncedSearch"
               placeholder="Search"
               class="!w-full !pl-10 1text-left"
-            />
+            >
+                    <template #enterButton>
+                <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
           </div>
         </div>
       </div>
@@ -88,6 +94,22 @@
       >
         <template #bodyCell="{ column, record }">
           <!-- Customize Detail Column -->
+          <template v-if="column.key === 'start_branch'">
+            <div class="flex items-center">
+              <span class="!text-black">{{ record.start_branch?.name || "" }} ({{ record.start_branch?.tel || "" }})</span>
+              <a-button v-if="isValidPhoneNumber(record.start_branch?.tel)" type="link" @click="openChatBranch(record.start_branch.tel)" class="!p-1 !ml-1">
+                <WhatsAppOutlined class="!text-green-500 text-xl cursor-pointer" />
+              </a-button>
+            </div>
+          </template>
+          <template v-if="column.key === 'end_branch'">
+            <div class="flex items-center">
+              <span class="!text-black">{{ record.end_branch?.name || "" }} ({{ record.end_branch?.tel || "" }})</span>
+              <a-button v-if="isValidPhoneNumber(record.end_branch?.tel)" type="link" @click="openChatBranch(record.end_branch.tel)" class="!p-1 !ml-1">
+                <WhatsAppOutlined class="!text-green-500 text-xl cursor-pointer" />
+              </a-button>
+            </div>
+          </template>
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
               <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
@@ -106,8 +128,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { EyeOutlined } from "@ant-design/icons-vue";
+import { ref, onMounted, watch } from "vue";
+import { EyeOutlined, SearchOutlined, WhatsAppOutlined } from "@ant-design/icons-vue";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useModalStore } from "@/stores/useModalStore";
@@ -148,6 +170,8 @@ const handlePaginate = (cursor: string) => {
     cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
+  }).then(() => {
+    outboundStore.filterByParcelType(parcelType.value);
   });
 };
 const handleSearch = () => {
@@ -157,6 +181,8 @@ const handleSearch = () => {
       query: searchQuery.value,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
+    }).then(() => {
+      outboundStore.filterByParcelType(parcelType.value);
     });
   }
 };
@@ -167,12 +193,43 @@ const debouncedSearch = debounce(async () => {
       status: "arrived_status",
       query: searchQuery.value.trim(),
     });
+    outboundStore.filterByParcelType(parcelType.value);
   }
 }, 300);
 const clearSearch = () => {
   startDate.value = <Dayjs>dayjs();
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
+};
+
+const openChatBranch = async (phone: string) => {
+  try {
+    if (phone) {
+      // Clean phone number - remove any non-digits and single leading zero
+      const cleanPhone = phone.replace(/\D/g, '').replace(/^0/, '');
+      // Format: 856 + phone number (without leading 0)
+      const whatsappUrl = `https://wa.me/856${cleanPhone}`;
+      window.open(whatsappUrl, "_blank");
+    }
+  } catch (error) {
+    console.error("Error opening WhatsApp:", error);
+  }
+};
+
+const isValidPhoneNumber = (phone: string) => {
+  if (!phone) return false;
+  const cleanPhone = phone.replace(/\D/g, '');
+  
+  // More inclusive validation for Lao phone numbers
+  // Accept any number that's 8-11 digits and doesn't start with invalid patterns
+  if (cleanPhone.length < 8 || cleanPhone.length > 11) return false;
+  
+  // Remove leading zero for checking
+  const withoutLeadingZero = cleanPhone.replace(/^0/, '');
+  
+  // Very basic validation - just check it's not obviously invalid
+  // Most Lao numbers start with 2, 3, 5, 7, 8, 9
+  return /^[23579]/.test(withoutLeadingZero);
 };
 
 const openTrackingEvent = async (trackingNumber: string) => {
@@ -201,12 +258,18 @@ const viewDetails = (trackingId: string) => {
   router.push({ name: "parcel-detail", params: { trackingId } });
 };
 
+// Watch for parcelType changes and filter accordingly
+watch(parcelType, (newParcelType) => {
+  outboundStore.filterByParcelType(newParcelType);
+});
+
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
     status: "arrived_status",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
+  outboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

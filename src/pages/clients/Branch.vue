@@ -7,11 +7,11 @@
     </div>
     
     <!-- Main Content with proper top margin -->
-    <div class="bg-gray-50 pt-6">
+    <div class="bg-gray-50 lg:pt-28 md:pt-24 sm:pt-16 pt-20">
         <div class="flex justify-center py-6 px-4 sm:px-6 lg:px-8">
             <div class="max-w-4xl w-full space-y-6 bg-white rounded-lg shadow-sm p-6">
                 <div class="branch-search">
-                <h2 class="text-xl">ຄົ້ນຫາຈຸດບໍລິການ</h2>
+                <h2 class="text-xl py-2">ຄົ້ນຫາຈຸດບໍລິການ</h2>
                 <div class="w-full flex justify-content-center">
                     <div class="w-full">
                         <a-row :gutter="16" class="text-base">

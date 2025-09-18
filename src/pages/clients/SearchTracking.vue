@@ -1,6 +1,6 @@
 <template>
   <section
-    class="w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#fff0f0] to-white px-4 sm:px-6 md:px-8 lg:px-4 lg:py-4 sm:py-4 md:py-6 lg:py-4 lg:min-h-[calc(40vh-3rem)]"
+    class="w-full flex flex-col items-center justify-center bg-gradient-to-b from-[#fff0f0] to-white px-4 sm:px-6 md:px-8 lg:px-4 lg:py-4 sm:py-4 md:py-6 lg:py-4 lg:pt-28 md:pt-24 sm:pt-16 pt-20 lg:min-h-[calc(40vh-3rem)]"
   >
     <div class="text-center mb-6 mt-2">
       <h2 class="lg:text-3xl md:text-2xl sm:text-xl font-bold text-[#E60012] mb-2">

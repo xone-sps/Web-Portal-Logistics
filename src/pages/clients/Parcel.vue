@@ -156,15 +156,12 @@ function loadDefaultData() {
 </script>
 
 <template>
-      <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
+     <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
         <div class="flex items-center h-8 mx-auto max-w-3xl">
             <Breadcrumb />
         </div>
     </div>
-<section
-    class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-2 sm:py-2 md:py-6 lg:py-4 pt-6"
-  >
-  <div class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-4 sm:py-2 md:py-6 lg:py-4">
+  <div class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-4 sm:py-2 md:py-6 lg:py-4 lg:pt-38 md:pt-36 sm:pt-16 pt-30">
     <div class="text-center mb-6">
       <h2 class="lg:text-3xl md:text-2xl sm:text-xl font-bold text-[#E60012] mb-2">
         ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ
@@ -204,7 +201,7 @@ function loadDefaultData() {
   </div>
 
   <!-- List Tracking -->
-  <div class="w-full flex flex-col items-center mt-4">
+  <div class="w-full flex flex-col items-center mt-4 px-4 sm:px-6 md:px-8 lg:px-4 pb-6">
     <div class="w-full max-w-3xl">
       <div class="flex items-center justify-between mb-2">
         <div class="text-gray-500 text-sm">
@@ -387,5 +384,4 @@ function loadDefaultData() {
       </a-card>
     </div>
   </div>
-</section>
 </template>

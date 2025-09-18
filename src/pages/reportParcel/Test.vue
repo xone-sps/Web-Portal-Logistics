@@ -31,7 +31,7 @@
           </a-select>
           <a-button
             type="primary"
-            class="search-button !text-white !mr-4"
+            class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
             ຄົ້ນຫາ
@@ -63,7 +63,13 @@
                 placeholder="ຄົ້ນຫາເລກບິນ, ຊື່ລູກຄ້າ..."
                 class="!w-full !pl-10 text-left"
                 @search="onSearch"
-            />
+            >
+              <template #enterButton>
+                <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
           </div>
           <div>
             <a-button type="primary" class="!bg-red-500 !text-white" @click="openAddModal">
@@ -146,7 +152,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons-vue";
+import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import { api } from '@/plugins/axios';
 import Pagination from "@/components/Pagination.vue";
 import { debounce } from "lodash";

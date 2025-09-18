@@ -9,14 +9,14 @@ const baseOutboundColumns = [
     key: "parcel_category",
   },
   {
-    title: "ລາຄາຂົນສົ່ງ",
+    title: "ຄ່າຂົນສົ່ງ",
     dataIndex: "total_freight",
     key: "total_freight",
     customRender: ({ text }: { text: number }) =>
       `${text.toLocaleString()} ກີບ`,
   },
   {
-    title: "ລາຄາ COD",
+    title: "COD",
     dataIndex: "total_price",
     key: "cod",
     customRender: ({ text }: { text: number }) =>
@@ -86,14 +86,14 @@ export const returnParcelColumns = [
     key: "parcel_category",
   },
   {
-    title: "ລາຄາຂົນສົ່ງ",
+    title: "ຄ່າຂົນສົ່ງ",
     dataIndex: "total_freight",
     key: "total_freight",
     customRender: ({ text }: { text: number }) =>
       `${text.toLocaleString()} ກີບ`,
   },
   {
-    title: "ລາຄາ COD",
+    title: "COD",
     dataIndex: "total_price",
     key: "cod",
     customRender: ({ text }: { text: number }) =>
@@ -143,14 +143,14 @@ const baseInboundColumns = [
     key: "parcel_category",
   },
   {
-    title: "ລາຄາຂົນສົ່ງ",
+    title: "ຄ່າຂົນສົ່ງ",
     dataIndex: "total_freight",
     key: "total_freight",
     customRender: ({ text }: { text: number }) =>
       `${text.toLocaleString()} ກີບ`,
   },
   {
-    title: "ລາຄາ COD",
+    title: "COD",
     dataIndex: "total_price",
     key: "cod",
     customRender: ({ text }: { text: number }) =>

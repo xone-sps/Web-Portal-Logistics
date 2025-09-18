@@ -70,6 +70,12 @@
               <span v-if="!collapsed" class="text-menu">ຝາກເຄື່ອງເອງ</span>
             </router-link>
           </a-menu-item>
+                    <a-menu-item key="/self-service/my-parcel">
+            <router-link to="/self-service/my-parcel" class="flex items-center gap-2">
+                <OrderedListOutlined class="text-xl text-gray-600"/>
+              <span v-if="!collapsed" class="text-menu">ລາຍການສ້າງບິນ</span>
+            </router-link>
+          </a-menu-item>
         </a-menu>
       </div>
 
@@ -140,6 +146,7 @@ import {
   UserOutlined,
   DownOutlined,
   SearchOutlined,
+  OrderedListOutlined
 } from "@ant-design/icons-vue";
 
 
@@ -191,7 +198,7 @@ watchEffect(() => {
 
 const selfDelivery = () =>{
   router.push({
-    name: "multiple-parcel",
+    name: "one-parcel",
   });
 }
 </script>

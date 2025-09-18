@@ -6,7 +6,8 @@ import dayjs, { Dayjs } from "dayjs";
 export const useOutboundParcelStore = defineStore("outboundStore", {
   state: () => ({
     totalQty: 0,
-    outboundList: [] as any[], // COD list array
+    outboundList: [] as any[], // Filtered list array
+    allOutboundList: [] as any[], // Complete list from API
     loading: false,
     trackingEvent: [] as any[],
     shipmentInfo: {},
@@ -41,13 +42,15 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
           limit: this.pagination.pageSize,
           sort_order: "asc",
         };
+
         const response = await api.get("v1/auth/users/me/shipments/orders", {
           params,
         });
         if (response.data && !response.data.error) {
           const data = response.data;
           this.totalQty = data.per_page;
-          this.outboundList = data.data;
+          this.allOutboundList = data.data; // Store complete data
+          this.outboundList = data.data; // Initially show all data
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
@@ -58,6 +61,17 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
         throw error;
       } finally {
         this.loading = false;
+      }
+    },
+
+    // Frontend filtering by parcel type
+    filterByParcelType(parcelType: string) {
+      if (parcelType === "all") {
+        this.outboundList = this.allOutboundList;
+      } else if (parcelType === "cod") {
+        this.outboundList = this.allOutboundList.filter(item => item.total_price > 0);
+      } else if (parcelType === "general") {
+        this.outboundList = this.allOutboundList.filter(item => item.total_price === 0);
       }
     },
 

@@ -18,6 +18,16 @@
             style="width: 200px"
             format="DD-MM-YYYY"
           />
+                                         <a-select
+            v-model:value="parcelType"
+            placeholder="ປະເພດສິນຄ້າ"
+            class="!mr-3"
+            style="width: 220px"
+          >
+            <a-select-option value="all">ທັງໝົດ</a-select-option>
+            <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
+            <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
+          </a-select>
           <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
@@ -79,7 +89,13 @@
               @keydown.enter="debouncedSearch"
               placeholder="Search"
               class="!w-full !pl-10 1text-left"
-            />
+            >
+              <template #enterButton>
+                <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
           </div>
         </div>
       </div>
@@ -104,6 +120,16 @@
         >
           <PrinterOutlined class="!mr-1" />
           ພິມບິນ
+        </a-button>
+        <a-button
+          type="primary"
+          :disabled="!hasSelected"
+          :loading="isExporting"
+          @click="handleExportPDF"
+          class="!mr-2 !bg-blue-500 !text-white"
+        >
+          <FilePdfOutlined class="!mr-1" />
+         ບັນທຶກບິນ
         </a-button>
         <span style="margin-left: 8px">
           <template v-if="hasSelected">
@@ -147,7 +173,7 @@
         </template>
       </a-table>
     </a-card>
-
+ 
     <a-modal
       v-model:open="isModalOpen"
       :footer="null"
@@ -198,16 +224,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive, computed } from "vue";
+import { ref, onMounted, reactive, computed, watch } from "vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 import { notification, message } from "ant-design-vue";
 import {
   EyeOutlined,
   DeleteOutlined,
-  FileExcelOutlined,
   EditOutlined,
   PrinterOutlined,
+  SearchOutlined,
+  FilePdfOutlined,
 } from "@ant-design/icons-vue";
 import type { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
@@ -218,11 +245,12 @@ import { debounce } from "lodash";
 import type { UploadChangeParam } from "ant-design-vue";
 import { v4 as uuidv4 } from "uuid";
 import { useVueToPrint } from "vue-to-print";
+import { usePdfExport } from "@/composables/usePdfExport";
 import PrintBillView from "@/components/Print.vue";
 import { formatDate } from "@/utils/format";
 import EditParcel from "@/components/modals/EditParcelModal.vue";
 import { useTracking } from "@/composables/useTracking";
-import { outboundParcelColumns, myParcelColumns } from "@/utils/tableColumns";
+import { myParcelColumns } from "@/utils/tableColumns";
 
 const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 const outboundStore = useOutboundParcelStore();
@@ -235,6 +263,7 @@ const {
   clearOrderData
 } = manageOrderStore;
 
+const parcelType = ref("all");
 // Type definitions
 interface ApiResponse {
   data: {
@@ -423,6 +452,8 @@ const handlePaginate = (cursor: string): void => {
     // cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
+  }).then(() => {
+    outboundStore.filterByParcelType(parcelType.value);
   });
 };
 
@@ -433,6 +464,8 @@ const handleSearch = (): void => {
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
+    }).then(() => {
+      outboundStore.filterByParcelType(parcelType.value);
     });
   }
 };
@@ -443,6 +476,7 @@ const debouncedSearch = debounce(async (): Promise<void> => {
       status: "pending",
       query: searchQuery.value.trim(),
     });
+    outboundStore.filterByParcelType(parcelType.value);
   }
 }, 300);
 
@@ -472,6 +506,24 @@ const { handlePrint } = useVueToPrint({
   // documentTitle: "AwesomeFileName",
   // removeAfterPrint: true,
 });
+
+const { isExporting, exportToPDF } = usePdfExport();
+
+const handleExportPDF = async () => {
+  if (!componentRef.value || !hasSelected.value) {
+    return;
+  }
+
+  const timestamp = dayjs().format('DD-MM-YYYY_HH-mm-ss');
+  const filename = `ພັດສະດຸຂອງຂ້ອຍ_${state.selectedRowKeys.length}_ລາຍການ_${timestamp}.pdf`;
+
+  await exportToPDF(componentRef.value, {
+    filename,
+    selectedCount: state.selectedRowKeys.length,
+    orientation: 'portrait',
+    format: 'a4'
+  });
+};
 
 const deleteItemOption = async (): Promise<void> => {
   if (deleteMore.value == true) {
@@ -507,6 +559,7 @@ const deleteItem = async (): Promise<void> => {
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
     });
+    outboundStore.filterByParcelType(parcelType.value);
     isModalOpen.value = false;
   } catch (error: unknown) {
     const errorResponse = error as ErrorResponse;
@@ -550,6 +603,7 @@ const deleteItems = async (): Promise<void> => {
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
     });
+    outboundStore.filterByParcelType(parcelType.value);
   } catch (error: unknown) {
     const errorResponse = error as ErrorResponse;
     notification.error({
@@ -565,12 +619,18 @@ const deleteItems = async (): Promise<void> => {
   }
 };
 
+// Watch for parcelType changes and filter accordingly
+watch(parcelType, (newParcelType) => {
+  outboundStore.filterByParcelType(newParcelType);
+});
+
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
     status: "pending",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
+  outboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

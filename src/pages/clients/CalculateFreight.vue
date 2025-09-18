@@ -4,7 +4,7 @@
             <Breadcrumb />
         </div>
     </div>
-  <div class="lg:min-h-200 md:min-h-180 sm:min-h-180 pt-18 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
+  <div class="lg:min-h-200 md:min-h-180 sm:min-h-180 lg:pt-28 md:pt-24 sm:pt-16 pt-20 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl w-full space-y-8 bg-white rounded-lg py-8">
       <div class="text-center">
         <h2 class="text-2xl font-bold text-gray-900 mb-4">ຄິດໄລ່ຄ່າຂົນສົ່ງ</h2>

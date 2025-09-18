@@ -77,24 +77,18 @@
                   <div
                     class="flex justify-between items-center text-gray-500 text-sm mb-3"
                   >
-                    <span>
-                      {{
-                        parcelData.from_branch_code ||
-                        parcelData.start_branch?.code ||
-                        ""
-                      }}{{ parcelData.from_branch_prefix || "" }}-{{
+                  <div>
+                     <span>
+                     {{ parcelData.from_branch_prefix || "" }}-{{
                         parcelData.from_branch ||
                         parcelData.start_branch?.name ||
                         ""
                       }}
                     </span>
+                  </div>
+                   
                     <ArrowRightOutlined class="text-gray-400" />
-                    <span>
-                      {{
-                        parcelData.destination_branch_code ||
-                        parcelData.end_branch?.code ||
-                        ""
-                      }}{{ parcelData.destination_branch_prefix || "" }}-{{
+                    <span>{{ parcelData.destination_branch_prefix || "" }}-{{
                         parcelData.destination_branch ||
                         parcelData.end_branch?.name ||
                         ""

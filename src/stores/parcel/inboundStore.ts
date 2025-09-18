@@ -6,7 +6,8 @@ import dayjs, { Dayjs } from "dayjs";
 export const useInboundParcelStore = defineStore("inboundStore", {
   state: () => ({
     totalQty: 0,
-    inboundList: [] as any[], // COD list array
+    inboundList: [] as any[], // Filtered list array
+    allInboundList: [] as any[], // Complete list from API
     loading: false,
     trackingEvent: [] as any[],
     shipmentInfo: {},
@@ -51,7 +52,8 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         if (response.data && !response.data.error) {
           const data = response.data;
           this.totalQty = data.per_page;
-          this.inboundList = data.data.reverse();
+          this.allInboundList = data.data.reverse(); // Store complete data
+          this.inboundList = this.allInboundList; // Initially show all data
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
@@ -62,6 +64,17 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         throw error;
       } finally {
         this.loading = false;
+      }
+    },
+
+    // Frontend filtering by parcel type
+    filterByParcelType(parcelType: string) {
+      if (parcelType === "all") {
+        this.inboundList = this.allInboundList;
+      } else if (parcelType === "cod") {
+        this.inboundList = this.allInboundList.filter(item => item.total_price > 0);
+      } else if (parcelType === "general") {
+        this.inboundList = this.allInboundList.filter(item => item.total_price === 0);
       }
     },
 

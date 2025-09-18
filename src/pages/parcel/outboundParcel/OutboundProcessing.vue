@@ -4,48 +4,26 @@
     <a-card class="!mb-1">
       <div class="flex justify-between items-center">
         <div class="flex">
-          <a-date-picker
-            v-model:value="startDate"
-            placeholder="ມື້ເລີ່ມຕົ້ນ"
-            class="!mr-3"
-            style="width: 200px"
-            format="DD-MM-YYYY"
-          />
-          <a-date-picker
-            v-model:value="endDate"
-            placeholder="ມື້ສິ້ນສຸດ"
-            class="!mr-3"
-            style="width: 200px"
-            format="DD-MM-YYYY"
-          />
-                               <a-select
-            v-model:value="parcelType"
-            placeholder="ປະເພດສິນຄ້າ"
-            class="!mr-3"
-            style="width: 220px"
-          >
+          <a-date-picker v-model:value="startDate" placeholder="ມື້ເລີ່ມຕົ້ນ" class="!mr-3" style="width: 200px"
+            format="DD-MM-YYYY" />
+          <a-date-picker v-model:value="endDate" placeholder="ມື້ສິ້ນສຸດ" class="!mr-3" style="width: 200px"
+            format="DD-MM-YYYY" />
+          <a-select v-model:value="parcelType" placeholder="ປະເພດສິນຄ້າ" class="!mr-3" style="width: 220px">
             <a-select-option value="all">ທັງໝົດ</a-select-option>
             <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
             <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
           </a-select>
-          <a-button
-            type="primary"
-            class="search-button !text-white !mr-4"
-            @click="handleSearch"
-          >
+          <a-button type="primary" class="search-button !text-white !mr-4 !bg-blue-500" @click="handleSearch">
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
+            <!-- <DeleteOutlined class="!mr-1" /> -->
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
 
-        <a-button
-          type="primary"
-          class="export-button !text-white"
-          @click="handleExport"
-          :loading="exportStore.isExportLoading"
-        >
+        <a-button type="primary" class="export-button !text-white" @click="handleExport"
+          :loading="exportStore.isExportLoading">
           Export Excel
         </a-button>
       </div>
@@ -55,38 +33,73 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸທີ່ສຳເລັດ
+            ຈໍານວນລາຍການ
             <span class="text-red-500">{{
               outboundStore.outboundList?.length
-            }}</span>
+              }}</span>
           </p>
-        </div>
-
-        <div class="flex items-center gap-4">
-          <Pagination
-            :pagination="outboundStore.pagination"
-            @paginate="handlePaginate"
-          />
-          <!-- Search Input -->
-          <div class="relative w-90">
-            <a-input-search
-              v-model:value="searchQuery"
-              @keydown.enter="debouncedSearch"
-              placeholder="Search"
-              class="!w-full !pl-10 1text-left"
-            />
+          <div style="margin-bottom: 6px">
+            <a-button type="primary" :disabled="!hasSelected" :loading="state.loading" @click="handlePrint"
+              class="!mr-2 !bg-green-600 !text-white">
+              <PrinterOutlined class="!mr-1" />
+              ພິມບິນ
+            </a-button>
+            <a-button type="primary" :disabled="!hasSelected" :loading="isExporting" @click="handleExportPDF"
+              class="!mr-2 !bg-blue-500 !text-white">
+              <FilePdfOutlined class="!mr-1" />
+              ບັນທຶກບິນ
+            </a-button>
+            <span style="margin-left: 8px">
+              <template v-if="hasSelected">
+                {{ `ເລືອກ ${state.selectedRowKeys.length} ລາຍການ` }}
+              </template>
+            </span>
           </div>
         </div>
+
+
+        <div class="flex items-center gap-4">
+          <Pagination :pagination="outboundStore.pagination" @paginate="handlePaginate" />
+          <!-- Search Input -->
+          <div class="relative w-90">
+            <a-input-search v-model:value="searchQuery" @keydown.enter="debouncedSearch" placeholder="Search"
+              class="!w-full !pl-10 1text-left">
+              <template #enterButton>
+                <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
+          </div>
+        </div>
+
+
+
       </div>
-      <a-table
-        :columns="columns"
-        :data-source="outboundStore.outboundList"
-        :pagination="false"
-        :loading="outboundStore.loading"
-        :locale="{ emptyText: $emptyText() }"
-      >
+      <a-table :columns="columns" :data-source="outboundStore.outboundList" :pagination="false"
+        :loading="outboundStore.loading" :locale="{ emptyText: $emptyText() }" rowKey="id" :row-selection="{
+          selectedRowKeys: state.selectedRowKeys,
+          onChange: onSelectChange,
+        }">
         <template #bodyCell="{ column, record }">
           <!-- Customize Detail Column -->
+          <template v-if="column.key === 'start_branch'">
+            <div class="flex items-center">
+              <span class="!text-black">{{ record.start_branch?.name || "" }} ({{ record.start_branch?.tel || "" }})</span>
+              <a-button v-if="isValidPhoneNumber(record.start_branch?.tel)" type="link" @click="openChatBranch(record.start_branch.tel)" class="!p-1 !ml-1">
+                <WhatsAppOutlined class="!text-green-500 text-xl cursor-pointer" />
+              </a-button>
+            </div>
+          </template>
+          <template v-if="column.key === 'end_branch'">
+            <div class="flex items-center">
+              <span class="!text-black">{{ record.end_branch?.name || "" }} ({{ record.end_branch?.tel || "" }})</span>
+              <a-button v-if="isValidPhoneNumber(record.end_branch?.tel)" type="link" @click="openChatBranch(record.end_branch.tel)" class="!p-1 !ml-1">
+                <WhatsAppOutlined class="!text-green-500 text-xl cursor-pointer" />
+              </a-button>
+            </div>
+          </template>
+
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
               <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
@@ -96,19 +109,20 @@
       </a-table>
     </a-card>
   </div>
-  <ViewTracking
-    v-model="openTracking"
-    title="ລາຍລະອຽດພັດສະດຸ"
-    :parcel-data="shipmentInfo"
-    :tracking-events="trackingEvents"
-  />
+  <div v-if="hasSelected" class="hidden">
+    <PrintBillView ref="componentRef" :shipmentInfo="selectedRows" v-if="selectedRows?.length > 0" />
+  </div>
+  <ViewTracking v-model="openTracking" title="ລາຍລະອຽດພັດສະດຸ" :parcel-data="shipmentInfo"
+    :tracking-events="trackingEvents" />
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { EyeOutlined } from "@ant-design/icons-vue";
+import { ref, onMounted, computed, reactive, watch } from "vue";
+import { EyeOutlined, PrinterOutlined, SearchOutlined, FilePdfOutlined, WhatsAppOutlined } from "@ant-design/icons-vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import type { Dayjs } from "dayjs";
+import { useVueToPrint } from "vue-to-print";
+import { usePdfExport } from "@/composables/usePdfExport";
 import { useRouter } from "vue-router";
 import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
@@ -118,20 +132,71 @@ import { formatDate } from "@/utils/format";
 import { outboundStatusColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
+import PrintBillView from "@/components/Print.vue";
 
 const searchQuery = ref("");
 const router = useRouter();
+const billId = ref("");
 
 const outboundStore = useOutboundParcelStore();
 const exportStore = useExportStore();
 const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
 const endDate = ref<Dayjs>(dayjs());
-const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
+const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
+type Key = string | number;
 const columns = outboundStatusColumns;
 const parcelType = ref("all");
+const state = reactive<{
+  selectedRowKeys: Key[];
+  loading: boolean;
+}>({
+  selectedRowKeys: [],
+  loading: false,
+});
+const selectedRows = ref<any[]>([]);
+
 const viewDetails = (trackingId: string) => {
   router.push({ name: "parcel-detail", params: { trackingId } });
+};
+
+
+const onSelectChange = (selectedRowKeys: Key[]) => {
+  state.selectedRowKeys = selectedRowKeys;
+  selectedRows.value = outboundStore.outboundList.filter((row) =>
+    selectedRowKeys.includes(row.id)
+  );
+};
+const hasSelected = computed(() => state.selectedRowKeys.length > 0);
+
+const openChatBranch = async (phone: string) => {
+  try {
+    if (phone) {
+      // Clean phone number - remove any non-digits and single leading zero
+      const cleanPhone = phone.replace(/\D/g, '').replace(/^0/, '');
+      // Format: 856 + phone number (without leading 0)
+      const whatsappUrl = `https://wa.me/856${cleanPhone}`;
+      window.open(whatsappUrl, "_blank");
+    }
+  } catch (error) {
+    console.error("Error opening WhatsApp:", error);
+  }
+};
+
+const isValidPhoneNumber = (phone: string) => {
+  if (!phone) return false;
+  const cleanPhone = phone.replace(/\D/g, '');
+  
+  // More inclusive validation for Lao phone numbers
+  // Accept any number that's 8-11 digits and doesn't start with invalid patterns
+  if (cleanPhone.length < 8 || cleanPhone.length > 11) return false;
+  
+  // Remove leading zero for checking
+  const withoutLeadingZero = cleanPhone.replace(/^0/, '');
+  
+  // Very basic validation - just check it's not obviously invalid
+  // Most Lao numbers start with 2, 3, 5, 7, 8, 9
+  return /^[23579]/.test(withoutLeadingZero);
 };
 
 const openTrackingEvent = async (trackingNumber: string) => {
@@ -156,6 +221,62 @@ const openTrackingEvent = async (trackingNumber: string) => {
   }
 };
 
+const billRef = ref<HTMLElement | null>(null);
+const PrintBill = async (id: any, items: any): Promise<void> => {
+  billId.value = id;
+  if (!billRef.value) {
+    return;
+  }
+};
+
+const componentRef = ref();
+const { handlePrint } = useVueToPrint({
+  content: componentRef,
+  // documentTitle: "AwesomeFileName",
+  // removeAfterPrint: true,
+});
+
+const { isExporting, exportToPDF } = usePdfExport();
+
+const handleExportPDF = async () => {
+  if (!hasSelected.value) {
+    notification.warning({
+      message: "ແຈ້ງເຕືອນ!",
+      description: "ກະລຸນາເລືອກລາຍການທີ່ຕ້ອງການສົ່ງອອກ",
+      placement: "topRight",
+      duration: 3,
+    });
+    return;
+  }
+
+  if (!componentRef.value) {
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ບໍ່ພົບອົງປະກອບການພິມ",
+      placement: "topRight",
+      duration: 3,
+    });
+    return;
+  }
+
+  try {
+    const timestamp = dayjs().format('DD-MM-YYYY_HH-mm-ss');
+    const filename = `ບິນຂົນສົ່ງ_${state.selectedRowKeys.length}_ລາຍການ_${timestamp}.pdf`;
+
+    await exportToPDF(componentRef.value, {
+      filename,
+      selectedCount: state.selectedRowKeys.length
+    });
+  } catch (error) {
+    notification.error({
+      message: "ຜິດພາດ!",
+      description: "ເກີດຂໍ້ຜິດພາດໃນການສົ່ງອອກ PDF",
+      placement: "topRight",
+      duration: 3,
+    });
+  }
+};
+
 const handleExport = async () => {
   await exportStore.exportExcel({
     startDate: formatDate(startDate.value),
@@ -171,6 +292,8 @@ const handlePaginate = (cursor: string) => {
     cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
+  }).then(() => {
+    outboundStore.filterByParcelType(parcelType.value);
   });
 };
 const handleSearch = () => {
@@ -180,6 +303,8 @@ const handleSearch = () => {
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
+    }).then(() => {
+      outboundStore.filterByParcelType(parcelType.value);
     });
   }
 };
@@ -190,6 +315,7 @@ const debouncedSearch = debounce(async () => {
       status: "processing",
       query: searchQuery.value.trim(),
     });
+    outboundStore.filterByParcelType(parcelType.value);
   }
 }, 300);
 const clearSearch = () => {
@@ -197,24 +323,33 @@ const clearSearch = () => {
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
 };
+// Watch for parcelType changes and filter accordingly
+watch(parcelType, (newParcelType) => {
+  outboundStore.filterByParcelType(newParcelType);
+});
+
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
     status: "processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
+  outboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 
 <style scoped>
 :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
-  color: #e00c16 !important; /* Custom active tab color */
+  color: #e00c16 !important;
+  /* Custom active tab color */
   font-size: 15px !important;
 }
 
 :deep(.ant-tabs-ink-bar) {
-  height: 3px !important; /* Thicker bottom border */
-  background-color: #e00c16 !important; /* Custom red border */
+  height: 3px !important;
+  /* Thicker bottom border */
+  background-color: #e00c16 !important;
+  /* Custom red border */
   border-radius: 2px;
 }
 </style>

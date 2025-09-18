@@ -24,6 +24,7 @@
     "html2canvas": "^1.4.1",
     "install": "^0.13.0",
     "jsbarcode": "^3.11.6",
+    "jspdf": "^3.0.3",
     "lodash": "^4.17.21",
     "pinia": "^3.0.1",
     "uuid": "^11.1.0",

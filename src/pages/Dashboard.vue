@@ -2,8 +2,8 @@
   
       <!-- Hero Section -->
       <div class="relative w-full overflow-hidden">
-      <div class="w-full h-full !bg-gray-500">
-     <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-cover"/>
+      <div class="w-full h-48 md:h-56 lg:h-80 xl:h-96 !bg-gray-500">
+     <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-cover object-center"/>
       </div>
       </div>
 

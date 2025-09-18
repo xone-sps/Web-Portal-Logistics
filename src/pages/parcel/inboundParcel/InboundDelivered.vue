@@ -30,9 +30,9 @@
             <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
             <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
           </a-select>
-          <a-button
+            <a-button
             type="primary"
-            class="search-button !text-white !mr-4"
+            class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
             ຄົ້ນຫາ
@@ -74,7 +74,13 @@
               @keydown.enter="debouncedSearch"
               placeholder="ປ້ອນເລກບິນ"
               class="!w-full !pl-10 1text-left"
-            />
+            >
+               <template #enterButton>
+                <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
+                  <SearchOutlined />
+                </a-button>
+              </template>
+            </a-input-search>
           </div>
         </div>
       </div>
@@ -103,11 +109,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
-import { EyeOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined,SearchOutlined } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { debounce } from "lodash";
 import dayjs, { Dayjs } from "dayjs";
@@ -176,7 +182,7 @@ const handlePaginate = (cursor: string) => {
     cursor: cursor,
       startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  });
+  }).then(() => inboundStore.filterByParcelType(parcelType.value));
 };
 const handleSearch = async () => {
   if (startDate.value !== null && endDate.value !== null) {
@@ -185,7 +191,7 @@ const handleSearch = async () => {
       query: searchQuery.value,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-    });
+    }).then(() => inboundStore.filterByParcelType(parcelType.value));
   }
 };
 const debouncedSearch = debounce(async () => {
@@ -193,7 +199,7 @@ const debouncedSearch = debounce(async () => {
     await inboundStore.fetchInboundData({
       status: "success",
       query: searchQuery.value.trim(),
-    });
+    }).then(() => inboundStore.filterByParcelType(parcelType.value));
   }
 }, 300);
 const handleExport = async () => {
@@ -210,12 +216,19 @@ const clearSearch = () => {
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
 };
+
+// Watch for parcelType changes and filter the data
+watch(parcelType, (newParcelType) => {
+  inboundStore.filterByParcelType(newParcelType);
+});
+
 onMounted(async () => {
   await inboundStore.fetchInboundData({
     status: "success",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
+  inboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

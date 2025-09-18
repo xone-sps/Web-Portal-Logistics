@@ -134,7 +134,7 @@ const latestIndex = computed((): number => {
       <Breadcrumb />
     </div>
   </div>
-  <div class="px-3 pb-4 pt-8">
+  <div class="px-3 pb-4 lg:pt-28 md:pt-24 sm:pt-16 pt-20">
     <!-- Header Section -->
     <div class="flex mb-2">
       <!-- Billing Information -->
