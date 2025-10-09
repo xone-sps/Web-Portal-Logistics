@@ -64,12 +64,12 @@
             </router-link>
           </a-menu-item>
 
-          <a-menu-item key="/self-service">
+          <!-- <a-menu-item key="/self-service">
             <router-link to="/self-service/one-parcel" class="flex items-center gap-2">
               <img :src="self_delivery" alt="Self Delivery" class="w-6 h-6"/>
               <span v-if="!collapsed" class="text-menu">ຝາກເຄື່ອງເອງ</span>
             </router-link>
-          </a-menu-item>
+          </a-menu-item> -->
                     <a-menu-item key="/self-service/my-parcel">
             <router-link to="/self-service/my-parcel" class="flex items-center gap-2">
                 <OrderedListOutlined class="text-xl text-gray-600"/>

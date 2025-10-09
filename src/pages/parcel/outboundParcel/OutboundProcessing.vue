@@ -39,14 +39,14 @@
               }}</span>
           </p>
           <div style="margin-bottom: 6px">
-            <a-button type="primary" :disabled="!hasSelected" :loading="state.loading" @click="handlePrint"
+            <!-- <a-button type="primary" :disabled="!hasSelected" :loading="state.loading" @click="handlePrint"
               class="!mr-2 !bg-green-600 !text-white">
               <PrinterOutlined class="!mr-1" />
               ພິມບິນ
-            </a-button>
+            </a-button> -->
             <a-button type="primary" :disabled="!hasSelected" :loading="isExporting" @click="handleExportPDF"
-              class="!mr-2 !bg-blue-500 !text-white">
-              <FilePdfOutlined class="!mr-1" />
+              class="!mr-2 !bg-blue-500 !text-white"> 
+              <FilePdfOutlined class="!mr-1 !ml-1" />
               ບັນທຶກບິນ
             </a-button>
             <span style="margin-left: 8px">
@@ -109,16 +109,20 @@
       </a-table>
     </a-card>
   </div>
-  <div v-if="hasSelected" class="hidden">
-    <PrintBillView ref="componentRef" :shipmentInfo="selectedRows" v-if="selectedRows?.length > 0" />
-  </div>
+<div
+  v-show="state.selectedRowKeys.length > 0"
+  style="position:fixed; left:-10000px; top:0; overflow:visible;"
+>
+  <SaveBill ref="componentRef" :shipmentInfo="selectedRows" />
+</div>
+
   <ViewTracking v-model="openTracking" title="ລາຍລະອຽດພັດສະດຸ" :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents" />
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, reactive, watch } from "vue";
-import { EyeOutlined, PrinterOutlined, SearchOutlined, FilePdfOutlined, WhatsAppOutlined } from "@ant-design/icons-vue";
+import { ref, onMounted, computed, reactive, watch, nextTick } from "vue";
+import { EyeOutlined, SearchOutlined, FilePdfOutlined, WhatsAppOutlined } from "@ant-design/icons-vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import type { Dayjs } from "dayjs";
 import { useVueToPrint } from "vue-to-print";
@@ -132,7 +136,7 @@ import { formatDate } from "@/utils/format";
 import { outboundStatusColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
-import PrintBillView from "@/components/Print.vue";
+import SaveBill from "@/components/PrintBill.vue";
 
 const searchQuery = ref("");
 const router = useRouter();
@@ -229,7 +233,7 @@ const PrintBill = async (id: any, items: any): Promise<void> => {
   }
 };
 
-const componentRef = ref();
+const componentRef = ref<any|null>(null);
 const { handlePrint } = useVueToPrint({
   content: componentRef,
   // documentTitle: "AwesomeFileName",
@@ -239,42 +243,36 @@ const { handlePrint } = useVueToPrint({
 const { isExporting, exportToPDF } = usePdfExport();
 
 const handleExportPDF = async () => {
-  if (!hasSelected.value) {
-    notification.warning({
-      message: "ແຈ້ງເຕືອນ!",
-      description: "ກະລຸນາເລືອກລາຍການທີ່ຕ້ອງການສົ່ງອອກ",
-      placement: "topRight",
-      duration: 3,
-    });
+  await nextTick();
+
+  const rootEl: HTMLElement | undefined =
+    componentRef.value?.getExportRoot?.() || componentRef.value?.$el;
+
+  const bills: HTMLElement[] =
+    componentRef.value?.getBills?.() ||
+    (rootEl ? Array.from(rootEl.querySelectorAll(".bill-capture")) as HTMLElement[] : []);
+
+  if (!rootEl) {
+    notification.error({ message: "ຜິດພາດ!", description: "ບໍ່ພົບ export root ຈາກ SaveBill." });
+    return;
+  }
+  if (!bills.length) {
+    notification.error({ message: "ຜິດພາດ!", description: "ບໍ່ພົບ .bill-capture ພາຍໃນ SaveBill." });
     return;
   }
 
-  if (!componentRef.value) {
-    notification.error({
-      message: "ຜິດພາດ!",
-      description: "ບໍ່ພົບອົງປະກອບການພິມ",
-      placement: "topRight",
-      duration: 3,
-    });
-    return;
-  }
+  const filename = `ບິນຂົນສົ່ງ_${bills.length}_ລາຍການ_${dayjs().format("DD-MM-YYYY_HH-mm-ss")}.pdf`;
 
-  try {
-    const timestamp = dayjs().format('DD-MM-YYYY_HH-mm-ss');
-    const filename = `ບິນຂົນສົ່ງ_${state.selectedRowKeys.length}_ລາຍການ_${timestamp}.pdf`;
+  await exportToPDF(rootEl, {
+    filename,
+    selectedCount: bills.length,
+    pageWidthMm: 75,
+    pageHeightMm: 130,
+    // debug: true,
+  });
 
-    await exportToPDF(componentRef.value, {
-      filename,
-      selectedCount: state.selectedRowKeys.length
-    });
-  } catch (error) {
-    notification.error({
-      message: "ຜິດພາດ!",
-      description: "ເກີດຂໍ້ຜິດພາດໃນການສົ່ງອອກ PDF",
-      placement: "topRight",
-      duration: 3,
-    });
-  }
+  // If you still want to isolate the first bill:
+  // await exportToPDF(bills[0], { filename, selectedCount: 1, pageWidthMm: 75, pageHeightMm: 130, debug: true });
 };
 
 const handleExport = async () => {
@@ -329,6 +327,7 @@ watch(parcelType, (newParcelType) => {
 });
 
 onMounted(async () => {
+  console.log(selectedRows);
   await outboundStore.fetchOutboundData({
     status: "processing",
     startDate: formatDate(startDate.value),
