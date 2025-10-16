@@ -25,10 +25,10 @@
         <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ</span>
-              <!-- <a @click="inboundParcel" class="text-red-500 text-sm">
+              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ <span class="text-red-600">({{ totalInbound || 0}}) </span></span>
+              <a @click="inboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
-              </a> -->
+              </a>
             </div>
           </template>
           <div class="flex justify-between text-md">
@@ -53,10 +53,10 @@
         <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸອອກ</span>
-              <!-- <a @click="outboundParcel" class="text-red-500 text-sm">
+              <span class="font-semibold text-lg">ພັດສະດຸອອກ <span class="text-red-600">({{ totalOutbound || 0}}) </span></span>
+              <a @click="outboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
-              </a> -->
+              </a>
               
             </div>
           </template>
@@ -81,10 +81,13 @@
          <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ</span>
-              <!-- <a @click="outboundParcel" class="text-red-500 text-lg flex items-center gap-1">
+                   <div>
+                     <!-- <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/> -->
+              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ <span class="text-red-600">({{ totalReject || 0}}) </span></span>
+                   </div>
+              <a @click="returnParcel" class="text-red-500 text-lg flex items-center gap-1">
                 <EyeOutlined />
-              </a> -->
+              </a>
             </div>
           </template>
           <div class="flex justify-between text-md">
@@ -146,6 +149,7 @@ import cover from "@/assets/images/dashboard-cover.png";
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
+import box_fill from "@/assets/icons/box-fill.svg";
 
 const date = ref<RangeValue>([dayjs().subtract(7, 'day'), dayjs()]);
 const modalStore = useModalStore();
@@ -281,6 +285,42 @@ const outboundParcel = () => {
     name: "outbound-processing",
   });
 };
+const returnParcel = () => {
+  router.push({
+    name: "pending-return",
+  });
+};
+
+const totalInbound = computed(() => {
+  const inb = shippingData.value?.in_bound;
+  if (!inb) return 0;
+  return (
+    (inb.processing?.qty || 0) +
+    (inb.arrived_destination?.qty || 0) +
+    (inb.success?.qty || 0)
+  );
+});
+
+const totalOutbound = computed(() => {
+  const outb = shippingData.value?.out_bound;
+  if (!outb) return 0;
+  return (
+    (outb.processing?.qty || 0) +
+    (outb.arrived_destination?.qty || 0) +
+    (outb.success?.qty || 0)
+  );
+});
+
+const totalReject = computed(() => {
+  const rej = shippingData.value?.reject;
+  if (!rej) return 0;
+  return (
+    (rej.processing?.qty || 0) +
+    (rej.arrived_origin?.qty || 0) +
+    (rej.success?.qty || 0)
+  );
+});
+
 onMounted(async () => {
   await fetchShippingData();
   await fetchCodPendingData();

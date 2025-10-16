@@ -119,7 +119,7 @@ defineExpose({
               <span class="text-sm">{{ item.shipment_number }}</span>
             </div>
 
-            <div class="flex justify-centerm my-2">
+            <div class="flex justify-center my-2">
               <Barcode :value="item.shipment_number" />
             </div>
 
@@ -173,15 +173,18 @@ defineExpose({
                 <span class="text-sm">ຄ່າຂົນສົ່ງ</span>
                 <span class="text-sm">₭ {{ (item.total_freight ?? 0).toLocaleString() }}</span>
               </div>
-              <div class="flex justify-between">
-                <span class="text-sm">ລວມທັງໝົດ</span>
-                <span class="font-semibold text-sm">
-                  ₭ {{
-                    ((item.total_freight ?? 0) + (item.total_price ?? 0)).toLocaleString() || "-"
-                  }}
-                </span>
-              </div>
+
+          <div class="total-row bg-gray flex justify-between items-center">
+  <span class="text-sm font-semibold pb-2">ລວມທັງໝົດ</span>
+  <span class="text-sm font-semibold pb-2">
+    ₭ {{
+      ((item.total_freight ?? 0) + (item.total_price ?? 0)).toLocaleString() || "-"
+    }}
+  </span>
+</div>
             </div>
+
+            
 
             <div v-if="item.remark" class="dashed-line"></div>
             <p class="text-sm" v-if="item.remark">ໝາຍເຫດ: {{ item.remark }}</p>
@@ -260,9 +263,23 @@ defineExpose({
 
 .bill-content,
 .bill-content p,
-.bill-content span {
-  line-height: 1.1;
-  /* try 1.05–1.15 */
+.bill-content span { line-height: 1.1; }
+
+.bg-gray {
+  background-color: #eee !important;
+  padding: 8px 4px;
+
+}
+.total-row span {
+  line-height: 1 !important;   /* stronger than the .bill-content span rule */
+  display: inline-block;        /* avoids baseline quirks */
+}
+
+/* Give the gray bar a consistent vertical box to center within */
+.total-row {
+  min-height: 32px;             /* pick what looks right to you (28–36px) */
+  padding: 6px 8px;             /* equal top/bottom padding */
+  align-items: center;          /* redundancy with items-center, but safe */
 }
 
 /* Dashed line */
