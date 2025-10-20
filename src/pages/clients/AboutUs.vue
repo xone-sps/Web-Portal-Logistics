@@ -1,9 +1,9 @@
 <template>
-  <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
-    <div class="flex items-center h-10 mx-auto max-w-7xl px-4">
-      <Breadcrumb />
+      <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
+        <div class="flex items-center h-10 max-w-7xl mx-auto">
+            <Breadcrumb />
+        </div>
     </div>
-  </div>
 
   <div class="min-h-screen bg-gray-50 pt-32">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

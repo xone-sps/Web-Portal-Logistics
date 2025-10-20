@@ -9,6 +9,9 @@ import Register from "@/pages/clients/Register.vue";
 import CalCulateFreight from "@/pages/clients/CalculateFreight.vue";
 import AboutUs from "@/pages/clients/AboutUs.vue";
 import Branch from "@/pages/clients/Branch.vue";
+import NewsIndex from "@/pages/clients/news/index.vue";
+import News from "@/pages/clients/news/news.vue";
+import Promotion from "@/pages/clients/news/promotion.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
@@ -88,6 +91,34 @@ export const clientRoutes: RouteRecordRaw[] = [
                 component: AboutUs,
                 meta: {title: "About Us", description: "ກ່ຽວກັບພວກເຮົາ" },
             },
+        ],
+    }, 
+    {
+        path: "/news",
+        component: NavbarOnlyLayout,
+        children: [
+            {
+                path: "",
+                name: "news",
+                component: NewsIndex,
+                meta: {title: "News and Promotion", description: "ຂ່າວສານ ແລະ ໂປຣໂມຊັນ" },
+                children: [
+                    {
+                path: "list-news",
+                name: "list-news",
+                component: News,
+                meta: {title: "News and Promotion", description: "ຂ່າວສານ ແລະ ໂປຣໂມຊັນ" },
+            },
+            {
+                path: "promotion",
+                name: "promotion",
+                component: Promotion,
+                meta: {title: "News and Promotion", description: "ຂ່າວສານ ແລະ ໂປຣໂມຊັນ" },
+            },
+                ]
+            },
+
+
         ],
     }, 
 ];

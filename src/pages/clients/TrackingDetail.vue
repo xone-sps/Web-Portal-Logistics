@@ -130,7 +130,7 @@ const latestIndex = computed((): number => {
 <template>
   <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
     <!-- Breadcrumb Component -->
-    <div class="flex items-center h-8 mx-auto max-w-3xl">
+    <div class="flex items-center h-10 mx-auto max-w-3xl">
       <Breadcrumb />
     </div>
   </div>

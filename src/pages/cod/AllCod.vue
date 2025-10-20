@@ -47,10 +47,6 @@ const handleTabChange = (key: string) => {
 </script>
 
 <style scoped>
-:deep(.ant-tabs-tab-active) {
-  /*font-weight: bold !important;*/
-}
-
 :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: #e00c16 !important; /* Custom active tab color */
   font-size: 15px !important;

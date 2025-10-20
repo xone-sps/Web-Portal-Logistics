@@ -157,7 +157,7 @@ function loadDefaultData() {
 
 <template>
      <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
-        <div class="flex items-center h-8 mx-auto max-w-3xl">
+        <div class="flex items-center h-10 mx-auto max-w-3xl">
             <Breadcrumb />
         </div>
     </div>
