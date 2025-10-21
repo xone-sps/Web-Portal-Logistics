@@ -38,7 +38,9 @@
         </div>
         <div class="py-2 text-center md:text-right justify-center md:justify-end items-center md:items-end flex-1">
           <div class="flex flex-col items-center">
-            <img src="/icons/qr_code.svg" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class="w-32 h-32 md:w-full md:h-40 mb-2" />
+            <div class="h-40 w-40 md:h-48 md:w-48 flex items-center justify-center">
+              <img src="/icons/qr_app.png" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class="w-full h-full object-cover"  />
+            </div>
           </div>
         </div>
       </div>

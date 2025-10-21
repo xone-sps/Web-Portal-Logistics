@@ -7,7 +7,7 @@
     </div>
    <div class="mx-auto">
          <div class="flex flex-col items-center">
-        <img src="/icons/qr_code.svg" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class="w-full h-100 mb-2" />
+        <img src="/icons/qr_app.png" alt="ກອກຂໍ້ມູນລ່ວງໜ້າ" class=" h-100 mb-2" />
       </div>
     </div>
 

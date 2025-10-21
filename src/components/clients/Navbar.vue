@@ -20,7 +20,7 @@
         <div class="flex space-x-6 py-2 px-4 rounded-full">
           <a href="/" class="lg:text-l md:text-sm !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec]">ບໍລິການ</a>
           <a href="/parcel" class="lg:text-l md:text-sm text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ຕິດຕາມພັດສະດຸ</a>
-           <a href="/news" class="lg:text-l md:text-sm text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ກິດຈະກໍາ</a>
+           <!-- <a href="/news" class="lg:text-l md:text-sm text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ກິດຈະກໍາ</a> -->
           <a href="/about-us" class="lg:text-l md:text-sm !text-white py-2 rounded-full hover:bg-[#fbeaec]">ກ່ຽວກັບພວກເຮົາ</a>
         </div>
         <div class="flex items-center space-x-2 py-2 px-4">
