@@ -128,13 +128,12 @@ const latestIndex = computed((): number => {
 </script>
 
 <template>
-  <div class="!bg-white fixed top-20 left-0 right-0 w-full z-20">
-    <!-- Breadcrumb Component -->
-    <div class="flex items-center h-10 mx-auto max-w-3xl">
-      <Breadcrumb />
+     <div class="!bg-white fixed lg:top-[94px] md:top-[94px] top-[70px] left-0 right-0 w-full z-50">
+        <div class="flex items-center h-10 mx-auto max-w-3xl">
+            <Breadcrumb />
+        </div>
     </div>
-  </div>
-  <div class="px-3 pb-4 lg:pt-28 md:pt-24 sm:pt-16 pt-20">
+  <div class="px-3 pb-4 lg:pt-36 md:pt-36 sm:pt-30 pt-32">
     <!-- Header Section -->
     <div class="flex mb-2">
       <!-- Billing Information -->
