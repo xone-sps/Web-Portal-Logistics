@@ -12,20 +12,21 @@
       <div class="mb-16 py-6">
         <a-spin :spinning="loading">
           <div class="grid md:grid-cols-3 gap-8">
-          <div v-for="news in displayedNews" :key="news.id" class="bg-white rounded-lg text-left shadow">
+          <div v-for="news in displayedNews" :key="news.id" 
+            class="bg-white rounded-lg text-left shadow cursor-pointer transition-shadow hover:shadow-lg"
+            @click="showEventDetail(news.id)">
             <div class="h-54 w-full overflow-hidden">
               <img 
                 :src="news.image || DEFAULT_NEWS_IMAGE" 
                 :alt="news.title" 
                 class="w-full h-full object-cover hover:scale-110 transition-transform duration-300" 
-
               />
             </div>
             <div class="p-6">
               <h3 class="text-xl font-semibold text-gray-900 !mb-3 line-clamp-2">{{ news.title }}</h3>
               <p class="text-gray-600 line-clamp-3">{{ news.description }}</p>
               <p class="text-gray-600 py-2">{{ new Date(news.created_at).toLocaleDateString('lo-LA') }}</p>
-              <a-button v-if="news.url" :href="news.url" target="_blank" class="!text-red-600 !my-2 !border-none">ອ່ານເພີ່ມເຕີມ</a-button>
+              <a-button v-if="news.url" :href="news.url" target="_blank" class="!text-red-600 !my-2 !border-none" @click.stop>ອ່ານເພີ່ມເຕີມ</a-button>
             </div>
           </div>
         </div>
@@ -37,6 +38,34 @@
         </div>
       </div>
 
+      <!-- Event Detail Modal -->
+      <a-modal
+        v-model:visible="isModalVisible"
+        :footer="null"
+        :width="700"
+        @cancel="handleModalClose"
+      >
+        <template #title>
+          <h3 class="text-xl font-semibold">{{ selectedEvent?.title }}</h3>
+        </template>
+        <a-spin :spinning="loadingDetail">
+          <div v-if="selectedEvent" class="event-detail">
+            <img 
+              :src="selectedEvent.image || DEFAULT_NEWS_IMAGE" 
+              :alt="selectedEvent.title"
+              class="w-full h-[300px] object-cover rounded-lg mb-6" 
+            />
+            <p class="text-gray-600 mb-8">{{ selectedEvent.description }}</p>
+            <div class="flex justify-between items-center text-sm text-gray-500 mb-4">
+              <span>ວັນທີ: {{ new Date(selectedEvent.created_at).toLocaleDateString('lo-LA') }}</span>
+              <a-button v-if="selectedEvent.url" :href="selectedEvent.url" target="_blank" type="primary" danger>
+                ອ່ານເພີ່ມເຕີມ
+              </a-button>
+            </div>
+          </div>
+        </a-spin>
+      </a-modal>
+
     </div>
   </div>
 </template>
@@ -46,7 +75,12 @@ import Breadcrumb from "@/components/breadcrumb.vue";
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/plugins/axios';
 
+
 const DEFAULT_NEWS_IMAGE = '/icons/news-placeholder.png'; // Using a placeholder image from your public folder
+
+const isModalVisible = ref(false);
+const loadingDetail = ref(false);
+const selectedEvent = ref<NewsItem | null>(null);
 
 interface NewsItem {
   id: number;
@@ -99,6 +133,24 @@ const loadMore = () => {
   if (hasMoreItems.value) {
     currentPage.value++;
   }
+};
+
+const showEventDetail = async (id: number) => {
+  try {
+    loadingDetail.value = true;
+    isModalVisible.value = true;
+    const response = await api.get(`/event_page/${id}`);
+    selectedEvent.value = response.data;
+  } catch (error) {
+    console.error('Error fetching event detail:', error);
+  } finally {
+    loadingDetail.value = false;
+  }
+};
+
+const handleModalClose = () => {
+  isModalVisible.value = false;
+  selectedEvent.value = null;
 };
 </script>
 

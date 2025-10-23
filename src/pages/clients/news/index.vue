@@ -8,10 +8,23 @@
     
       <div class="min-h-screen bg-gray-50 pt-36 rounded-lg">
     <div class="max-w-7xl mx-auto px-2 sm:px-2 lg:px-6 py-4 bg-white">
-    <a-tabs v-model:activeKey="activeTab" @change="handleTabChange"> 
-      <a-tab-pane key="promotion"
-        tab="ໂປຣໂມຊັນ" />
-      <a-tab-pane key="list-news" tab="ຂ່າວສານ" />
+    <a-tabs v-model:activeKey="activeTab" @change="handleTabChange">
+      <a-tab-pane key="promotion">
+        <template #tab>
+          <span class="flex items-center gap-2">
+            <TagsOutlined />
+            <span>ໂປຣໂມຊັນ</span>
+          </span>
+        </template>
+      </a-tab-pane>
+      <a-tab-pane key="list-news">
+        <template #tab>
+          <span class="flex items-center gap-2">
+            <NotificationOutlined />
+            <span>ຂ່າວສານ</span>
+          </span>
+        </template>
+      </a-tab-pane>
     </a-tabs>
     <router-view />
   </div>
@@ -22,6 +35,7 @@
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Breadcrumb from "@/components/breadcrumb.vue";
+import { TagsOutlined, NotificationOutlined } from "@ant-design/icons-vue";
 
 const route = useRoute();
 const router = useRouter();

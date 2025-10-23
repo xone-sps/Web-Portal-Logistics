@@ -4,12 +4,12 @@
     <div class="hidden md:flex w-full">
       <!-- Left: Logo and Company Name -->
       <div class="w-[30%] flex">
-        <div class="flex items-left justify-between py-2 px-4">
-          <router-link to="/" class="flex items-center space-x-3 cursor-pointer">
-            <img :src="logo" alt="HAL Logistics" class="w-22 h-22 rounded-full p-1" />
-            <div class="text-white font-bold lg:text-lg md:text-sm leading-tight">
-              HAL Logistics<br />
-              <span class="text-xs font-normal">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
+        <div class="flex items-left justify-between py-2 px-2 lg:px-4">
+          <router-link to="/" class="flex items-center space-x-2 lg:space-x-3 cursor-pointer">
+            <img :src="logo" alt="HAL Logistics" class="w-16 h-16 lg:w-22 lg:h-22 rounded-full p-1" />
+            <div class="text-white font-bold text-sm lg:text-lg leading-tight">
+              <span class="hidden md:inline">HAL Logistics</span>
+              <span class="block text-xs font-normal">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
             </div>
           </router-link>
         </div>
@@ -17,15 +17,27 @@
 
       <!-- Menu Bar -->
       <div class="w-[70%] flex justify-end items-center">
-        <div class="flex space-x-6 py-2 px-4 rounded-full">
-          <a href="/" class="lg:text-l md:text-sm !text-white px-4 py-2 rounded-full hover:bg-[#fbeaec]">ບໍລິການ</a>
-          <a href="/parcel" class="lg:text-l md:text-sm text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ຕິດຕາມພັດສະດຸ</a>
-           <!-- <a href="/news" class="lg:text-l md:text-sm text-gray-700 px-4 py-2 rounded-full hover:bg-[#fbeaec] !bg-white !mr-2">ກິດຈະກໍາ</a> -->
-          <a href="/about-us" class="lg:text-l md:text-sm !text-white py-2 rounded-full hover:bg-[#fbeaec]">ກ່ຽວກັບພວກເຮົາ</a>
+        <div class="flex space-x-2 lg:space-x-6 py-2 px-2 lg:px-4 rounded-full">
+          <router-link to="/" :class="[
+            'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
+            route.path === '/' ? 'text-gray-700 !bg-white' : '!text-white'
+          ]">ບໍລິການ</router-link>
+          <router-link to="/parcel" :class="[
+            'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
+            route.path === '/parcel' ? 'text-gray-700 !bg-white' : '!text-white'
+          ]">ຕິດຕາມພັດສະດຸ</router-link>
+          <router-link to="/news/promotion" :class="[
+            'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
+            route.path === '/news/promotion' ? 'text-gray-700 !bg-white' : '!text-white'
+          ]">ໂປຣໂມຊັນ ແລະ ຂ່າວສານ</router-link>
+          <router-link to="/about-us" :class="[
+            'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
+            route.path === '/about-us' ? 'text-gray-700 !bg-white' : '!text-white'
+          ]">ກ່ຽວກັບພວກເຮົາ</router-link>
         </div>
-        <div class="flex items-center space-x-2 py-2 px-4">
-          <a class="!text-white lg:text-l md:text-sm px-2 py-1 rounded hover:bg-[#c2000f]" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
-          <a class="!text-white lg:text-l md:text-sm px- py-1 rounded-full !ml-2 cursor-pointer" @click.prevent="showAlert = true"> ລົງທະບຽນ</a>
+        <div class="flex items-center space-x-2 py-2 px-2 lg:px-4">
+          <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
+          <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full cursor-pointer whitespace-nowrap" @click.prevent="showAlert = true">ລົງທະບຽນ</a>
         </div>
       </div>
     </div>
@@ -60,39 +72,58 @@
       v-if="isMobileMenuOpen" 
       class="md:hidden absolute top-full left-0 w-full bg-[#E60012] shadow-lg z-50 border-t border-[#f4f6f6]"
     >
-      <div class="flex flex-col">
-        <a 
-          href="/" 
-          class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
+      <div class="flex flex-col py-4 space-y-2">
+        <router-link 
+          to="/" 
+          :class="[
+            'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
+            route.path === '/' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
+          ]"
           @click="closeMobileMenu"
         >
           ບໍລິການ
-        </a>
-        <a 
-          href="/about-us" 
-          class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
+        </router-link>
+        <router-link 
+          to="/about-us" 
+          :class="[
+            'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
+            route.path === '/about-us' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
+          ]"
           @click="closeMobileMenu"
         >
           ກ່ຽວກັບພວກເຮົາ
-        </a>
-        <a 
-          href="/parcel" 
-          class="!text-white px-6 hover:bg-[#c2000f] transition-colors border-b border-[#f4f6f6] border-opacity-20"
+        </router-link>
+        <router-link 
+          to="/parcel" 
+          :class="[
+            'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
+            route.path === '/parcel' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
+          ]"
           @click="closeMobileMenu"
         >
           ຕິດຕາມພັດສະດຸ
-        </a>
-        <div class="flex items-center px-6 space-x-2">
+        </router-link>
+        <router-link 
+          to="/news/promotion" 
+          :class="[
+            'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
+            route.path === '/news/promotion' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
+          ]"
+          @click="closeMobileMenu"
+        >
+          ໂປຣໂມຊັນ ແລະ ຂ່າວສານ
+        </router-link>
+        <div class="flex items-center justify-center px-6 py-4 space-x-4 border-t border-[#f4f6f6] border-opacity-20 mt-2">
           <a 
-            class="!text-white text-sm py-2 pr-3 rounded hover:bg-[#c2000f] transition-colors text-center"
+            class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center"
             href="/login"
             @click="closeMobileMenu"
           >
             ເຂົ້າສູ່ລະບົບ
           </a> 
-          <span class="!text-white flex items-center justify-center"> | </span>
+          <span class="!text-white flex items-center justify-center opacity-50"> | </span>
           <a 
-            class="!text-white text-sm py-2 px-3 rounded hover:bg-[#c2000f] transition-colors text-center cursor-pointer"
+            class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center cursor-pointer"
             @click.prevent="showAlert = true; closeMobileMenu()"
           >
             ລົງທະບຽນ
@@ -158,7 +189,19 @@ const Logout = () =>{
   left: 0;
   right: 0;
   z-index: 1000;
-  line-height: 52px;
+  line-height: 1.2;
+}
+
+@media (max-width: 1024px) {
+  .a-layout-header {
+    height: 80px;
+  }
+}
+
+@media (max-width: 890px) {
+  .a-layout-header {
+    height: 70px;
+  }
 }
 
 @media (max-width: 768px) {

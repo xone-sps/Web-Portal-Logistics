@@ -6,7 +6,7 @@
     >
       <router-link
           v-if="breadcrumb.path && breadcrumb.clickable"
-          :to="breadcrumb.path"
+          :to="breadcrumb.redirect || breadcrumb.path"
           class="!text-black"
       >
         {{ breadcrumb.label }}
@@ -22,8 +22,13 @@ import { useRoute } from "vue-router";
 
 const route = useRoute();
 
+interface BreadcrumbItem {
+  label: string;
+  redirect?: string;
+}
+
 // ✅ Static breadcrumb map for named routes
-const breadcrumbMap: Record<string, string> = {
+const breadcrumbMap: Record<string, string | BreadcrumbItem> = {
   "/cod": "ລາຍການ COD",
   "/cod/summary": "ສະຫຼຸບຍອດ COD",
   "/cod/pending": "ລໍຖ້າການໂອນ",
@@ -38,6 +43,12 @@ const breadcrumbMap: Record<string, string> = {
   "/calculate-freight": "ຄິດໄລ່ຄ່າຂົນສົ່ງ",
   "/about-us": "ກ່ຽວກັບພວກເຮົາ",
   "/branch": "ຈຸດບໍລິການ",
+     "/news/list-news": "ລາຍການຂ່າວສານ",
+     "/news/promotion": "ໂປຣໂມຊັນ",
+     "/news": {
+       label: "ຂ່າວສານ",
+       redirect: "/news/promotion"
+     },
 };
 
 // ✅ Generate breadcrumbs dynamically
@@ -62,7 +73,9 @@ const breadcrumbs = computed(() => {
         // ✅ Skip the dynamic trackingId from path
         if (segment === route.params.trackingId) return null;
 
-        const label = breadcrumbMap[fullPath] || segment;
+        const mapItem = breadcrumbMap[fullPath];
+        const label = typeof mapItem === 'string' ? mapItem : mapItem?.label || segment;
+        const redirect = typeof mapItem === 'object' ? mapItem?.redirect : undefined;
 
         return {
           label,
@@ -72,6 +85,7 @@ const breadcrumbs = computed(() => {
               label !== "ລາຍລະອຽດ ພັດສະດຸຂາອອກ"
                   ? fullPath
                   : null,
+          redirect,
           clickable:
               label !== "ພັດສະດຸ" &&
               label !== "ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ" &&
