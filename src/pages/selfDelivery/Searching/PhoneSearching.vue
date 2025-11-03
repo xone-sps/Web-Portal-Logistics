@@ -1,6 +1,6 @@
 <template>
   <div class="phone-search">
-    <h2 class="text-xl pb-2">ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີໂທລະສັບ</h2>
+    <h2 class="text-xl pb-2">ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີຜູ້ທີ່ເຄີຍໃຊ້ບໍລິການ</h2>
     <div class="input-group">
       <a-input
           style="width:400px"

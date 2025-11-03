@@ -37,11 +37,11 @@
           </a-col>
           <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
             <div class="field">
-              <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ</label>
+              <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ, ລະຫັດສາຂາ</label>
               <a-input
                   v-model:value="selectBranch"
                   @input="filterBranch"
-                  placeholder="ປ້ອນຊື່ສາຂາ..."
+                  placeholder="ປ້ອນຊື່ສາຂາ,ລະຫັດສາຂາ"
                   class="w-full"
               />
             </div>
@@ -63,7 +63,7 @@
               }">
               <div @click.stop="copyToClipboard(item)" class="flex-1 min-w-0 pr-2">
                 <span
-                    class="bg-red-500 px-3 text-white rounded">ສາຂາ.{{ item.name }}</span>
+                    class="bg-red-500 px-3 text-white rounded">ສາຂາ {{ item.name }}</span>
                           <span 
                      :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'" 
                       class="px-2 rounded !ml-2">
@@ -193,7 +193,7 @@ function handleChangeDistrict(district) {
 }
 
 const copyToClipboard = (branch) => {
-  const formattedText = `ສາຂາ.${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
+  const formattedText = `ສາຂາ ${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
   navigator.clipboard.writeText(formattedText).then(() => {
     message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
   })
@@ -246,7 +246,8 @@ function filterBranch() {
     allBranches.value = allBranchesOriginal.value
   } else {
     allBranches.value = allBranchesOriginal.value.filter(branch =>
-        branch.name.toLowerCase().includes(query)
+        branch.name.toLowerCase().includes(query) ||
+        (branch.code && branch.code.toLowerCase().includes(query))
     )
   }
 }

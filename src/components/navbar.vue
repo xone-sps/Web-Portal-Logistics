@@ -1,5 +1,5 @@
 <template>
-  <a-layout-header class="!bg-white flex items-center justify-between !px-7">
+  <a-layout-header class="!bg-white flex items-center justify-between !px-7 border-b border-gray-200 shadow">
     <!-- Title aligned to start -->
     <a-typography-title :level="4" class="mb-0 text-black">
       <span class="text-xl">{{pageTitle}}</span>
