@@ -44,7 +44,7 @@
                   placeholder="ປ້ອນຊື່ສາຂາ,ລະຫັດສາຂາ"
                   class="w-full"
               />
-            </div>
+            </div> 
           </a-col>
         </a-row>
         <div class="flex items-center mt-2 text-base border-b-1 border-gray-300 pb-2">
@@ -63,7 +63,7 @@
               }">
               <div @click.stop="copyToClipboard(item)" class="flex-1 min-w-0 pr-2">
                 <span
-                    class="bg-red-500 px-3 text-white rounded">ສາຂາ {{ item.name }}</span>
+                    class="bg-red-500 px-3 text-white rounded">ສາຂາ.{{ item.name }}</span>
                           <span 
                      :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'" 
                       class="px-2 rounded !ml-2">

@@ -31,7 +31,7 @@
     </div>
 
     <div class="!mt-1 !ml-2 w-full overflow-x-auto scrollbar-thin rounded shadow">
-      <table class="border-collapse border min-w-[1900px]" :loading="importExcelStore.isImportLoading">
+      <table class="border-collapse border min-w-[2020px]" :loading="importExcelStore.isImportLoading">
         <colgroup>
           <col style="width: 50px" />
           <col style="width: 90px" />
@@ -39,7 +39,7 @@
           <col style="width: 360px" />
           <col style="width: 230px" />
           <col style="width: 120px" />
-          <col style="width: 480px" />
+          <col style="width: 600px" />
           <col style="width: 140px" />
           <col style="width: 180px" />
           <col style="width: 100px" />
@@ -158,7 +158,7 @@
             </div>
           </td>
           <td>
-            <a-input v-model="groupItem.data[7]" class="h-1rem w-full w-9rem"/>
+            <a-input v-model:value="groupItem.data[7]" class="h-1rem w-full"/>
             <div v-if="groupItem.colErrors[7]" class="text-red-600 text-xs">
               {{ groupItem.colErrors[7] }}
             </div>
@@ -288,6 +288,7 @@ const modalImportExcel = ref(false);
 const documentTypeOptions = ref([
   {name: 'ພັດສະດຸທົ່ວໄປ', code: 'ພັດສະດຸທົ່ວໄປ'},
   {name: 'ເອກະສານ', code: 'ເອກະສານ'},
+  {name: 'ອື່ນໆ', code: 'ອື່ນໆ'},
 ]);
 
 // Define payment type options
