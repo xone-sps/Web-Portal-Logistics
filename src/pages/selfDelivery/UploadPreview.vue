@@ -220,25 +220,15 @@
 
     <div class="flex justify-end border-top-1 surface-border !pt-1 !my-2">
       <a-button @click="importExcelStore.saveUploadedData(router)"
-                :class="{'opacity-50 cursor-not-allowed': !isFormValid, '!bg-blue-500': isFormValid}"
+                :disabled="!isFormValid || importExcelStore.isLoading"
+                :class="{'opacity-50 cursor-not-allowed': !isFormValid || importExcelStore.isLoading, '!bg-blue-500': isFormValid && !importExcelStore.isLoading}"
                 class="base-height !bg-green-500 px-4 py-2 border-none rounded !text-white flex items-center">
         <template #default>
-          <span v-if="!importExcelStore.isLoading">ບັນທຶກຂໍ້ມູນ</span>
-<!--          <span v-else-if="importExcelStore.isInitialImportProgress && importExcelStore.importValidateProgress === 0"-->
-<!--                class="flex items-center align-items-center">-->
-<!--&lt;!&ndash;              <LoadingOutlined class="!mr-2"/>&ndash;&gt;-->
-<!--              ກໍາລັງກວດສອບ...</span>-->
-<!--          <span v-else-if="importExcelStore.isInitialImportProgress && importExcelStore.importValidateProgress < 100"-->
-<!--                class="flex items-center align-items-center">-->
-<!--        <RotateRightOutlined/>-->
-<!--              {{ importExcelStore.importValidateProgress }}% ກວດສອບແລ້ວ-->
-<!--            </span>-->
-<!--          <span v-else-if="!importExcelStore.isInitialImportProgress && importExcelStore.importProgress < 100"-->
-<!--                class="flex items-center align-items-center">-->
-<!--               <RotateRightOutlined/>-->
-<!--              {{ importExcelStore.importProgress }}% ກະກຽມສໍາເລັດ-->
-<!--            </span>-->
-          <span v-else>{{ importExcelStore.isInitialImportProgress ? 'ກວດສອບຂັ້ນສຸດທ້າຍ' : 'ບັນທຶກຂໍ້ມູນ' }}...</span>
+          <template v-if="importExcelStore.isLoading">
+            <a-spin size="small" class="!mr-2" />
+            <span>{{ importExcelStore.isInitialImportProgress ? 'ກວດສອບຂັ້ນສຸດທ້າຍ' : 'ບັນທຶກຂໍ້ມູນ' }}...</span>
+          </template>
+          <span v-else>ບັນທຶກຂໍ້ມູນ</span>
         </template>
       </a-button>
     </div>
@@ -288,7 +278,6 @@ const modalImportExcel = ref(false);
 const documentTypeOptions = ref([
   {name: 'ພັດສະດຸທົ່ວໄປ', code: 'ພັດສະດຸທົ່ວໄປ'},
   {name: 'ເອກະສານ', code: 'ເອກະສານ'},
-  {name: 'ອື່ນໆ', code: 'ອື່ນໆ'},
 ]);
 
 // Define payment type options
@@ -654,4 +643,3 @@ th, td {
 }
 
 </style>
-

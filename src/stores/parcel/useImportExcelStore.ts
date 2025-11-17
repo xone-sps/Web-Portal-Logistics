@@ -118,7 +118,9 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 this.isImportLoading = true;
                 // this.current++;
                 await this.onUploadValidateData(payload);
-                 router.push({
+                // Ensure isLoading is reset after upload validation completes
+                this.isLoading = false;
+                router.push({
                     name: 'import-excel-preview',
                 });
             } catch (error) {
@@ -182,7 +184,6 @@ export const useImportExcelStore = defineStore('importExcelStore', {
             }
 
             try {
-                this.isLoading = true;
                 const res = await api.post(
                     "v1/auth/users/me/shipments/management/imports/pre-shipment",
                     body,
@@ -200,6 +201,7 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 this.rowWatchers = new Map();
                 this.showValidateDialogExcel();
                 this.groupedRows = this.mapGroupedRows(this.excelErrors.rows);
+                this.isLoading = false; // Reset loading after upload validation is complete
             } catch (e) {
                 const error = e as AxiosError<ApiErrorResponse>;
                 
@@ -249,19 +251,30 @@ export const useImportExcelStore = defineStore('importExcelStore', {
                 return;
             }
 
-            const payload = this.groupedRows.map(row => {
-                return row.data;
-            });
+            try {
+                this.isLoading = true;
+                this.importProgress = 0;
+                this.importValidateProgress = 0;
+                this.isInitialImportProgress = true;
+                
+                const payload = this.groupedRows.map(row => {
+                    return row.data;
+                });
 
-            // Generate unique import id
-            const importId = uuidv4()
-            const body = {
-                formData: false,
-                shipment_filename: this.excelFilename,
-                shipment_payload: payload,
-                import_id: importId,
-            };
-            this.onSavePayloadData(body,router);
+                // Generate unique import id
+                const importId = uuidv4()
+                const body = {
+                    formData: false,
+                    shipment_filename: this.excelFilename,
+                    shipment_payload: payload,
+                    import_id: importId,
+                };
+                await this.onSavePayloadData(body, router);
+            } catch (error) {
+                console.error('Error in saveUploadedData:', error);
+                message.error("ຜິດພາດໃນການບັນທຶກຂໍ້ມູນ");
+                this.cleanUp();
+            }
         },
 
         async onSavePayloadData(body: UploadPayload, router: Router) {

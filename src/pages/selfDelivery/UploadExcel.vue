@@ -8,12 +8,17 @@
           name="file"
           @remove="importExcelStore.handleRemove"
           accept=".xls,.xlsx"
+          :disabled="importExcelStore.isImportLoading"
       >
-      <div class="border-1 border-dashed rounded-lg px-4 py-2 cursor-pointer hover:border-blue-400">
+      <div class="border-1 border-dashed rounded-lg px-4 py-2 cursor-pointer hover:border-blue-400" 
+           :class="{ 'opacity-50 cursor-not-allowed': importExcelStore.isImportLoading }">
         <p class="ant-upload-drag-icon">
-          <FileExcelOutlined class="!text-green-600 text-2xl"/>
+          <FileExcelOutlined v-if="!importExcelStore.isImportLoading" class="!text-green-600 text-2xl"/>
+          <a-spin v-else size="large" />
         </p>
-        <p class="ant-upload-text !p-3">Click ອັບໂຫຼດໄຟລ Excel</p>
+        <p class="ant-upload-text !p-3">
+          {{ importExcelStore.isImportLoading ? 'ກໍາລັງອັບໂຫຼດ...' : 'Click ອັບໂຫຼດໄຟລ Excel' }}
+        </p>
       </div>
       </a-upload>
     </div>
@@ -43,4 +48,3 @@ const handleUpload = async (file: File) => {
   await importExcelStore.previewExcelUpload(file,router);
 };
 </script>
-

@@ -193,7 +193,7 @@ function handleChangeDistrict(district) {
 }
 
 const copyToClipboard = (branch) => {
-  const formattedText = `ສາຂາ ${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
+  const formattedText = `ສາຂາ.${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
   navigator.clipboard.writeText(formattedText).then(() => {
     message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
   })
