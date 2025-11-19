@@ -1,15 +1,15 @@
-import { AESCrypto } from '../utils/crypto.js';
-import { InternalOTPApi } from '../api/internalOTPApi.js';
-import { firebaseToken, getCurrentToken } from '../plugins/firebase.js';
-import { getDeviceId } from '../utils/deviceInfo.js';
-import type { 
-  SendOTPRequestDto, 
-  SendOTPResponseDto, 
+import { AESCrypto } from '../utils/crypto';
+import { InternalOTPApi } from '../api/internalOTPApi';
+import { firebaseToken, getCurrentToken } from '../plugins/firebase';
+import { getDeviceId } from '../utils/deviceInfo';
+import type {
+  SendOTPRequestDto,
+  SendOTPResponseDto,
   VerifyOTPCodeResponseDto,
   KeyExchangeDto,
   ClientDeviceInfo,
-} from '../types/OTPTypes.js';
-import { InternalOtpErrorKeys } from '../types/OTPTypes.js';
+} from '../types/OTPTypes';
+import { InternalOtpErrorKeys } from '../types/OTPTypes';
 
 /**
  * Internal Auth OTP Service

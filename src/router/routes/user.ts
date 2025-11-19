@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from "vue-router";
-import { useUserStore } from "@/stores/useUserStore.js";
+import { useUserStore } from "@/stores/useUserStore";
 import AuthLayout from "@/layouts/AuthLayout.vue";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import Dashboard from "@/pages/Dashboard.vue";

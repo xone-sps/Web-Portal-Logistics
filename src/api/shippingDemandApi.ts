@@ -1,4 +1,4 @@
-import { api } from '../plugins/axios.js';
+import { api } from '../plugins/axios';
 
 export interface ShippingDemandStats {
   total_freight: number;

@@ -32,3 +32,7 @@ coverage
 # Vue/Volar generated files
 *.vue.js
 *.vue.d.ts
+
+# Archive and development utilities
+archive/
+dev-utils/

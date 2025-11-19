@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { useUserStore } from "@/stores/useUserStore.js";
-import { userRoutes } from "@/router/routes/user.js";
-import { clientRoutes } from "@/router/routes/client.js";
+import { useUserStore } from "@/stores/useUserStore";
+import { userRoutes } from "@/router/routes/user";
+import { clientRoutes } from "@/router/routes/client";
 
 const routes = [...clientRoutes, ...userRoutes];
 
