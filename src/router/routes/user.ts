@@ -1,42 +1,60 @@
 import type { RouteRecordRaw } from "vue-router";
-import { useUserStore } from "@/stores/useUserStore";
+// Layouts - Keep eager loading for immediate use
 import AuthLayout from "@/layouts/AuthLayout.vue";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
-import Dashboard from "@/pages/Dashboard.vue";
-import AllCod from "@/pages/cod/AllCod.vue";
-import SummaryCod from "@/pages/cod/Summary.vue";
-import PendingCod from "@/pages/cod/PendingCod.vue";
-import CompleteCod from "@/pages/cod/CompleteCod.vue";
-import CodDetail from "@/pages/cod/CodDetail.vue";
-import SelfServiceIndex from "@/pages/selfDelivery/SelfServiceIndex.vue";
-import SelfDelivery from "@/pages/selfDelivery/SelfDelivery.vue";
-import DeliveryMoreParcel from "@/pages/selfDelivery/DeliveryMoreParcel.vue";
-import OutboundIndex from "@/pages/parcel/outboundParcel/OutboundIndex.vue";
-import OutboundProcessing from "@/pages/parcel/outboundParcel/OutboundProcessing.vue";
-import OutboundArrived from "@/pages/parcel/outboundParcel/OutboundArrived.vue";
-import OutboundDelivered from "@/pages/parcel/outboundParcel/OutboundDelivered.vue";
-import InboundIndex from "@/pages/parcel/inboundParcel/InboundIndex.vue";
-import InboundProcessing from "@/pages/parcel/inboundParcel/InboundProcessing.vue";
-import InboundArrived from "@/pages/parcel/inboundParcel/InboundArrived.vue";
-import InboundDelivered from "@/pages/parcel/inboundParcel/InboundDelivered.vue";
-import IndexReturn from "@/pages/parcel/returnParcel/ReturnIndex.vue";
-import PendingReturn from "@/pages/parcel/returnParcel/PendingReturn.vue";
-import Returning from "@/pages/parcel/returnParcel/Returning.vue";
-import ArrivedReturnOrigin from "@/pages/parcel/returnParcel/ArrivedReturnOrigin.vue";
-import Returned from "@/pages/parcel/returnParcel/Returned.vue";
-import ParcelDetail from "@/pages/parcel/ParcelDetail.vue";
-import Profile from "@/pages/Profile.vue";
-import AllAddress from "@/pages/address/AllAddress.vue";
-import SenderAddress from "@/pages/address/Sender.vue";
-import ReceiverAddress from "@/pages/address/Receiver.vue";
-import Login from "@/pages/auth/Login.vue";
-import ImportExcel from "@/pages/selfDelivery/ImportExcel.vue";
-import ImportSuccess from "@/pages/selfDelivery/Success.vue";
-import ImportPreview from "@/pages/selfDelivery/UploadPreview.vue";
-import MyParcel from "@/pages/selfDelivery/MyParcel.vue";
-import ChangePasswordVue from "@/pages/auth/ChangePassword.vue";
-import SearchBranch from "@/pages/selfDelivery/Searching/SearchPage.vue";
-import ReportParcel from "@/pages/reportParcel/ReportParcel.vue";
+
+// Lazy-loaded page components for better performance
+const Dashboard = () => import("@/pages/Dashboard.vue");
+const Profile = () => import("@/pages/Profile.vue");
+
+// COD pages
+const AllCod = () => import("@/pages/cod/AllCod.vue");
+const SummaryCod = () => import("@/pages/cod/Summary.vue");
+const PendingCod = () => import("@/pages/cod/PendingCod.vue");
+const CompleteCod = () => import("@/pages/cod/CompleteCod.vue");
+const CodDetail = () => import("@/pages/cod/CodDetail.vue");
+
+// Self Delivery pages
+const SelfServiceIndex = () => import("@/pages/selfDelivery/SelfServiceIndex.vue");
+const SelfDelivery = () => import("@/pages/selfDelivery/SelfDelivery.vue");
+const DeliveryMoreParcel = () => import("@/pages/selfDelivery/DeliveryMoreParcel.vue");
+const ImportExcel = () => import("@/pages/selfDelivery/ImportExcel.vue");
+const ImportSuccess = () => import("@/pages/selfDelivery/Success.vue");
+const ImportPreview = () => import("@/pages/selfDelivery/UploadPreview.vue");
+const MyParcel = () => import("@/pages/selfDelivery/MyParcel.vue");
+const SearchBranch = () => import("@/pages/selfDelivery/Searching/SearchPage.vue");
+
+// Outbound Parcel pages
+const OutboundIndex = () => import("@/pages/parcel/outboundParcel/OutboundIndex.vue");
+const OutboundProcessing = () => import("@/pages/parcel/outboundParcel/OutboundProcessing.vue");
+const OutboundArrived = () => import("@/pages/parcel/outboundParcel/OutboundArrived.vue");
+const OutboundDelivered = () => import("@/pages/parcel/outboundParcel/OutboundDelivered.vue");
+
+// Inbound Parcel pages
+const InboundIndex = () => import("@/pages/parcel/inboundParcel/InboundIndex.vue");
+const InboundProcessing = () => import("@/pages/parcel/inboundParcel/InboundProcessing.vue");
+const InboundArrived = () => import("@/pages/parcel/inboundParcel/InboundArrived.vue");
+const InboundDelivered = () => import("@/pages/parcel/inboundParcel/InboundDelivered.vue");
+
+// Return Parcel pages
+const IndexReturn = () => import("@/pages/parcel/returnParcel/ReturnIndex.vue");
+const PendingReturn = () => import("@/pages/parcel/returnParcel/PendingReturn.vue");
+const Returning = () => import("@/pages/parcel/returnParcel/Returning.vue");
+const ArrivedReturnOrigin = () => import("@/pages/parcel/returnParcel/ArrivedReturnOrigin.vue");
+const Returned = () => import("@/pages/parcel/returnParcel/Returned.vue");
+const ParcelDetail = () => import("@/pages/parcel/ParcelDetail.vue");
+
+// Address pages
+const AllAddress = () => import("@/pages/address/AllAddress.vue");
+const SenderAddress = () => import("@/pages/address/Sender.vue");
+const ReceiverAddress = () => import("@/pages/address/Receiver.vue");
+
+// Auth pages
+const Login = () => import("@/pages/auth/Login.vue");
+const ChangePasswordVue = () => import("@/pages/auth/ChangePassword.vue");
+
+// Report pages
+const ReportParcel = () => import("@/pages/reportParcel/ReportParcel.vue");
 
 
 export const userRoutes: RouteRecordRaw[] = [
