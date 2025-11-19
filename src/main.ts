@@ -8,10 +8,10 @@ import Antd from "ant-design-vue";
 import "ant-design-vue/dist/reset.css";
 import "@/assets/main.css";
 import pinia from './stores/index';
-import {api} from './plugins/axios';
+import { api } from './plugins/axios';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useUserStore } from '@/stores/useUserStore';
-
+import { APP_CONFIG } from '@/config';
 
 const app = createApp(App);
 
@@ -23,19 +23,22 @@ app.use(pinia);
 app.use(router);
 app.use(Antd);
 
-// ✅ Google Analytics (GA4) - after router
-app.use(VueGtag, {
-  property: {
-    id: "G-ZLQJDYMTVQ",
-  },
-  appName: "HAL Express",
-});
+// Google Analytics (GA4) - after router
+if (APP_CONFIG.analytics.enabled) {
+  app.use(VueGtag, {
+    property: {
+      id: APP_CONFIG.analytics.measurementId,
+    },
+    appName: APP_CONFIG.name,
+  });
+}
 
 const notification = useNotificationStore();
 // Provide them under unique keys
 app.provide('notification', notification);
 app.provide('axios', api);
-// ✅ Load user data on app startup
+
+// Load user data on app startup
 const userStore = useUserStore();
 userStore.loadUser();
 

@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { useUserStore } from "@/stores/useUserStore";
 import { userRoutes } from "@/router/routes/user";
 import { clientRoutes } from "@/router/routes/client";
+import { authGuard } from "@/router/guards";
 
 const routes = [...clientRoutes, ...userRoutes];
 
@@ -10,13 +10,7 @@ const router = createRouter({
   routes,
 });
 
-// router.beforeEach(async (to, from, next) => {
-//   const userStore = useUserStore();
-//   if (to.path !== "/login" && !userStore.token) {
-//     next("/login");
-//   } else {
-//     next();
-//   }
-// });
+// Global navigation guard for authentication
+router.beforeEach(authGuard);
 
 export default router;
