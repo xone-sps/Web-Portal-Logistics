@@ -1,11 +1,11 @@
-import { api } from '../plugins/axios.js';
-import type { 
-  SendOTPRequestDto, 
-  SendOTPResponseDto, 
+import { api } from '../plugins/axios';
+import type {
+  SendOTPRequestDto,
+  SendOTPResponseDto,
   VerifyOTPCodeResponseDto,
   KeyExchangeDto,
   ClientDeviceInfo
-} from '../types/OTPTypes.js';
+} from '../types/OTPTypes';
 
 /**
  * Internal OTP API service

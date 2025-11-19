@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia';
-import { api } from "@/plugins/axios.js";
+import { api } from "@/plugins/axios";
 import dayjs from "dayjs";
 import { message } from "ant-design-vue";
 import { v4 as uuidv4 } from "uuid";
-import { formatDate } from "@/utils/format.js";
+import { formatDate } from "@/utils/format";
 
 export const useExportStore = defineStore("export", {
   state: () => ({

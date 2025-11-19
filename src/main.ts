@@ -1,32 +1,19 @@
 import { createApp } from "vue";
 import App from "./App.vue";
-import emptyStatePlugin from "@/plugins/emptyState.js";
-import registerGlobalComponents from "@/plugins/globalComponents.js";
-import router from "./router/index.js";
+import emptyStatePlugin from "@/plugins/emptyState";
+import registerGlobalComponents from "@/plugins/globalComponents";
+import router from "./router/index";
 import VueGtag from 'vue-gtag-next'
 import Antd from "ant-design-vue";
 import "ant-design-vue/dist/reset.css";
 import "@/assets/main.css";
-import pinia from './stores/index.js';
-import {api} from './plugins/axios.js';
-import { useNotificationStore } from '@/stores/useNotificationStore.js';
-import { useUserStore } from '@/stores/useUserStore.js';
+import pinia from './stores/index';
+import {api} from './plugins/axios';
+import { useNotificationStore } from '@/stores/useNotificationStore';
+import { useUserStore } from '@/stores/useUserStore';
 
 
 const app = createApp(App);
-
-// ✅ Google Analytics (GA4)
-app.use(
-  VueGtag,
-  {
-    property: {
-      id: "G-ZLQJDYMTVQ", // ← your actual Measurement ID
-    },
-    appName: "HAL Express", // optional but recommended
-    pageTrackerScreenviewEnabled: true,
-  },
-  router // 👈 must pass router here for page tracking
-);
 
 // Register global components
 registerGlobalComponents(app);
@@ -35,6 +22,14 @@ app.use(emptyStatePlugin);
 app.use(pinia);
 app.use(router);
 app.use(Antd);
+
+// ✅ Google Analytics (GA4) - after router
+app.use(VueGtag, {
+  property: {
+    id: "G-ZLQJDYMTVQ",
+  },
+  appName: "HAL Express",
+});
 
 const notification = useNotificationStore();
 // Provide them under unique keys

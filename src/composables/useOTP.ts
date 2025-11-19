@@ -1,10 +1,10 @@
 import { ref, readonly } from 'vue';
-import { InternalAuthOTPService } from '../services/internalAuthOTPService.js';
-import type { 
-  SendOTPRequestDto, 
-  SendOTPResponseDto, 
-  VerifyOTPCodeResponseDto 
-} from '../types/OTPTypes.js';
+import { InternalAuthOTPService } from '../services/internalAuthOTPService';
+import type {
+  SendOTPRequestDto,
+  SendOTPResponseDto,
+  VerifyOTPCodeResponseDto
+} from '../types/OTPTypes';
 
 /**
  * Composable for OTP functionality
