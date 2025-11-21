@@ -158,7 +158,15 @@
             </div>
           </td>
           <td>
-            <a-input v-model:value="groupItem.data[7]" class="h-1rem w-full"/>
+            <a-select
+                v-model:value="groupItem.data[7]"
+                :field-names="{ label: 'name', value: 'code' }"
+                class="w-full custom-select"
+                :options="parcelCategoryOptions"
+                placeholder="ເລືອກຫມວດຫມູ່"
+                show-search
+                :filter-option="(input, option) => option.name.toLowerCase().includes(input.toLowerCase())"
+            />
             <div v-if="groupItem.colErrors[7]" class="text-red-600 text-xs">
               {{ groupItem.colErrors[7] }}
             </div>
@@ -252,8 +260,10 @@ import ModalSelectedBranchWithPhoneAndBranchName
   from "@/components/modals/ModalSelectedBranchWithPhoneAndBranchName.vue"
 
 import {useRouter,useRoute} from 'vue-router';
+import {useManageOrderStore} from "@/stores/parcel/manageOrderStore";
 
 const importExcelStore = useImportExcelStore();
+const manageOrderStore = useManageOrderStore();
 const router = useRouter();
 const route = useRoute();
 const computedGroupedRows = computed(() => importExcelStore.groupedRows);
@@ -289,6 +299,15 @@ const paymentTypeOptions = ref([
   {name: 'ປະກັນໄພ', code: 'ປະກັນໄພ'},
   {name: 'COD-ປະກັນໄພ', code: 'COD-ປະກັນໄພ'}
 ]);
+
+// Get all parcel categories from API
+const parcelCategoryOptions = computed(() => {
+  return manageOrderStore.parcelCategories.map(category => ({
+    name: category.label,
+    code: category.label  // Use label as the value since Excel has category names, not IDs
+  }));
+});
+
 // Create a Map to store unwatch functions for each row keyed by a unique row identifier (e.g., rowIndex)
 
 function handleBeforeUnload(event) {
@@ -549,9 +568,13 @@ onBeforeUnmount(() => {
   unregisterGuard(); // Remove the navigation guard
 });
 
-onMounted(() => {
+onMounted(async () => {
   window.addEventListener("beforeunload", handleBeforeUnload);
   importExcelStore.watchRowsData();
+
+  // Fetch all parcel categories from API
+  await manageOrderStore.fetchParcelCategory();
+
   if (
       route.path === '/self-service/import-excel/upload-preview' &&
       importExcelStore.groupedRows.length === 0
