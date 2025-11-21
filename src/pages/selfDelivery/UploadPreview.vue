@@ -254,13 +254,13 @@
 <script setup>
 import {computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch} from "vue";
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
+import {useManageOrderStore} from "@/stores/parcel/manageOrderStore";
 import {Modal, notification, message} from 'ant-design-vue';
 import {CloseOutlined, FileSearchOutlined, DeleteOutlined,CopyOutlined,CheckOutlined} from "@ant-design/icons-vue";
 import ModalSelectedBranchWithPhoneAndBranchName
   from "@/components/modals/ModalSelectedBranchWithPhoneAndBranchName.vue"
 
 import {useRouter,useRoute} from 'vue-router';
-import {useManageOrderStore} from "@/stores/parcel/manageOrderStore";
 
 const importExcelStore = useImportExcelStore();
 const manageOrderStore = useManageOrderStore();
