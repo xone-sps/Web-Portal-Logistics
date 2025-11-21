@@ -254,13 +254,13 @@
 <script setup>
 import {computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch} from "vue";
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
+import {useManageOrderStore} from "@/stores/parcel/manageOrderStore";
 import {Modal, notification, message} from 'ant-design-vue';
 import {CloseOutlined, FileSearchOutlined, DeleteOutlined,CopyOutlined,CheckOutlined} from "@ant-design/icons-vue";
 import ModalSelectedBranchWithPhoneAndBranchName
   from "@/components/modals/ModalSelectedBranchWithPhoneAndBranchName.vue"
 
 import {useRouter,useRoute} from 'vue-router';
-import {useManageOrderStore} from "@/stores/parcel/manageOrderStore";
 
 const importExcelStore = useImportExcelStore();
 const manageOrderStore = useManageOrderStore();
@@ -303,8 +303,8 @@ const paymentTypeOptions = ref([
 // Get all parcel categories from API
 const parcelCategoryOptions = computed(() => {
   return manageOrderStore.parcelCategories.map(category => ({
-    name: category.label,
-    code: category.label  // Use label as the value since Excel has category names, not IDs
+    name: `${category.label} | ${category.value}`, // Display name with ID
+    code: category.value  // Use ID as the value
   }));
 });
 
