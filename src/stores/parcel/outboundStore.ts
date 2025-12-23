@@ -49,8 +49,9 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
         if (response.data && !response.data.error) {
           const data = response.data;
           this.totalQty = data.per_page;
-          this.allOutboundList = data.data; // Store complete data
-          this.outboundList = data.data; // Initially show all data
+            // this.allOutboundList = data.data;
+                      this.allOutboundList = data.data.reverse(); // Store complete data
+            this.outboundList = data.data;      
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
