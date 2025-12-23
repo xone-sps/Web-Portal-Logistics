@@ -449,7 +449,7 @@ const exportTemplate = async (): Promise<void> => {
 const handlePaginate = (cursor: string): void => {
   outboundStore.fetchOutboundData({
     status: "pending",
-    // cursor: cursor,
+    cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => {

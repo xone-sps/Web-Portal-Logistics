@@ -176,26 +176,26 @@ const openTrackingEvent = async (trackingNumber: string) => {
   }
 };
 const handlePaginate = (cursor: string) => {
-  inboundStore.fetchInboundData({
+  inboundStore.fetchInboundDataReturnedSuccess({
     status: "returned_processing",
     cursor: cursor,
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
+    // startDate: formatDate(startDate.value),
+    // endDate: formatDate(endDate.value),
   }).then(() => inboundStore.filterByParcelType(parcelType.value));
 };
 const handleSearch = async () => {
   if (startDate.value !== null && endDate.value !== null) {
-    await inboundStore.fetchInboundData({
+    await inboundStore.fetchInboundDataReturnedSuccess({
       status: "returned_processing",
       query: searchQuery.value,
-      startDate: formatDate(startDate.value),
-      endDate: formatDate(endDate.value),
+      // startDate: formatDate(startDate.value),
+      // endDate: formatDate(endDate.value),
     }).then(() => inboundStore.filterByParcelType(parcelType.value));
   }
 };
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {
-    await inboundStore.fetchInboundData({
+    await inboundStore.fetchInboundDataReturnedSuccess({
       status: "returned_processing",
       query: searchQuery.value.trim(),
     }).then(() => inboundStore.filterByParcelType(parcelType.value));
@@ -207,6 +207,7 @@ const handleExport = async () => {
     endDate: formatDate(endDate.value),
     status: "returned_processing",
     query: "",
+    exportType: "excel",
   });
 };
 const clearSearch = () => {
@@ -221,10 +222,10 @@ watch(parcelType, (newParcelType) => {
 });
 
 onMounted(async () => {
-  await inboundStore.fetchInboundData({
+  await inboundStore.fetchInboundDataReturnedSuccess({
     status: "returned_processing",
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
+    // startDate: formatDate(startDate.value),
+    // endDate: formatDate(endDate.value),
   });
   inboundStore.filterByParcelType(parcelType.value);
 });

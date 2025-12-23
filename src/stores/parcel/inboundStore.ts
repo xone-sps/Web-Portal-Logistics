@@ -67,6 +67,52 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       }
     },
 
+    //Return parcel
+
+      async fetchInboundDataReturnedSuccess({
+      status = "",
+      cursor = "",
+      query = "",
+      // startDate = "",
+      // endDate = "",
+      type = "receive",
+      sort_order = "desc",
+
+    } = {}) {
+      this.loading = true;
+      try {
+        const params: Record<string, any> = {
+          type,
+          q: query || this.query, // Use query if provided, otherwise use this.query
+          status,
+          // start_date: formatDate(startDate),
+          // end_date: formatDate(endDate),
+          use_cursor: true,
+          cursor,
+          limit: this.pagination.pageSize,
+          sort_order
+        };
+        const response = await api.get("v1/auth/users/me/shipments/orders", {
+          params,
+        });
+        if (response.data && !response.data.error) {
+          const data = response.data;
+          this.totalQty = data.per_page;
+          this.allInboundList = data.data.reverse(); // Store complete data
+          this.inboundList = this.allInboundList; // Initially show all data
+          // ✅ Update Pagination State
+          this.pagination.nextPageUrl = data.next_page_url || null;
+          this.pagination.prevPageUrl = data.prev_page_url || null;
+          this.pagination.cursor = data.next_cursor;
+          this.pagination.totalItems = data.total_qty;
+        }
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
     // Frontend filtering by parcel type
     filterByParcelType(parcelType: string) {
       if (parcelType === "all") {
