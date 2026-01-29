@@ -42,14 +42,14 @@
           </a-button>
         </div>
 
-        <a-button
+        <!-- <a-button
           type="primary"
           class="export-button !text-white"
           @click="handleExport"
           :loading="exportStore.isExportLoading"
         >
           Export Excel
-        </a-button>
+        </a-button> -->
       </div>
     </a-card>
     <!-- COD Transactions Table -->
@@ -113,6 +113,7 @@
 import { onMounted, ref, watch } from "vue";
 import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
+import ViewTracking from "@/components/modals/TrackingView.vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 import { useExportStore } from "@/stores/useExportStore";
 import { useRouter } from "vue-router";
@@ -202,14 +203,14 @@ const debouncedSearch = debounce(async () => {
     }).then(() => inboundStore.filterByParcelType(parcelType.value));
   }
 }, 300);
-const handleExport = async () => {
-  await exportStore.exportExcel({
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-    status: "returned_processing",
-    query: "",
-  });
-};
+// const handleExport = async () => {
+//   await exportStore.exportExcel({
+//     startDate: formatDate(startDate.value),
+//     endDate: formatDate(endDate.value),
+//     status: "returned_processing",
+//     query: "",
+//   });
+// };
 const clearSearch = () => {
   startDate.value = <Dayjs>dayjs();
   endDate.value = <Dayjs>dayjs();
