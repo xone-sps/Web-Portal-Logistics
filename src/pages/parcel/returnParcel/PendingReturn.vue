@@ -109,7 +109,6 @@
     :tracking-events="trackingEvents"
   />
 </template>
-
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
@@ -223,7 +222,6 @@ const clearSearch = () => {
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
 };
-
 // Watch for parcelType changes and filter the data
 watch(parcelType, (newParcelType) => {
   inboundStore.filterByParcelType(newParcelType);
@@ -249,7 +247,6 @@ onMounted(async () => {
   color: #e00c16 !important; /* Custom active tab color */
   font-size: 15px !important;
 }
-
 :deep(.ant-tabs-ink-bar) {
   height: 3px !important; /* Thicker bottom border */
   background-color: #e00c16 !important; /* Custom red border */
