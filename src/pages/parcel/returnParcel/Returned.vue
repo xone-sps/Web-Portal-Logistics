@@ -113,12 +113,12 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
+import Pagination from "@/components/Pagination.vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 import { useExportStore } from "@/stores/useExportStore";
 import { useRouter } from "vue-router";
 import dayjs, { Dayjs } from "dayjs";
 import { debounce } from "lodash";
-import Pagination from "@/components/Pagination.vue";
 import { formatDate } from "@/utils/format";
 import { returnParcelColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
