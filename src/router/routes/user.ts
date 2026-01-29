@@ -39,8 +39,8 @@ const InboundDelivered = () => import("@/pages/parcel/inboundParcel/InboundDeliv
 // Return Parcel pages
 const IndexReturn = () => import("@/pages/parcel/returnParcel/ReturnIndex.vue");
 const PendingReturn = () => import("@/pages/parcel/returnParcel/PendingReturn.vue");
-const Returning = () => import("@/pages/parcel/returnParcel/Returning.vue");
-const ArrivedReturnOrigin = () => import("@/pages/parcel/returnParcel/ArrivedReturnOrigin.vue");
+// const Returning = () => import("@/pages/parcel/returnParcel/Returning.vue");
+// const ArrivedReturnOrigin = () => import("@/pages/parcel/returnParcel/ArrivedReturnOrigin.vue");
 const Returned = () => import("@/pages/parcel/returnParcel/Returned.vue");
 const ParcelDetail = () => import("@/pages/parcel/ParcelDetail.vue");
 
@@ -320,22 +320,22 @@ export const userRoutes: RouteRecordRaw[] = [
               description: "",
             },
           },
-          {
-            path: "returning", // ✅ Correct relative path
-            name: "returning",
-            component: Returning,
-            meta: { requiresAuth: true, title: "ກໍາລັງຕີກັບ", description: "" },
-          },
-          {
-            path: "arrived-origin", // ✅ Correct relative path
-            name: "arrived-origin-return",
-            component: ArrivedReturnOrigin,
-            meta: {
-              requiresAuth: true,
-              title: "ຕີກັບຮອດຕົ້ນທາງ",
-              description: "",
-            },
-          },
+          // {
+          //   path: "returning", // ✅ Correct relative path
+          //   name: "returning",
+          //   component: Returning,
+          //   meta: { requiresAuth: true, title: "ກໍາລັງຕີກັບ", description: "" },
+          // },
+          // {
+          //   path: "arrived-origin", // ✅ Correct relative path
+          //   name: "arrived-origin-return",
+          //   component: ArrivedReturnOrigin,
+          //   meta: {
+          //     requiresAuth: true,
+          //     title: "ຕີກັບຮອດຕົ້ນທາງ",
+          //     description: "",
+          //   },
+          // },
           {
             path: "returned", // ✅ Correct relative path
             name: "success-returned",

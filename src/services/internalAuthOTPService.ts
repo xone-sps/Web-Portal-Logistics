@@ -1,6 +1,6 @@
 import { AESCrypto } from '../utils/crypto';
 import { InternalOTPApi } from '../api/internalOTPApi';
-import { firebaseToken, getCurrentToken } from '../plugins/firebase';
+// import { firebaseToken, getCurrentToken } from '../plugins/firebase';
 import { getDeviceId } from '../utils/deviceInfo';
 import type {
   SendOTPRequestDto,
@@ -25,15 +25,15 @@ export class InternalAuthOTPService {
   async getFirebaseAppCheckToken(): Promise<string> {
     try {
       // First check if we already have a token
-      if (firebaseToken.value) {
-        return firebaseToken.value;
-      }
+      // if (firebaseToken.value) {
+      //   return firebaseToken.value;
+      // }
       
-      // Get real Firebase App Check token
-      const token = await getCurrentToken();
-      if (token) {
-        return token;
-      }
+      // // Get real Firebase App Check token
+      // const token = await getCurrentToken();
+      // if (token) {
+      //   return token;
+      // }
 
       throw new Error('Failed to get Firebase App Check token');
     } catch (error) {
