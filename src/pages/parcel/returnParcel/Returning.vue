@@ -59,7 +59,7 @@
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸທີ່ສຳເລັດ
             <span class="text-red-500">{{
-              inboundStore.inboundList.length
+              inboundStore.count
             }}</span>
           </p>
         </div>
@@ -88,6 +88,7 @@
       <a-table
         :columns="columns"
         :data-source="inboundStore.inboundList"
+        :loading="inboundStore.loading"
         :pagination="false"
         :locale="{ emptyText: $emptyText() }"
       >
@@ -127,7 +128,8 @@ const router = useRouter();
 const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
 const searchQuery = ref("");
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+// const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs());
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
@@ -201,12 +203,14 @@ const debouncedSearch = debounce(async () => {
     }).then(() => inboundStore.filterByParcelType(parcelType.value));
   }
 }, 300);
+
 const handleExport = async () => {
   await exportStore.exportExcel({
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
     status: "returned_processing",
     query: "",
+    exportType: "excel",
   });
 };
 const clearSearch = () => {
@@ -221,7 +225,12 @@ watch(parcelType, (newParcelType) => {
 });
 
 onMounted(async () => {
-  await inboundStore.fetchInboundData({
+      await inboundStore.fetchInboundDataReturnedCount({
+    status: "returned_processing",
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  });
+  await inboundStore.fetchInboundDataReturnedSuccess({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
