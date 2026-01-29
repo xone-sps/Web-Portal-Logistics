@@ -53,7 +53,7 @@ export default defineConfig({
     },
 
     // Source map for production debugging (optional)
-    sourcemap: false,
+    sourcemap: true,
 
     // Minification (using esbuild which is faster and built-in)
     minify: 'esbuild',
