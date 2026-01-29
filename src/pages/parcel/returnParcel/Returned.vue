@@ -43,7 +43,7 @@
         </div>
 
         <a-button
-          type="primary"
+          type="green"
           class="export-button !text-white"
           @click="handleExport"
           :loading="exportStore.isExportLoading"
@@ -57,9 +57,9 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸທີ່ສຳເລັດ
+            ຈໍານວນບິນຕີກັບສໍາເລັດ
             <span class="text-red-500">{{
-              inboundStore.inboundList.length
+              inboundStore.count
             }}</span>
           </p>
         </div>
@@ -88,6 +88,7 @@
       <a-table
         :columns="columns"
         :data-source="inboundStore.inboundList"
+        :loading="inboundStore.loading"
         :pagination="false"
         :locale="{ emptyText: $emptyText() }"
       >
@@ -127,7 +128,8 @@ const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
 const router = useRouter();
 const searchQuery = ref("");
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+// const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs());
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
@@ -185,6 +187,11 @@ const handlePaginate = (cursor: string) => {
 };
 const handleSearch = async () => {
   if (startDate.value !== null && endDate.value !== null) {
+      await inboundStore.fetchInboundDataReturnedCount({
+    status: "returned_success",
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  });
     await inboundStore.fetchInboundDataReturnedSuccess({
       status: "returned_success",
       query: searchQuery.value,
@@ -222,10 +229,15 @@ watch(parcelType, (newParcelType) => {
 });
 
 onMounted(async () => {
-  await inboundStore.fetchInboundDataReturnedSuccess({
+  await inboundStore.fetchInboundDataReturnedCount({
     status: "returned_success",
-    // startDate: formatDate(startDate.value),
-    // endDate: formatDate(endDate.value),
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  });
+    await inboundStore.fetchInboundDataReturnedSuccess({
+    status: "returned_success",
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
   });
   inboundStore.filterByParcelType(parcelType.value);
 });

@@ -12,6 +12,7 @@ export const useInboundParcelStore = defineStore("inboundStore", {
     trackingEvent: [] as any[],
     shipmentInfo: {},
     query: "",
+    count: 0,
     pagination: {
       nextPageUrl: null,
       prevPageUrl: null,
@@ -73,24 +74,24 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       status = "",
       cursor = "",
       query = "",
-      // startDate = "",
-      // endDate = "",
-      type = "receive",
+      startDate = "",
+      endDate = "",
+      // type = "receive",
       sort_order = "desc",
 
     } = {}) {
       this.loading = true;
       try {
         const params: Record<string, any> = {
-          type,
+          // type,
           q: query || this.query, // Use query if provided, otherwise use this.query
           status,
-          // start_date: formatDate(startDate),
-          // end_date: formatDate(endDate),
+          start_date: formatDate(startDate),
+          end_date: formatDate(endDate),
           use_cursor: true,
           cursor,
           limit: this.pagination.pageSize,
-          sort_order
+          sort_order,
         };
         const response = await api.get("v1/auth/users/me/shipments/orders", {
           params,
@@ -98,13 +99,53 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         if (response.data && !response.data.error) {
           const data = response.data;
           this.totalQty = data.per_page;
-          this.allInboundList = data.data.reverse(); // Store complete data
+          // this.allInboundList = data.data.reverse(); // Store complete data
+          this.allInboundList = data.data; // Store complete data
           this.inboundList = this.allInboundList; // Initially show all data
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
           this.pagination.totalItems = data.total_qty;
+        }
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+     async fetchInboundDataReturnedCount({
+      status = "",
+      cursor = "",
+      query = "",
+      startDate = "",
+      endDate = "",
+      // type = "receive",
+      sort_order = "desc",
+      is_only_count = true,
+
+    } = {}) {
+      this.loading = true;
+      try {
+        const params: Record<string, any> = {
+          // type,
+          q: query || this.query, // Use query if provided, otherwise use this.query
+          status,
+          start_date: formatDate(startDate),
+          end_date: formatDate(endDate),
+          use_cursor: true,
+          cursor,
+          limit: this.pagination.pageSize,
+          sort_order,
+          is_only_count,
+        };
+        const response = await api.get("v1/auth/users/me/shipments/orders", {
+          params,
+        });
+        if (response.data && !response.data.error) {
+          const data = response.data;
+          this.count = data.count;
         }
       } catch (error) {
         throw error;
@@ -140,3 +181,4 @@ export const useInboundParcelStore = defineStore("inboundStore", {
     },
   },
 });
+ 

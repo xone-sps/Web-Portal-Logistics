@@ -79,6 +79,13 @@ export const myParcelColumns = [
 
 // Columns for return parcel components
 export const returnParcelColumns = [
+  {
+    title: "ລຳດັບ",
+    key: "index",
+    width: "60px",
+    align: "center" as const,
+    customRender: ({ index }: { index: number }) => index + 1,
+  },
   { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
   {
     title: "ປະເພດພັດສະດຸ",
@@ -115,6 +122,19 @@ export const returnParcelColumns = [
       return `${record.end_branch?.name || ""} (${
         record.end_branch?.tel || ""
       })`;
+    },
+  },
+  {
+    title: "ມື້ສ້າງບິນ",
+    dataIndex: "created_at",
+    key: "created_at",
+    customRender: ({ text }: { text: string }) => {
+      if (!text) return "";
+      const date = new Date(text);
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      return `${day}-${month}-${year}`;
     },
   },
   {

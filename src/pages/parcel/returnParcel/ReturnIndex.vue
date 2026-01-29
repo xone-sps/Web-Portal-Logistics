@@ -1,9 +1,9 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange" class="custom-tab">
-      <a-tab-pane key="pending" tab="ຮອດກໍານົດຕີກັບ"/>
-      <a-tab-pane key="returning" tab="ກໍາລັງຕີກັບ"/>
-      <a-tab-pane key="arrived-origin" tab="ຕີກັບຮອດຕົ້ນທາງ"/>
+      <a-tab-pane key="pending" tab="ຕີກັບ"/>
+      <!-- <a-tab-pane key="returning" tab="ກໍາລັງຕີກັບ"/>
+      <a-tab-pane key="arrived-origin" tab="ຕີກັບຮອດຕົ້ນທາງ"/> -->
       <a-tab-pane key="returned" tab="ພັດສະດຸຕີກັບສໍາເລັດ"/>
     </a-tabs>
     <!-- Dynamic Content Based on Router -->
@@ -17,7 +17,7 @@ import {useRoute, useRouter} from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
-const tabMapping = ["pending", "returning", "arrived-origin", "returned"];
+const tabMapping = ["pending", "returned"];
 
 const getActiveTab = (path: string) => {
   return tabMapping.find((tab) => path.includes(tab)) || "";
