@@ -53,11 +53,16 @@ export default defineConfig({
     },
 
     // Source map for production debugging (optional)
-    sourcemap: true,
+    sourcemap: false,
 
     // Minification (using esbuild which is faster and built-in)
     minify: 'esbuild',
     target: 'es2015',
+  },
+
+  // esbuild options for proper unicode handling
+  esbuild: {
+    charset: 'utf8',
   },
 
   // Development server optimizations

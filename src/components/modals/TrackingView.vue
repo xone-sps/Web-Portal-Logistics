@@ -252,9 +252,9 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else class="p-6 text-center">
+    <!-- <div v-else class="p-6 text-center">
       <p class="text-gray-500">ບໍ່ມີຂໍ້ມູນພັດສະດຸ</p>
-    </div>
+    </div> -->
 
     <!-- Footer -->
     <!-- <template #footer>
