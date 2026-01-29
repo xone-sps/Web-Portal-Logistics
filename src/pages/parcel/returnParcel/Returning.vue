@@ -114,6 +114,7 @@
 import { onMounted, ref, watch } from "vue";
 import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
+import ViewTracking from "@/components/modals/TrackingView.vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
 import { useExportStore } from "@/stores/useExportStore";
 import { useRouter } from "vue-router";

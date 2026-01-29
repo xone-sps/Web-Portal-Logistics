@@ -119,6 +119,7 @@ import { useRouter } from "vue-router";
 import dayjs, { Dayjs } from "dayjs";
 import { debounce } from "lodash";
 import Pagination from "@/components/Pagination.vue";
+import ViewTracking from "@/components/modals/TrackingView.vue";
 import { formatDate } from "@/utils/format";
 import { returnParcelColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
