@@ -17,7 +17,7 @@ import {useRoute, useRouter} from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
-const tabMapping = ["pending", "returned"];
+const tabMapping = ["pending","returned"];
 
 const getActiveTab = (path: string) => {
   return tabMapping.find((tab) => path.includes(tab)) || "";
