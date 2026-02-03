@@ -80,19 +80,24 @@
       </div>
 
       <!-- Table -->
-      <a-table 
-        :columns="columns" 
-        :data-source="issueParcels" 
+      <a-table
+        :columns="columns"
+        :data-source="issueParcels"
         :pagination="false"
         :loading="loading"
         row-key="id"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Display row index -->
+          <template v-if="column.key === 'index'">
+            {{ index + 1 }}
+          </template>
+
           <!-- Display formatted date -->
           <template v-if="column.key === 'created_at'">
             {{ formatDate(record.created_at) }}
           </template>
-          
+
           <!-- Display shipment number -->
           <template v-if="column.key === 'shipment_number'">
             {{ record.shipment?.shipment_number || 'N/A' }}
@@ -133,9 +138,9 @@
 
           <!-- Action buttons -->
           <template v-if="column.key === 'action'">
-            <a-button type="link" @click="viewIssueDetail(record.id)" :loading="detailLoading">
+            <!-- <a-button type="link" @click="viewIssueDetail(record.id)" :loading="detailLoading">
               <EyeOutlined class="text-blue-500 text-xl cursor-pointer" />
-            </a-button>
+            </a-button> -->
             <a-popconfirm
               title="ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບ?"
               ok-text="ແມ່ນ"
@@ -641,8 +646,7 @@ const getMyIssueParcelByID = async (
 };
 
 const columns = [
-  // { title: "ລຳດັບ", dataIndex: "id", key: "id", width: 80 },
-  { title: "ເລກບິນ", key: "shipment_number", width: 150 },
+  { title: "ລໍາດັບ", key: "index", width: 80 },
   { title: "ປະເພດບັນຫາ", dataIndex: "type_name", key: "type_name", width: 150 },
   { title: "ສະຖານະ", key: "status_name", width: 120 },
   { title: "ຊື່ລູກຄ້າ", key: "customer_name", width: 150 },
