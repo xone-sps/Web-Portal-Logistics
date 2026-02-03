@@ -13,10 +13,32 @@
         <!-- Buttons and Date Picker aligned to the end -->
         <div class="flex gap-2 ml-auto">
           <p class="text-gray-600 !my-auto text-lg mr-4">ສະຖິຕິພາບລວມ</p>
-          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2" @click="setDateRange(7)">7 ມື້</a-button>
-          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2" @click="setLastMonth()">1 ເດືອນ</a-button>
-          <a-button type="default" class="!bg-gray-200 !text-black rounded-md px-4 py-2" @click="setLatest()">ລ່າສຸດ</a-button>
+          <a-button
+            type="default"
+            :class="activeButton === 'month' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
+            @click="setLastMonth()">
+            1 ເດືອນ
+          </a-button>
+          <a-button
+            type="default"
+            :class="activeButton === '7days' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
+            @click="setDateRange(7)">
+            7 ມື້
+          </a-button>
+          <a-button
+            type="default"
+            :class="activeButton === 'latest' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
+            @click="setLatest()">
+            ລ່າສຸດ
+          </a-button>
           <a-range-picker v-model:value="date" class="w-72"/>
+              <a-button
+            type="primary"
+            class="search-button !text-white !mr-4 !bg-blue-500"
+            @click="handdleSearch"
+          >
+            ຄົ້ນຫາ
+          </a-button>
         </div>
       </div>
 
@@ -25,7 +47,7 @@
         <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ <span class="text-red-600">({{ totalInbound || 0}}) </span></span>
+              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ <span class="text-red-600">({{ formatNumber(totalInbound) || 0}}) </span></span>
               <a @click="inboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
               </a>
@@ -34,18 +56,18 @@
           <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.in_bound.processing.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.processing.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.in_bound.arrived_destination.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.in_bound.arrived_destination.total_freight || 0) }}</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.arrived_destination.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.arrived_destination.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.in_bound.success.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.in_bound.success.total_freight || 0) }}</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.success.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.success.total_freight || 0) }}</p>
             </div>
           </div>
         </a-card>
@@ -53,7 +75,7 @@
         <a-card class="p-4" :loading="loading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸອອກ <span class="text-red-600">({{ totalOutbound || 0}}) </span></span>
+              <span class="font-semibold text-lg">ພັດສະດຸອອກ <span class="text-red-600">({{ formatNumber(totalOutbound) || 0}}) </span></span>
               <a @click="outboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
               </a>
@@ -63,18 +85,18 @@
           <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.out_bound.processing.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}</p>
+              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.processing.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.out_bound.arrived_destination.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.out_bound.arrived_destination.total_freight || 0) }}</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.arrived_destination.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.arrived_destination.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.out_bound.success.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.out_bound.success.total_freight || 0) }}</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.success.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.success.total_freight || 0) }}</p>
             </div>
           </div>
         </a-card>
@@ -83,7 +105,7 @@
             <div class="flex justify-between items-center">
                    <div>
                      <!-- <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/> -->
-              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ <span class="text-red-600">({{ totalReject || 0}}) </span></span>
+              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ <span class="text-red-600">({{formatNumber(totalReject) || 0}}) </span></span>
                    </div>
               <a @click="returnParcel" class="text-red-500 text-lg flex items-center gap-1">
                 <EyeOutlined />
@@ -93,18 +115,18 @@
           <div class="flex justify-between text-md">
             <div>
               <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
-              <p class="text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.reject.processing.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}</p>
+              <p class="text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.processing.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຮອດຕົ້ນທາງ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.reject.arrived_origin.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.reject.arrived_origin.total_freight || 0) }}</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.arrived_origin.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.arrived_origin.total_freight || 0) }}</p>
             </div>
             <div>
               <p class="text-gray-600">ຕີກັບສໍາເລັດ</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ shippingData?.reject.success.qty || 0 }}</p>
-              <p class="text-xs text-red-600">{{ formatCurrency(shippingData?.reject.success.total_freight || 0) }}</p>
+              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.success.qty) || 0 }}</p>
+              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.success.total_freight || 0) }}</p>
             </div>
           </div>
         </a-card>
@@ -152,6 +174,7 @@ import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemand
 import box_fill from "@/assets/icons/box-fill.svg";
 
 const date = ref<RangeValue>([dayjs().subtract(7, 'day'), dayjs()]);
+const activeButton = ref<'month' | '7days' | 'latest' | null>('7days');
 const modalStore = useModalStore();
 const router = useRouter();
 const codStore = useCodStore();
@@ -165,6 +188,9 @@ const loading = ref(false);
 // Format currency helper function
 const formatCurrency = (amount: number): string => {
   return `${amount.toLocaleString()} LAK`;
+};
+const formatNumber = (amount: number | null | undefined): string => {
+  return `${amount?.toLocaleString() || 0}`;
 };
 
 // Computed formatted dates
@@ -208,7 +234,6 @@ const fetchCodPendingData = async () => {
     
     sumPendingCodData.value = totalPriceSum;
     pendingCodCount.value = dataArray.length;
-    console.log('Pending COD - Total Price Sum:', totalPriceSum, 'Invoice Count:', dataArray.length);
   } catch (error) {
     console.error('Failed to fetch pending COD data:', error);
   } finally {
@@ -235,7 +260,6 @@ const fetchCodSuccessData = async () => {
     
     successCodData.value = totalPriceSum;
     successCodCount.value = dataArray.length;
-    console.log('Success COD - Total Price Sum:', totalPriceSum, 'Invoice Count:', dataArray.length);
   } catch (error) {
     console.error('Failed to fetch success COD data:', error);
   } finally {
@@ -245,23 +269,62 @@ const fetchCodSuccessData = async () => {
 
 // Quick date range setters
 const setDateRange = (days: number) => {
-  date.value = [dayjs().subtract(days, 'day'), dayjs()];
+  date.value = [dayjs().subtract(7, 'day'), dayjs()];
+  activeButton.value = '7days';
 };
 
 const setLastMonth = () => {
   date.value = [dayjs().subtract(1, 'month'), dayjs()];
+  activeButton.value = 'month';
 };
 
 const setLatest = () => {
-  date.value = [dayjs().subtract(7, 'day'), dayjs()];
+  date.value = [dayjs().subtract(1, 'day'), dayjs()];
+  activeButton.value = 'latest';
 };
 
-// Watch for date changes
-watch(date, () => {
+const handdleSearch = () => {
   fetchShippingData();
   fetchCodPendingData();
   fetchCodSuccessData();
   codStore.fetchCodData();
+};
+
+// Watch for manual date picker changes to clear active button
+watch(date, () => {
+  // Check if the current date matches any preset range
+  const now = dayjs();
+  const start = date.value[0];
+  const end = date.value[1];
+
+  if (!start || !end) {
+    activeButton.value = null;
+    return;
+  }
+
+  // Check if it matches 7 days
+  const sevenDaysAgo = now.subtract(7, 'day');
+  if (start.isSame(sevenDaysAgo, 'day') && end.isSame(now, 'day')) {
+    activeButton.value = '7days';
+    return;
+  }
+
+  // Check if it matches 1 month
+  const oneMonthAgo = now.subtract(1, 'month');
+  if (start.isSame(oneMonthAgo, 'day') && end.isSame(now, 'day')) {
+    activeButton.value = 'month';
+    return;
+  }
+
+  // Check if it matches latest (1 day)
+  const oneDayAgo = now.subtract(1, 'day');
+  if (start.isSame(oneDayAgo, 'day') && end.isSame(now, 'day')) {
+    activeButton.value = 'latest';
+    return;
+  }
+
+  // Custom range - no button should be active
+  activeButton.value = null;
 }, { deep: true });
 
 const openCODModal = () => {
@@ -322,12 +385,10 @@ const totalReject = computed(() => {
 });
 
 onMounted(async () => {
-  await fetchShippingData();
   await fetchCodPendingData();
   await fetchCodSuccessData();
   await codStore.fetchCodData();
-  
-  console.log(codStore.codList);
+    await fetchShippingData();
 });
 </script>
 
