@@ -165,6 +165,7 @@ import {onMounted, ref, watch, computed} from 'vue';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 import { EyeOutlined } from '@ant-design/icons-vue';
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 type RangeValue = [Dayjs, Dayjs];
 import cover from "@/assets/images/dashboard-cover.png";
 // import cover from '@/assets/images/census-cover.jpg';
@@ -172,6 +173,9 @@ import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
 import box_fill from "@/assets/icons/box-fill.svg";
+
+// SEO Configuration for Dashboard page
+useSeo(pageSeoConfig.dashboard);
 
 const date = ref<RangeValue>([dayjs().subtract(7, 'day'), dayjs()]);
 const activeButton = ref<'month' | '7days' | 'latest' | null>('7days');

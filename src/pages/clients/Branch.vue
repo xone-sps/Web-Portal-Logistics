@@ -138,8 +138,12 @@
 import { ref, onMounted, watch } from 'vue';
 import { api } from '@/plugins/axios';
 import { message } from "ant-design-vue";
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import Breadcrumb from "@/components/breadcrumb.vue";
 import SkeletonSearchBranch from '@/components/SkeletonSearchBranch.vue';
+
+// SEO Configuration for Branch page
+useSeo(pageSeoConfig.branch);
 
 const emit = defineEmits(['change', 'selectedStartBranch'])
 const props = defineProps(['excelSearch'])

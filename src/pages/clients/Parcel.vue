@@ -2,11 +2,15 @@
 import { ref, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useTracking } from "@/composables/useTracking";
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import {
   UnorderedListOutlined,
   CloseCircleFilled,
 } from "@ant-design/icons-vue";
 import Breadcrumb from "@/components/breadcrumb.vue";
+
+// SEO Configuration for Parcel tracking page
+useSeo(pageSeoConfig.parcel);
 
 interface Parcel {
   status: string;
