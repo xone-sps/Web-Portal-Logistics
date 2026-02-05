@@ -6,7 +6,7 @@
 export const APP_CONFIG = {
   name: 'HAL Express',
   version: '1.0.0',
-  description: 'HAL Express Logistics Portal',
+  description: 'HAL Express, ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວຍ',
 
   // Google Analytics
   analytics: {
