@@ -200,6 +200,7 @@
 import {ref, inject, onMounted} from "vue";
 import {LockOutlined, PhoneOutlined} from "@ant-design/icons-vue";
 import { useOTP } from '@/composables/useOTP';
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import brandImage from "@/assets/images/brandImage.jpg";
 // import brandImage from "@/assets/images/banner.jpg";
 import logo from "@/assets/images/logo.png";
@@ -209,6 +210,9 @@ import {useRouter, useRoute} from "vue-router";
 import {Form} from 'ant-design-vue';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { api } from '@/plugins/axios';
+
+// SEO Configuration for Register page
+useSeo(pageSeoConfig.register);
 
 const { sendOTP, verifyOTP, currentStep, isLoading: otpLoading, error: otpError } = useOTP();
 const notification = inject('notification') as ReturnType<typeof useNotificationStore>;

@@ -34,8 +34,12 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import Breadcrumb from "@/components/breadcrumb.vue";
 import { TagsOutlined, NotificationOutlined } from "@ant-design/icons-vue";
+
+// SEO Configuration for News page
+useSeo(pageSeoConfig.news);
 
 const route = useRoute();
 const router = useRouter();

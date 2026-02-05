@@ -232,7 +232,11 @@
 </template>
 
 <script setup lang="ts">
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import Breadcrumb from "@/components/breadcrumb.vue";
+
+// SEO Configuration for About Us page
+useSeo(pageSeoConfig.aboutUs);
 </script>
 
 <style scoped>

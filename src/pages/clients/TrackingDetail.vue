@@ -3,12 +3,16 @@ import { watchEffect, computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
 import { useTracking } from "@/composables/useTracking";
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import Breadcrumb from "@/components/breadcrumb.vue";
 import {
   CopyOutlined,
   WhatsAppOutlined,
   LinkOutlined,
 } from "@ant-design/icons-vue";
+
+// SEO Configuration for Parcel Detail page
+useSeo(pageSeoConfig.parcelDetail);
 
 // Type definitions
 interface TrackingEvent {

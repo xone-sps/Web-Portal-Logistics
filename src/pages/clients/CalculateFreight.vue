@@ -147,8 +147,12 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { ArrowRightOutlined, ArrowDownOutlined } from "@ant-design/icons-vue";
 import { Form, message } from 'ant-design-vue';
 import { api } from '@/plugins/axios';
+import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import ParcelBoxIcon from '@/assets/icons/parcel_box.png';
 import Breadcrumb from "@/components/breadcrumb.vue";
+
+// SEO Configuration for Calculate Freight page
+useSeo(pageSeoConfig.calculateFreight);
 const loading = ref(false);
 const formRef = ref<InstanceType<typeof Form> | null>(null);
 const showResult = ref(false);
