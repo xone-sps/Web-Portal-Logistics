@@ -37,6 +37,7 @@
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
+            <ClearOutlined class="!mr-1" />
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
@@ -85,6 +86,7 @@
         :data-source="issueParcels"
         :pagination="false"
         :loading="loading"
+        :scroll="{ x: 1200 }"
         row-key="id"
       >
         <template #bodyCell="{ column, record, index }">
@@ -364,7 +366,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { DeleteOutlined, PlusOutlined, EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
+import { DeleteOutlined, PlusOutlined, EyeOutlined, SearchOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { api } from '@/plugins/axios';
 import Pagination from "@/components/Pagination.vue";
 import { debounce } from "lodash";
@@ -375,7 +377,7 @@ import { message } from "ant-design-vue";
 
 
 // Reactive state
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const status = ref(""); // Empty string for "all"
 const searchQuery = ref("");

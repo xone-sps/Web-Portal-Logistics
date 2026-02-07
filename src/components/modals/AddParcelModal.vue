@@ -372,7 +372,7 @@ const insuranceValue = ref(false);
 const isReceiverInfoSaved = ref(false);
 const formRef = ref();
 const rules = ref(validationRules);
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const emit = defineEmits(["update:modelValue", "confirm"]);
 

@@ -17,12 +17,12 @@
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
-            <!-- <DeleteOutlined class="!mr-1" /> -->
+            <ClearOutlined class="!mr-1" />
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
 
-        <a-button type="primary" class="export-button !text-white" @click="handleExport"
+        <a-button class="export-button bg-green !text-white" @click="handleExport"
           :loading="exportStore.isExportLoading">
           Export Excel
         </a-button>
@@ -34,9 +34,9 @@
         <div>
           <p class="text-lg font-semibold">
             ຈໍານວນລາຍການ
-            <span class="text-red-500">{{
+            <!-- <span class="text-red-500">{{
               outboundStore.outboundList?.length
-              }}</span>
+              }}</span> -->
           </p>
           <div style="margin-bottom: 6px">
             <!-- <a-button type="primary" :disabled="!hasSelected" :loading="state.loading" @click="handlePrint"
@@ -47,7 +47,7 @@
             <a-button type="primary" :disabled="!hasSelected" :loading="isExporting" @click="handleExportPDF"
               class="!mr-2 !bg-blue-500 !text-white"> 
               <FilePdfOutlined class="!mr-1 !ml-1" />
-              ບັນທຶກບິນ
+              Export ບິນ
             </a-button>
             <span style="margin-left: 8px">
               <template v-if="hasSelected">
@@ -59,7 +59,7 @@
 
 
         <div class="flex items-center gap-4">
-          <Pagination :pagination="outboundStore.pagination" @paginate="handlePaginate" />
+          <Pagination :pagination="outboundStore.pagination" @paginate="handlePaginate" @pageSizeChange="handlePageSizeChange" />
           <!-- Search Input -->
           <div class="relative w-90">
             <a-input-search v-model:value="searchQuery" @keydown.enter="debouncedSearch" placeholder="Search"
@@ -77,11 +77,15 @@
 
       </div>
       <a-table :columns="columns" :data-source="outboundStore.outboundList" :pagination="false"
-        :loading="outboundStore.loading" :locale="{ emptyText: $emptyText() }" rowKey="id" :row-selection="{
+        :loading="outboundStore.loading" :locale="{ emptyText: $emptyText() }" rowKey="id" :scroll="{ x: 1500 }" :row-selection="{
           selectedRowKeys: state.selectedRowKeys,
           onChange: onSelectChange,
         }">
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (outboundStore.pagination.currentPage - 1) * outboundStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'start_branch'">
             <div class="flex items-center">
@@ -122,7 +126,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, reactive, watch, nextTick } from "vue";
-import { EyeOutlined, SearchOutlined, FilePdfOutlined, WhatsAppOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, SearchOutlined, FilePdfOutlined, WhatsAppOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import type { Dayjs } from "dayjs";
 import { useVueToPrint } from "vue-to-print";
@@ -133,7 +137,7 @@ import Pagination from "@/components/Pagination.vue";
 import dayjs from "dayjs";
 import { debounce } from "lodash";
 import { formatDate } from "@/utils/format";
-import { outboundStatusColumns } from "@/utils/tableColumns";
+import { outboundProcessingColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 import SaveBill from "@/components/PrintBill.vue";
@@ -144,12 +148,12 @@ const billId = ref("");
 
 const outboundStore = useOutboundParcelStore();
 const exportStore = useExportStore();
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
 type Key = string | number;
-const columns = outboundStatusColumns;
+const columns = outboundProcessingColumns;
 const parcelType = ref("all");
 const state = reactive<{
   selectedRowKeys: Key[];
@@ -284,10 +288,27 @@ const handleExport = async () => {
     exportType: "",
   });
 };
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    outboundStore.pagination.currentPage++;
+  } else if (direction === 'prev') {
+    outboundStore.pagination.currentPage = Math.max(1, outboundStore.pagination.currentPage - 1);
+  }
   outboundStore.fetchOutboundData({
     status: "processing",
     cursor: cursor,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  }).then(() => {
+    outboundStore.filterByParcelType(parcelType.value);
+  });
+};
+
+const handlePageSizeChange = (newSize: number) => {
+  outboundStore.pagination.pageSize = newSize;
+  outboundStore.pagination.currentPage = 1;
+  outboundStore.fetchOutboundData({
+    status: "processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => {

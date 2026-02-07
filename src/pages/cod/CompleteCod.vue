@@ -12,6 +12,7 @@
           <Pagination
             :pagination="codStore.pagination"
             @paginate="handlePaginate"
+            @pageSizeChange="handlePageSizeChange"
           />
         </div>
 
@@ -55,15 +56,23 @@
               <!-- Clear Button -->
               <a-button
                 type="primary"
-                class="clear-button"
+                class="clear-button !mr-4"
                 @click="codStore.clearSearch"
               >
+                <ClearOutlined class="!mr-1" />
                 ລົບການຄົ້ນຫາ
               </a-button>
+              <!-- Export Button with Progress -->
+              <a-button
+                type="primary"
+                class="!bg-green-600 !text-white"
+                @click="exportAllCod"
+                :loading="exportStore.isExportLoading"
+              >
+                <FileExcelOutlined v-if="!exportStore.isExportLoading" class="!mr-1" />
+                {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}%` : 'Export Excel' }}
+              </a-button>
             </div>
-            <!--            <a-button type="primary" class="export-button !text-white" @click="exportExcel">-->
-            <!--              Export Excel-->
-            <!--            </a-button>-->
           </div>
           <!-- Search Input -->
           <!--          <div class="relative w-80">-->
@@ -82,8 +91,13 @@
         :data-source="codStore.codListStatus"
         :pagination="false"
         :loading="codStore.loading"
+        :scroll="{ x: 1200 }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (codStore.pagination.currentPage - 1) * codStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="handleViewDetails(record.id)">
@@ -106,7 +120,7 @@
 import { onMounted, ref, reactive } from "vue";
 import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
-import { EyeOutlined, FileExcelOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, FileExcelOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { useCodStore } from "@/stores/cod/codStore";
 import { completeCodColumns } from "@/utils/tableColumns";
@@ -140,7 +154,7 @@ const handleExport = async (id: string): Promise<void> => {
   try {
     // Set loading state for this specific row
     loadingStates[id] = true;
-    
+
     await exportStore.exportCod({
       startDate: codStore.startDate,
       endDate: codStore.endDate,
@@ -154,13 +168,38 @@ const handleExport = async (id: string): Promise<void> => {
   }
 };
 
+// Export all COD data with progress
+const exportAllCod = async (): Promise<void> => {
+  try {
+    await exportStore.exportCod({
+      startDate: codStore.startDate,
+      endDate: codStore.endDate,
+      status: "success",
+    });
+  } catch (error) {
+    console.error("Export COD error:", error);
+  }
+};
+
 const searching = () => {
   codStore.fetchCodStatusData({ status: "success" });
 };
 
 // ✅ Handle Page Change with Cursor
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    codStore.pagination.currentPage++;
+  } else if (direction === 'prev') {
+    codStore.pagination.currentPage = Math.max(1, codStore.pagination.currentPage - 1);
+  }
   codStore.fetchCodStatusData({ cursor: cursor, status: "success" });
+};
+
+// Handle page size change
+const handlePageSizeChange = (newSize: number) => {
+  codStore.pagination.pageSize = newSize;
+  codStore.pagination.currentPage = 1;
+  codStore.fetchCodStatusData({ status: "success" });
 };
 
 // ✅ Force refresh data when component mounts

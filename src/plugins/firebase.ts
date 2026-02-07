@@ -2,7 +2,7 @@ import { type Ref, ref } from 'vue'
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { getAuth, GoogleAuthProvider, signInWithPopup, getIdToken, } from "firebase/auth";
-import { initializeAppCheck, ReCaptchaV3Provider, getToken } from "firebase/app-check";
+// import { initializeAppCheck, ReCaptchaV3Provider, getToken } from "firebase/app-check";
 
 // Firebase Web Configuration (Different from Mobile App keys)
 const FIREBASE_WEB_CONFIG = {
@@ -20,12 +20,11 @@ const app = initializeApp(FIREBASE_WEB_CONFIG);
 const analytics = getAnalytics(app);
 const auth = getAuth(app);
 
-// Initialize App Check with reCAPTCHA v3
-// Note: You'll need to replace 'your-recaptcha-site-key' with your actual key
-const appCheck = initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider('6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'), // This is a test key, replace with your real key
-  isTokenAutoRefreshEnabled: true
-});
+// Initialize App Check with reCAPTCHA v3 - DISABLED due to 403 error
+// const appCheck = initializeAppCheck(app, {
+//   provider: new ReCaptchaV3Provider('6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'),
+//   isTokenAutoRefreshEnabled: true
+// });
 
 // Check if Firebase config is available
 const FIREBASE_CONFIGURED = true; // ✅ Set to true - real Firebase web config is now available
@@ -80,45 +79,34 @@ const generateMockToken = () => {
 // Get current token (real Firebase implementation)
 const getCurrentToken = async (): Promise<string> => {
   try {
-    // For OTP flow, we need App Check tokens, not ID tokens
-    // App Check works without user authentication
-    const appCheckToken = await getAppCheckToken();
-    if (appCheckToken) {
-      firebaseToken.value = appCheckToken;
-      localStorage.setItem('firebase_token', appCheckToken);
-      return appCheckToken;
-    }
-    
-    // Fallback: If user is authenticated, get ID token
+    // If user is authenticated, get ID token
     if (FIREBASE_CONFIGURED && currentUser.value) {
       const idToken = await getIdToken(currentUser.value, true);
       firebaseToken.value = idToken;
       localStorage.setItem('firebase_token', idToken);
       return idToken;
     }
-    
+
     throw new Error('No Firebase token available');
   } catch (error) {
     console.error('❌ Firebase token error:', error);
-    throw error; // Don't fall back to mock - let the error surface
+    throw error;
   }
 }
 
-// Get App Check token (for unauthenticated requests like OTP)
-const getAppCheckToken = async (): Promise<string | null> => {
-  try {
-    if (!FIREBASE_CONFIGURED) {
-      throw new Error('Firebase not configured');
-    }
-    
-    // Get App Check token (doesn't require user authentication)
-    const appCheckTokenResult = await getToken(appCheck);
-    return appCheckTokenResult.token;
-  } catch (error) {
-    console.error('❌ App Check token error:', error);
-    return null;
-  }
-}
+// Get App Check token - DISABLED
+// const getAppCheckToken = async (): Promise<string | null> => {
+//   try {
+//     if (!FIREBASE_CONFIGURED) {
+//       throw new Error('Firebase not configured');
+//     }
+//     const appCheckTokenResult = await getToken(appCheck);
+//     return appCheckTokenResult.token;
+//   } catch (error) {
+//     console.error('❌ App Check token error:', error);
+//     return null;
+//   }
+// }
 
 // Google Sign In (real Firebase implementation)
 const signInWithGoogle = async () => {

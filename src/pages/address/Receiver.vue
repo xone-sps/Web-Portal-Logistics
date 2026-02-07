@@ -32,11 +32,12 @@
       </div>
 
       <!-- Table -->
-      <a-table 
-        :columns="columns" 
-        :data-source="receiverStore.receivers" 
+      <a-table
+        :columns="columns"
+        :data-source="receiverStore.receivers"
         :pagination="false"
         :loading="receiverStore.loading"
+        :scroll="{ x: 1000 }"
         row-key="id"
       >
         <template #bodyCell="{ column, record }">

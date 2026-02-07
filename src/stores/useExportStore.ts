@@ -10,6 +10,7 @@ export const useExportStore = defineStore("export", {
     isExportLoading: false,
     isExportTemplate: false,
     isImportLoading: false,
+    exportProgress: 0, // Progress percentage 0-100
   }),
 
   actions: {
@@ -57,6 +58,7 @@ export const useExportStore = defineStore("export", {
           body,
           {
             responseType: "blob", // Important for binary files
+            timeout: 300000, // 5 minutes timeout for large exports
             headers: {
               "Content-Type": "application/json",
               Accept:
@@ -144,62 +146,86 @@ export const useExportStore = defineStore("export", {
       }
     },
 
-    async exportCod({ startDate, endDate, status }: { startDate: string; endDate: string; status: string }) {
+    async exportCod({ startDate, endDate, status }: { startDate?: any; endDate?: any; status: string }) {
       if (this.isExportLoading) return;
       try {
         this.isExportLoading = true;
+        this.exportProgress = 0;
 
-        let body;
-        if (status === "summary") {
-          body = {
-            download: true,
-            formData: false,
-          };
-        } else {
-          body = {
-            download: true,
-            formData: false,
-            // start_date: formatDate(startDate),
-            // end_date: formatDate(endDate),
-            status: status,
-          };
+        let body: Record<string, any> = {
+          download: true,
+          formData: false,
+        };
+
+        // Add status for non-summary requests
+        if (status !== "summary") {
+          body.status = status;
         }
 
-        const finename =
-          status === "pending" ? "ສະຫຼຸບຍອດລໍຖ້າການໂອນ" : 
-          status === "summary" ? "ສະຫຼຸບຍອດ" : 
-          status === "success" ? "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ" : 
+        // Format dates - handle both Dayjs objects and strings
+        const formattedStartDate = startDate ? dayjs(startDate).format("YYYY-MM-DD") : "";
+        const formattedEndDate = endDate ? dayjs(endDate).format("YYYY-MM-DD") : "";
+
+        // Add date filters if provided
+        if (formattedStartDate) {
+          body.start_date = formattedStartDate;
+        }
+        if (formattedEndDate) {
+          body.end_date = formattedEndDate;
+        }
+
+        const statusName =
+          status === "pending" ? "ສະຫຼຸບຍອດລໍຖ້າການໂອນ" :
+          status === "summary" ? "ສະຫຼຸບຍອດ" :
+          status === "success" ? "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ" :
           "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ";
-        
+
+        // Format dates for filename (DD-MM-YYYY format)
+        const fromDate = startDate ? dayjs(startDate).format("DD-MM-YYYY") : "";
+        const toDate = endDate ? dayjs(endDate).format("DD-MM-YYYY") : "";
+        const dateRange = fromDate && toDate ? `_${fromDate}_ຫາ_${toDate}` : "";
+        const filename = `${statusName}${dateRange}`;
+
         // ✅ Fix headers and responseType to handle Excel binary data correctly
         const res = await api.post("cod/owner/list/export/list", body, {
-          responseType: "blob", // Important for binary files
+          responseType: "blob",
+          timeout: 300000, // 5 minutes timeout for large exports
           headers: {
             "Content-Type": "application/json",
             Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           },
+          onDownloadProgress: (progressEvent) => {
+            if (progressEvent.total) {
+              this.exportProgress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            } else {
+              // If total is not available, show indeterminate progress
+              this.exportProgress = Math.min(this.exportProgress + 10, 90);
+            }
+          },
         });
-        
+
         if (res && res.data) {
+          this.exportProgress = 100;
+
           // Create blob with correct Excel MIME type
-          const blob = new Blob([res.data], { 
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" 
+          const blob = new Blob([res.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           });
-          
+
           // Create a link element
           const link = document.createElement("a");
           const url = URL.createObjectURL(blob);
           link.href = url;
-          link.download = `${finename}-cod.xlsx`;
-          
+          link.download = `${filename}-cod.xlsx`;
+
           // Append to document temporarily and trigger download
           document.body.appendChild(link);
           link.click();
-          
+
           // Clean up immediately
           document.body.removeChild(link);
           URL.revokeObjectURL(url);
-          
+
           message.success("ດາວໂຫລດສຳເລັດ");
         }
       } catch (error) {
@@ -207,6 +233,7 @@ export const useExportStore = defineStore("export", {
         throw error;
       } finally {
         this.isExportLoading = false;
+        this.exportProgress = 0;
       }
     },
 

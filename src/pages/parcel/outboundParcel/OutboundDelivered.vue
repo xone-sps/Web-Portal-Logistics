@@ -36,13 +36,13 @@
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
+            <ClearOutlined class="!mr-1" />
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
 
         <a-button
-          type="primary"
-          class="export-button !text-white"
+          class="export-button !text-white bg-green"
           @click="handleExport"
           :loading="exportStore.isExportLoading"
         >
@@ -55,10 +55,10 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸທີ່ສຳເລັດ
-            <span class="text-red-500">{{
+            ລາຍການພັດສະດຸ
+            <!-- <span class="text-red-500">{{
               outboundStore.outboundList?.length
-            }}</span>
+            }}</span> -->
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -68,6 +68,7 @@
           <Pagination
             :pagination="outboundStore.pagination"
             @paginate="handlePaginate"
+            @pageSizeChange="handlePageSizeChange"
           />
           <div class="relative w-90">
             <a-input-search
@@ -91,8 +92,13 @@
         :pagination="false"
         :loading="outboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
+        :scroll="{ x: 1500 }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (outboundStore.pagination.currentPage - 1) * outboundStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'start_branch'">
             <div class="flex items-center">
@@ -129,7 +135,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, watch } from "vue";
-import { EyeOutlined,SearchOutlined,WhatsAppOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, SearchOutlined, WhatsAppOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useModalStore } from "@/stores/useModalStore";
@@ -146,7 +152,7 @@ import { notification } from "ant-design-vue";
 const exportStore = useExportStore();
 const searchQuery = ref("");
 const modalStore = useModalStore();
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const router = useRouter();
 const outboundStore = useOutboundParcelStore();
@@ -163,10 +169,24 @@ const handleExport = async () => {
     exportType:"",
   });
 };
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    outboundStore.pagination.currentPage++;
+  } else {
+    outboundStore.pagination.currentPage--;
+  }
   outboundStore.fetchOutboundData({
     status: "success",
     cursor: cursor,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  }).then(() => outboundStore.filterByParcelType(parcelType.value));
+};
+const handlePageSizeChange = (newSize: number) => {
+  outboundStore.pagination.pageSize = newSize;
+  outboundStore.pagination.currentPage = 1;
+  outboundStore.fetchOutboundData({
+    status: "success",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => outboundStore.filterByParcelType(parcelType.value));
