@@ -38,6 +38,7 @@
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
+            <ClearOutlined class="!mr-1" />
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
@@ -67,6 +68,7 @@
           <Pagination
             :pagination="inboundStore.pagination"
             @paginate="handlePaginate"
+            @pageSizeChange="handlePageSizeChange"
           />
           <!-- Search Input -->
           <div class="relative w-90">
@@ -91,6 +93,7 @@
         :loading="inboundStore.loading"
         :pagination="false"
         :locale="{ emptyText: $emptyText() }"
+        :scroll="{ x: 1500 }"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'details'">
@@ -111,7 +114,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
-import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, SearchOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import ViewTracking from "@/components/modals/TrackingView.vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
@@ -177,10 +180,25 @@ const openTrackingEvent = async (trackingNumber: string) => {
     console.error("Tracking error:", error);
   }
 };
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    inboundStore.pagination.currentPage++;
+  } else {
+    inboundStore.pagination.currentPage = Math.max(1, inboundStore.pagination.currentPage - 1);
+  }
   inboundStore.fetchInboundDataReturnedSuccess({
     status: "returned_processing",
     cursor: cursor,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+};
+
+const handlePageSizeChange = (newSize: number) => {
+  inboundStore.pagination.pageSize = newSize;
+  inboundStore.pagination.currentPage = 1;
+  inboundStore.fetchInboundDataReturnedSuccess({
+    status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => inboundStore.filterByParcelType(parcelType.value));

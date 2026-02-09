@@ -96,6 +96,7 @@
           :pagination="false"
           :locale="{ emptyText: $emptyText() }"
           :loading="outboundStore.loading"
+          :scroll="{ x: 1500 }"
         >
           <template #bodyCell="{ column, record }">
             <!-- Customize Detail Column -->
@@ -215,7 +216,7 @@ const manageOrderStore = useManageOrderStore();
 const userStore = useUserStore();
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking, showTracking } =
   useTracking();
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const profile = computed(() => userStore.user);
 const deleteMore = ref(false);

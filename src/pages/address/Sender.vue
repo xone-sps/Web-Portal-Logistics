@@ -29,7 +29,7 @@
       </div>
 
       <!-- Table -->
-      <a-table :columns="columns" :data-source="data" :pagination="false">
+      <a-table :columns="columns" :data-source="data" :pagination="false" :scroll="{ x: 1000 }">
 
         <template #bodyCell="{ column, record }">
           <!-- Customize Detail Column -->

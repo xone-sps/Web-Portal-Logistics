@@ -31,7 +31,7 @@
             @click="setLatest()">
             ລ່າສຸດ
           </a-button>
-          <a-range-picker v-model:value="date" class="w-72"/>
+          <a-range-picker v-model:value="date" format="DD-MM-YYYY" class="w-72"/>
               <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
@@ -44,10 +44,10 @@
 
       <!-- Summary Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 !mt-2">
-        <a-card class="p-4" :loading="loading">
+        <a-card class="p-4" :loading="shippingLoading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ <span class="text-red-600">({{ formatNumber(totalInbound) || 0}}) </span></span>
+              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalInbound) || 0}}) </span></span>
               <a @click="inboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
               </a>
@@ -72,10 +72,10 @@
           </div>
         </a-card>
 
-        <a-card class="p-4" :loading="loading">
+        <a-card class="p-4" :loading="shippingLoading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸອອກ <span class="text-red-600">({{ formatNumber(totalOutbound) || 0}}) </span></span>
+              <span class="font-semibold text-lg">ພັດສະດຸອອກ <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalOutbound) || 0}}) </span></span>
               <a @click="outboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
               </a>
@@ -100,12 +100,12 @@
             </div>
           </div>
         </a-card>
-         <a-card class="p-4" :loading="loading">
+         <a-card class="p-4" :loading="shippingLoading">
           <template #title>
             <div class="flex justify-between items-center">
                    <div>
                      <!-- <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/> -->
-              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ <span class="text-red-600">({{formatNumber(totalReject) || 0}}) </span></span>
+              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{formatNumber(totalReject) || 0}}) </span></span>
                    </div>
               <a @click="returnParcel" class="text-red-500 text-lg flex items-center gap-1">
                 <EyeOutlined />
@@ -134,7 +134,7 @@
       </div>
 
       <!-- COD Section -->
-      <a-card class="!mt-2 p-6">
+      <a-card class="!mt-2 p-6" :loading="codLoading">
         <span class="font-semibold text-lg">ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ</span>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
           <div>
@@ -145,12 +145,12 @@
           <div>
             <p class="text-gray-600">ລໍຖ້າການໂອນ</p>
             <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(sumPendingCodData) || 0}}</p>
-            <p class="text-xs text-gray-500">{{pendingCodCount}} ໃບບິນ</p>
+            <p class="text-xs text-gray-500">{{pendingCodCount}} ໃບຮຽກເກັບເງິນ</p>
           </div>
           <div>
             <p class="text-green-600">ໂອນສຳເລັດ</p>
             <p class="text-green-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(successCodData) || 0}}</p>
-            <p class="text-xs text-gray-500">{{successCodCount}} ໃບບິນ</p>
+            <p class="text-xs text-gray-500">{{successCodCount}} ໃບຮຽກເກັບເງິນ</p>
           </div>
         </div>
         <!-- <div class="divider !mt-2"></div>
@@ -177,8 +177,8 @@ import box_fill from "@/assets/icons/box-fill.svg";
 // SEO Configuration for Dashboard page
 useSeo(pageSeoConfig.dashboard);
 
-const date = ref<RangeValue>([dayjs().subtract(7, 'day'), dayjs()]);
-const activeButton = ref<'month' | '7days' | 'latest' | null>('7days');
+const date = ref<RangeValue>([dayjs().subtract(1, 'day'), dayjs()]);
+const activeButton = ref<'month' | '7days' | 'latest' | null>('latest');
 const modalStore = useModalStore();
 const router = useRouter();
 const codStore = useCodStore();
@@ -187,7 +187,8 @@ const sumPendingCodData = ref(0);
 const successCodData = ref(0);
 const pendingCodCount = ref(0);
 const successCodCount = ref(0);
-const loading = ref(false);
+const shippingLoading = ref(false);
+const codLoading = ref(false);
 
 // Format currency helper function
 const formatCurrency = (amount: number): string => {
@@ -204,8 +205,8 @@ const formattedEndDate = computed(() => date.value[1]?.format('YYYY-MM-DD'));
 // Fetch shipping demand data
 const fetchShippingData = async () => {
   if (!formattedStartDate.value || !formattedEndDate.value) return;
-  
-  loading.value = true;
+
+  shippingLoading.value = true;
   try {
     const response = await ShippingDemandApi.getCustomerShippingDemand(
       formattedStartDate.value,
@@ -215,59 +216,56 @@ const fetchShippingData = async () => {
   } catch (error) {
     console.error('Failed to fetch shipping data:', error);
   } finally {
-    loading.value = false;
+    shippingLoading.value = false;
   }
 };
 
 const fetchCodPendingData = async () => {
   if (!formattedStartDate.value || !formattedEndDate.value) return;
-  
-  loading.value = true;
+
+  codLoading.value = true;
   try {
     const response = await codStore.fetchCodStatusData({
       status: "pending",
       start_date: formattedStartDate.value,
       end_date: formattedEndDate.value
     });
-    
+
     // Calculate sum of total_price and count invoices from data array
     const dataArray = response?.data?.data?.data || [];
     const totalPriceSum = dataArray.reduce((sum: number, item: any) => {
       return sum + parseFloat(item.total_price || 0);
     }, 0);
-    
+
     sumPendingCodData.value = totalPriceSum;
     pendingCodCount.value = dataArray.length;
   } catch (error) {
     console.error('Failed to fetch pending COD data:', error);
   } finally {
-    loading.value = false;
+    codLoading.value = false;
   }
 };
 
 const fetchCodSuccessData = async () => {
   if (!formattedStartDate.value || !formattedEndDate.value) return;
-  
-  loading.value = true;
+
   try {
     const response = await codStore.fetchCodStatusData({
       status: "success",
       start_date: formattedStartDate.value,
       end_date: formattedEndDate.value
     });
-    
+
     // Calculate sum of total_price and count invoices from data array
     const dataArray = response?.data?.data?.data || [];
     const totalPriceSum = dataArray.reduce((sum: number, item: any) => {
       return sum + parseFloat(item.total_price || 0);
     }, 0);
-    
+
     successCodData.value = totalPriceSum;
     successCodCount.value = dataArray.length;
   } catch (error) {
     console.error('Failed to fetch success COD data:', error);
-  } finally {
-    loading.value = false;
   }
 };
 
@@ -388,11 +386,11 @@ const totalReject = computed(() => {
   );
 });
 
-onMounted(async () => {
-  await fetchCodPendingData();
-  await fetchCodSuccessData();
-  await codStore.fetchCodData();
-    await fetchShippingData();
+onMounted(() => {
+  fetchShippingData();
+  fetchCodPendingData();
+  fetchCodSuccessData();
+  codStore.fetchCodData();
 });
 </script>
 

@@ -9,7 +9,7 @@ import { setupAuthInterceptor } from '@/api/interceptors/auth.interceptor';
 // Create axios instance with base configuration
 const api = axios.create({
   baseURL: env.apiUrl,
-  timeout: 30000, // 30 seconds
+  timeout: 300000, // 5 minutes for large exports
   headers: {
     'Content-Type': 'application/json',
   },

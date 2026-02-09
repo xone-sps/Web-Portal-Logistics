@@ -39,7 +39,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການ <span class="text-red-500">{{ filteredData.length }}</span>
+            ລາຍການ <span class="text-red-500">{{ codStore.totalQty }}</span>
             <span v-if="searchQuery" class="text-gray-500 text-sm">
               (ຄົ້ນຫາຈາກ {{ codStore.totalQty }} ລາຍການ)
             </span>
@@ -59,6 +59,7 @@
             <Pagination
               :pagination="codStore.pagination"
               @paginate="handlePaginate"
+              @pageSizeChange="handlePageSizeChange"
             />
           </div>
           <!--          <a-pagination v-model:current="codStore.pagination.current" :total="codStore.pagination.total" :pageSize="codStore.pagination.pageSize" show-less-items />-->
@@ -95,8 +96,13 @@
         :data-source="filteredData"
         :pagination="false"
         :loading="codStore.loading"
+        :scroll="{ x: 1200 }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (codStore.pagination.currentPage - 1) * codStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Shipment Number -->
           <template v-if="column.key === 'shipment_number'">
             {{ record.shipment?.shipment_number || "-" }}
@@ -193,8 +199,20 @@ const exportCodSummary = async () => {
   }
 };
 // ✅ Handle Page Change with Cursor
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    codStore.pagination.currentPage++;
+  } else if (direction === 'prev') {
+    codStore.pagination.currentPage = Math.max(1, codStore.pagination.currentPage - 1);
+  }
   codStore.fetchCodData(cursor);
+};
+
+// Handle page size change
+const handlePageSizeChange = (newSize: number) => {
+  codStore.pagination.pageSize = newSize;
+  codStore.pagination.currentPage = 1;
+  codStore.fetchCodData();
 };
 const confirmCOD = (cursor: string) => {
   codStore.fetchCodData(cursor);

@@ -151,6 +151,7 @@
         :pagination="false"
         :loading="outboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
+        :scroll="{ x: 1500 }"
         rowKey="id"
         :row-selection="{
           selectedRowKeys: state.selectedRowKeys,
@@ -284,7 +285,7 @@ type Key = string | number;
 const searchQuery = ref("");
 const router = useRouter();
 const exportStore = useExportStore();
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const isModalOpen = ref(false);
 const isModalImportExcel = ref(false);

@@ -95,7 +95,7 @@
     <a-card>
       <div class="flex justify-between items-center mb-4">
         <p class="text-lg font-semibold">
-          ລາຍການພັດສະດຸທີ່ສຳເລັດ
+          ລາຍການພັດສະດຸ
           <span class="text-red-500">
             {{ filteredData.length }}
           </span>
@@ -128,6 +128,7 @@
         :columns="columns"
         :data-source="filteredData"
         :pagination="false"
+        :scroll="{ x: 1200 }"
       >
            <template #bodyCell="{ column, record }">
           <!-- Customize Detail Column -->

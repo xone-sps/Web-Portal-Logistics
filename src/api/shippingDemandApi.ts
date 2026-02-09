@@ -44,8 +44,9 @@ export class ShippingDemandApi {
           start_date: startDate,
           end_date: endDate,
         },
+        timeout: 60000,
       });
-      
+
       return response.data;
     } catch (error) {
       console.error('Shipping Demand API Error:', error);

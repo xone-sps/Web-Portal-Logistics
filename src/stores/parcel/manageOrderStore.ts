@@ -49,11 +49,11 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
     loading: false,
     receiverSearchCache: new Map() as Map<string, { data: any; timestamp: number }>,
     pagination: {
-      nextPageUrl: null,
-      prevPageUrl: null,
+      nextPageUrl: null as string | null,
+      prevPageUrl: null as string | null,
       cursor: "",
-      currentPage: 1, // ✅ Add currentPage
-      pageSize: 50, // ✅ Add pageSize
+      currentPage: 1,
+      pageSize: 50, // Default to 50
       totalItems: 0,
     },
   }),

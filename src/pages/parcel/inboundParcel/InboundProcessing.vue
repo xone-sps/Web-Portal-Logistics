@@ -38,6 +38,7 @@
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
+            <ClearOutlined class="!mr-1" />
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
@@ -57,7 +58,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸທີ່ສຳເລັດ
+            ລາຍການພັດສະດຸ
             <span
               class="text-red-500"
               v-if="inboundStore.inboundList?.length > 0"
@@ -69,6 +70,7 @@
           <Pagination
             :pagination="inboundStore.pagination"
             @paginate="handlePaginate"
+            @pageSizeChange="handlePageSizeChange"
           />
           <!-- Search Input -->
           <div class="relative w-90">
@@ -93,8 +95,13 @@
         :pagination="false"
         :loading="inboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
+        :scroll="{ x: 1500 }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (inboundStore.pagination.currentPage - 1) * inboundStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
@@ -115,7 +122,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
-import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, SearchOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { debounce } from "lodash";
 import { useRouter } from "vue-router";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
@@ -131,7 +138,7 @@ const router = useRouter();
 const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
 const searchQuery = ref("");
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
@@ -189,10 +196,27 @@ const handleExport = async () => {
     exportType: "receive",
   });
 };
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    inboundStore.pagination.currentPage++;
+  } else if (direction === 'prev') {
+    inboundStore.pagination.currentPage = Math.max(1, inboundStore.pagination.currentPage - 1);
+  }
   inboundStore.fetchInboundData({
     status: "processing",
     cursor: cursor,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  }).then(() => {
+    inboundStore.filterByParcelType(parcelType.value);
+  });
+};
+
+const handlePageSizeChange = (newSize: number) => {
+  inboundStore.pagination.pageSize = newSize;
+  inboundStore.pagination.currentPage = 1;
+  inboundStore.fetchInboundData({
+    status: "processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => {

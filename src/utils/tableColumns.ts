@@ -1,12 +1,48 @@
 // Table column definitions for various components
+import dayjs from "dayjs";
+
+// Index column - used as first column in all tables
+const indexColumn = {
+  title: "ລຳດັບ",
+  key: "index",
+  width: "70px",
+  align: "center" as const,
+};
+
+// Arrival date column with days calculation from today
+const arrivalDateColumn = {
+  title: "ຮອດປາຍທາງ",
+  dataIndex: "end_date_actual",
+  key: "end_date_actual",
+  customRender: ({ text }: { text: string }) => {
+    if (!text) return "-";
+    const arrivalDate = dayjs(text);
+    const today = dayjs();
+    const diffDays = today.diff(arrivalDate, "day");
+    const formattedDate = arrivalDate.format("DD-MM-YYYY");
+
+    if (diffDays === 0) {
+      return `${formattedDate} (ມື້ນີ້)`;
+    } else if (diffDays > 0) {
+      return `${formattedDate} (${diffDays} ມື້)`;
+    } else {
+      return `${formattedDate} (${Math.abs(diffDays)} ມື້)`;
+    }
+  },
+};
 
 // Base columns for outbound parcels
 const baseOutboundColumns = [
+  indexColumn,
   { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
   {
     title: "ປະເພດພັດສະດຸ",
-    dataIndex: ["parcel", "parcel_category", "name"],
-    key: "parcel_category",
+    key: "parcel_name",
+    customRender: ({ record }: any) => {
+      const parcelName = record.parcel?.name;
+      const categoryName = record.parcel?.parcel_category?.name;
+      return parcelName || categoryName || "-";
+    },
   },
   {
     title: "ຄ່າຂົນສົ່ງ",
@@ -38,6 +74,17 @@ const baseOutboundColumns = [
       return `${record.end_branch?.name || ""} (${
         record.end_branch?.tel || ""
       })`;
+    },
+  },
+  {
+    title: "ຜູ້ຮັບ",
+    key: "receiver_customer",
+    customRender: ({ record }: any) => {
+      const name = record.receiver_customer?.name || "";
+      const surname = record.receiver_customer?.surname || "";
+      const fullName = `${name} ${surname}`.trim();
+      const tel = record.receiver_customer?.tel || "";
+      return `${fullName} (${tel})`;
     },
   },
   {
@@ -79,18 +126,16 @@ export const myParcelColumns = [
 
 // Columns for return parcel components
 export const returnParcelColumns = [
-  {
-    title: "ລຳດັບ",
-    key: "index",
-    width: "60px",
-    align: "center" as const,
-    customRender: ({ index }: { index: number }) => index + 1,
-  },
+  indexColumn,
   { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
   {
     title: "ປະເພດພັດສະດຸ",
-    dataIndex: ["parcel", "parcel_category", "name"],
-    key: "parcel_category",
+    key: "parcel_name",
+    customRender: ({ record }: any) => {
+      const parcelName = record.parcel?.name;
+      const categoryName = record.parcel?.parcel_category?.name;
+      return parcelName || categoryName || "-";
+    },
   },
   {
     title: "ຄ່າຂົນສົ່ງ",
@@ -122,6 +167,17 @@ export const returnParcelColumns = [
       return `${record.end_branch?.name || ""} (${
         record.end_branch?.tel || ""
       })`;
+    },
+  },
+  {
+    title: "ຜູ້ຮັບ",
+    key: "receiver_customer",
+    customRender: ({ record }: any) => {
+      const name = record.receiver_customer?.name || "";
+      const surname = record.receiver_customer?.surname || "";
+      const fullName = `${name} ${surname}`.trim();
+      const tel = record.receiver_customer?.tel || "";
+      return `${fullName} (${tel})`;
     },
   },
   {
@@ -144,9 +200,20 @@ export const returnParcelColumns = [
   },
 ];
 
-// Columns for outbound parcel status pages (Arrived, Processing, Delivered)
+// Columns for outbound parcel processing (without arrival date)
+export const outboundProcessingColumns = [
+  ...baseOutboundColumns,
+  {
+    title: "ລາຍລະອຽດ",
+    key: "details",
+    align: "center" as const,
+  },
+];
+
+// Columns for outbound parcel status pages (Arrived, Delivered - with arrival date)
 export const outboundStatusColumns = [
   ...baseOutboundColumns,
+  arrivalDateColumn,
   {
     title: "ລາຍລະອຽດ",
     key: "details",
@@ -156,11 +223,16 @@ export const outboundStatusColumns = [
 
 // Base columns for inbound parcels
 const baseInboundColumns = [
+  indexColumn,
   { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
   {
     title: "ປະເພດພັດສະດຸ",
-    dataIndex: ["parcel", "parcel_category", "name"],
-    key: "parcel_category",
+    key: "parcel_name",
+    customRender: ({ record }: any) => {
+      const parcelName = record.parcel?.name;
+      const categoryName = record.parcel?.parcel_category?.name;
+      return parcelName || categoryName || "-";
+    },
   },
   {
     title: "ຄ່າຂົນສົ່ງ",
@@ -194,6 +266,17 @@ const baseInboundColumns = [
       })`;
     },
   },
+  {
+    title: "ຜູ້ຮັບ",
+    key: "receiver_customer",
+    customRender: ({ record }: any) => {
+      const name = record.receiver_customer?.name || "";
+      const surname = record.receiver_customer?.surname || "";
+      const fullName = `${name} ${surname}`.trim();
+      const tel = record.receiver_customer?.tel || "";
+      return `${fullName} (${tel})`;
+    },
+  },
 ];
 
 // Columns for inbound parcel processing (includes shipping date)
@@ -211,9 +294,10 @@ export const inboundProcessingColumns = [
   },
 ];
 
-// Columns for inbound parcel status pages (Arrived, Delivered - without shipping date)
+// Columns for inbound parcel status pages (Arrived, Delivered - with arrival date)
 export const inboundStatusColumns = [
   ...baseInboundColumns,
+  arrivalDateColumn,
   {
     title: "ລາຍລະອຽດ",
     key: "details",
@@ -228,6 +312,7 @@ export const inboundParcelColumns = [
 
 // COD table columns for pending status
 export const pendingCodColumns = [
+  indexColumn,
   {
     title: "ເລກບິນ",
     dataIndex: ["invoice_number"],
@@ -278,6 +363,7 @@ export const pendingCodColumns = [
 
 // COD table columns for complete/success status
 export const completeCodColumns = [
+  indexColumn,
   {
     title: "ເລກບິນໂອນ",
     dataIndex: ["invoice_number"],
@@ -323,6 +409,7 @@ export const completeCodColumns = [
 
 // COD summary table columns
 export const codSummaryColumns = [
+  indexColumn,
   {
     title: "ເລກພັດສະດຸ",
     dataIndex: ["shipment", "shipment_number"],
@@ -330,17 +417,15 @@ export const codSummaryColumns = [
   },
   {
     title: "ປະເພດພັດສະດຸ",
-    dataIndex: [
-      "shipment",
-      "parcel_in_shipment",
-      "parcel",
-      "parcel_category",
-      "name",
-    ],
-    key: "parcel_category",
+    key: "parcel_name",
+    customRender: ({ record }: any) => {
+      const parcelName = record.shipment?.parcel_in_shipment?.parcel?.name;
+      const categoryName = record.shipment?.parcel_in_shipment?.parcel?.parcel_category?.name;
+      return parcelName || categoryName || "-";
+    },
   },
   {
-    title: "ລາຄາຄ່າສົ່ງ",
+    title: "ຍອດ COD",
     key: "paid",
     dataIndex: "paid",
     customRender: ({ text }: { text: number }) =>

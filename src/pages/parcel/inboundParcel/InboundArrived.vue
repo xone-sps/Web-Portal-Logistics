@@ -38,6 +38,7 @@
             ຄົ້ນຫາ
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
+            <ClearOutlined class="!mr-1" />
             ລົບການຄົ້ນຫາ
           </a-button>
         </div>
@@ -57,7 +58,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸທີ່ສຳເລັດ
+            ລາຍການພັດສະດຸ
             <span class="text-red-500">{{ filteredData.length }}</span>
             <span v-if="searchQuery" class="text-gray-500 text-sm">
               (ຄົ້ນຫາຈາກ {{ inboundStore.inboundList?.length || 0 }} ລາຍການ)
@@ -69,6 +70,7 @@
                   <Pagination
           :pagination="inboundStore.pagination"
           @paginate="handlePaginate"
+          @pageSizeChange="handlePageSizeChange"
         />
                     <!-- Search Input -->
           <div class="relative w-90">
@@ -93,8 +95,13 @@
         :data-source="filteredData"
         :pagination="false"
         :locale="{ emptyText: $emptyText() }"
+        :scroll="{ x: 1500 }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (inboundStore.pagination.currentPage - 1) * inboundStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
@@ -115,7 +122,7 @@
 
 <script setup lang="ts"> 
 import { onMounted, ref, computed, watch } from "vue";
-import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
+import { EyeOutlined, SearchOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import { useRouter } from "vue-router";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
@@ -134,7 +141,7 @@ const router = useRouter();
 const parcelType = ref("all");
 
 const searchQuery = ref("");
-const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
+const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
@@ -199,11 +206,26 @@ const openTrackingEvent = async (trackingNumber: string) => {
 const handleSearchInput = (value: string) => {
   searchQuery.value = value;
 };
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    inboundStore.pagination.currentPage++;
+  } else if (direction === 'prev') {
+    inboundStore.pagination.currentPage = Math.max(1, inboundStore.pagination.currentPage - 1);
+  }
   inboundStore.fetchInboundData({
     status: "arrived_status",
     cursor: cursor,
-     startDate: formatDate(startDate.value),
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+};
+
+const handlePageSizeChange = (newSize: number) => {
+  inboundStore.pagination.pageSize = newSize;
+  inboundStore.pagination.currentPage = 1;
+  inboundStore.fetchInboundData({
+    status: "arrived_status",
+    startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => inboundStore.filterByParcelType(parcelType.value));
 };

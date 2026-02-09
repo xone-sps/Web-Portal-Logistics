@@ -20,14 +20,14 @@ export const useCodStore = defineStore("codStore", {
     successCOD: {},
     codDetail: {},
     pagination: {
-      nextPageUrl: null,
-      prevPageUrl: null,
+      nextPageUrl: null as string | null,
+      prevPageUrl: null as string | null,
       cursor: "",
-      currentPage: 1, // ✅ Add currentPage
-      pageSize: 50, // ✅ Add pageSize
+      currentPage: 1,
+      pageSize: 50, // Default to 50
       totalItems: 0,
     },
-    startDate: dayjs().subtract(3, "month") as Dayjs | null, // ✅ Initialize as Dayjs object
+    startDate: dayjs().subtract(1, "day") as Dayjs | null, // ✅ Initialize as Dayjs object (yesterday)
     endDate: dayjs() as Dayjs | null, // ✅ Initialize as Dayjs object
   }),
   actions: {
