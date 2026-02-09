@@ -102,6 +102,8 @@ export const useInboundParcelStore = defineStore("inboundStore", {
           // this.allInboundList = data.data.reverse(); // Store complete data
           this.allInboundList = data.data; // Store complete data
           this.inboundList = this.allInboundList; // Initially show all data
+          // ✅ Update count from response
+          this.count = data.total_qty || data.count || this.allInboundList.length;
           // ✅ Update Pagination State
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;

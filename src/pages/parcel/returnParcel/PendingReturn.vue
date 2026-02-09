@@ -49,7 +49,7 @@
           @click="handleExport"
           :loading="exportStore.isExportLoading"
         >
-          Export Excel
+          {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% Export Excel` : 'Export Excel' }}
         </a-button>
       </div>
     </a-card>
@@ -58,10 +58,10 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ຈໍານວນບິນຕີກັບ
-            <span class="text-red-500">{{
+            ລາຍການບິນຕີກັບ
+            <!-- <span class="text-red-500">{{
               inboundStore.count
-            }}</span>
+            }}</span> -->
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -95,7 +95,11 @@
         :locale="{ emptyText: $emptyText() }"
         :scroll="{ x: 1500 }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record,index }">
+            <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (inboundStore.pagination.currentPage - 1) * inboundStore.pagination.pageSize + index + 1 }}
+          </template>
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
               <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
@@ -205,11 +209,6 @@ const handlePageSizeChange = (newSize: number) => {
 };
 const handleSearch = async () => {
   if (startDate.value !== null && endDate.value !== null) {
-        await inboundStore.fetchInboundDataReturnedCount({
-    status: "returned_processing",
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-  });
     await inboundStore.fetchInboundDataReturnedSuccess({
       status: "returned_processing",
       query: searchQuery.value,
@@ -246,11 +245,6 @@ watch(parcelType, (newParcelType) => {
 });
 
 onMounted(async () => {
-    await inboundStore.fetchInboundDataReturnedCount({
-    status: "returned_processing",
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-  });
   await inboundStore.fetchInboundDataReturnedSuccess({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
