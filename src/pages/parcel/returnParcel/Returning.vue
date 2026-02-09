@@ -49,7 +49,7 @@
           @click="handleExport"
           :loading="exportStore.isExportLoading"
         >
-          Export Excel
+          {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}%` : 'Export Excel' }}
         </a-button>
       </div>
     </a-card>
@@ -244,11 +244,6 @@ watch(parcelType, (newParcelType) => {
 });
 
 onMounted(async () => {
-      await inboundStore.fetchInboundDataReturnedCount({
-    status: "returned_processing",
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-  });
   await inboundStore.fetchInboundDataReturnedSuccess({
     status: "returned_processing",
     startDate: formatDate(startDate.value),

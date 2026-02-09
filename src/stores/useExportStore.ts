@@ -30,6 +30,7 @@ export const useExportStore = defineStore("export", {
       if (this.isExportLoading) return;
       try {
         this.isExportLoading = true;
+        this.exportProgress = 0;
         const exportId = uuidv4();
         // ✅ Format the dates to Y-m-d
         // const formattedStartDate = startDate ? dayjs(startDate).format('YYYY-MM-DD') : null;
@@ -64,9 +65,18 @@ export const useExportStore = defineStore("export", {
               Accept:
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             },
+            onDownloadProgress: (progressEvent) => {
+              if (progressEvent.total) {
+                this.exportProgress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              } else {
+                // If total is not available, show indeterminate progress
+                this.exportProgress = Math.min(this.exportProgress + 10, 90);
+              }
+            },
           }
         );
         if (res) {
+          this.exportProgress = 100;
           const blob = new Blob([res.data], {
             type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           });
@@ -86,6 +96,7 @@ export const useExportStore = defineStore("export", {
         throw error;
       } finally {
         this.isExportLoading = false;
+        this.exportProgress = 0;
       }
     },
 

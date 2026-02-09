@@ -86,7 +86,7 @@
                       }}
                     </span>
                   </div>
-                   
+
                     <ArrowRightOutlined class="text-gray-400" />
                     <span>{{ parcelData.destination_branch_prefix || "" }}-{{
                         parcelData.destination_branch ||
@@ -94,6 +94,10 @@
                         ""
                       }}
                     </span>
+                  </div>
+                  <!-- Barcode -->
+                  <div class="flex justify-center my-2">
+                    <svg ref="barcodeRef"></svg>
                   </div>
                 </div>
                 <div class="flex justify-end py-2">
@@ -274,9 +278,10 @@ import {
   WhatsAppOutlined,
 } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
-import { computed } from "vue";
+import { computed, ref, watch, nextTick } from "vue";
 import { message } from "ant-design-vue";
 import logo from "@/assets/images/logo.png";
+import JsBarcode from "jsbarcode";
 
 const router = useRouter();
 
@@ -301,9 +306,49 @@ const props = defineProps({
 
 const emit = defineEmits(["update:modelValue", "confirm"]);
 
+const barcodeRef = ref<SVGElement | null>(null);
+
 const handleCancel = () => {
   emit("update:modelValue", false);
 };
+
+// Generate barcode function
+const generateBarcode = async () => {
+  const billNumber = props.parcelData?.bill_number || props.parcelData?.shipment_number;
+  if (billNumber) {
+    await nextTick();
+    if (barcodeRef.value) {
+      JsBarcode(barcodeRef.value, billNumber, {
+        format: "CODE128",
+        width: 1.5,
+        height: 40,
+        displayValue: false,
+        margin: 5,
+      });
+    }
+  }
+};
+
+// Generate barcode when parcelData changes
+watch(
+  () => props.parcelData,
+  async (newData) => {
+    if (newData && props.modelValue) {
+      await generateBarcode();
+    }
+  },
+  { immediate: true }
+);
+
+// Generate barcode when drawer opens
+watch(
+  () => props.modelValue,
+  async (isOpen) => {
+    if (isOpen && props.parcelData) {
+      await generateBarcode();
+    }
+  }
+);
 
 // Copy to clipboard function
 const copyToClipboard = async (value: string) => {

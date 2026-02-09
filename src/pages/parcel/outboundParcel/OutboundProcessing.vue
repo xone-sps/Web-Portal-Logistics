@@ -24,7 +24,7 @@
 
         <a-button class="export-button bg-green !text-white" @click="handleExport"
           :loading="exportStore.isExportLoading">
-          Export Excel
+          {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% Export Excel` : 'Export Excel' }}
         </a-button>
       </div>
     </a-card>
