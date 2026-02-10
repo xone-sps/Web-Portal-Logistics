@@ -158,15 +158,20 @@ export const useCodStore = defineStore("codStore", {
           params: {
             use_cursor: true,
             cursor,
-            per_page: 50,
+            per_page: this.pagination.pageSize,
             current_page: this.pagination.currentPage,
+            //  limit: this.pagination.pageSize,
           },
-        }); // Use template literals for cleaner concatenation
+        });
 
         if (response.data && !response.data.error) {
           const data = response.data;
           this.codDetail = data.data;
-          console.log("codDetail", this.codDetail);
+          this.totalQty = data.data.total_qty;
+          // Update pagination state
+          this.pagination.nextPageUrl = data.data.next_page_url || null;
+          this.pagination.prevPageUrl = data.data.prev_page_url || null;
+          this.pagination.cursor = cursor;
         }
       } catch (error) {
         throw error;
