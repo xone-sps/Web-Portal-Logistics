@@ -636,13 +636,20 @@ watch(
 
 // Removed unused computed properties for branch selection
 
-onMounted(async () => {
-  await Promise.all([
-    manageOrderStore.fetchFilterBranch(),
-    manageOrderStore.fetchOriginBranch(),
-    manageOrderStore.fetchParcelCategory()
-  ]);
-});
+// Fetch data only when drawer opens
+watch(
+  () => props.modelValue,
+  async (isOpen) => {
+    if (isOpen) {
+      await Promise.all([
+        manageOrderStore.fetchFilterBranch(),
+        manageOrderStore.fetchOriginBranch(),
+        manageOrderStore.fetchParcelCategory()
+      ]);
+    }
+  },
+  { immediate: false }
+);
 
 </script>
 

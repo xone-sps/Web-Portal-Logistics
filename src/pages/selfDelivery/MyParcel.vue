@@ -71,10 +71,10 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການບິນຂົນສົ່ງ
-            <span class="text-red-500">{{
+            ລາຍການບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ
+            <!-- <span class="text-red-500">{{
               outboundStore.outboundList.length
-            }}</span>
+            }}</span> -->
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -82,6 +82,7 @@
           <Pagination
             :pagination="outboundStore.pagination"
             @paginate="handlePaginate"
+            @pageSizeChange="handlePageSizeChange"
           />
           <div class="relative w-90">
             <a-input-search
@@ -158,7 +159,11 @@
           onChange: onSelectChange,
         }"
       >
-        <template #bodyCell="{ column, record }">
+        <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (outboundStore.pagination.currentPage - 1) * outboundStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
           <template v-if="column.key === 'action'">
             <a-button type="link" @click="Edit(record.shipment_number)" class="!px-2">
@@ -447,10 +452,27 @@ const exportTemplate = async (): Promise<void> => {
   }
 };
 
-const handlePaginate = (cursor: string): void => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev'): void => {
+  if (direction === 'next') {
+    outboundStore.pagination.currentPage++;
+  } else {
+    outboundStore.pagination.currentPage = Math.max(1, outboundStore.pagination.currentPage - 1);
+  }
   outboundStore.fetchOutboundData({
     status: "pending",
     cursor: cursor,
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+  }).then(() => {
+    outboundStore.filterByParcelType(parcelType.value);
+  });
+};
+
+const handlePageSizeChange = (newSize: number): void => {
+  outboundStore.pagination.pageSize = newSize;
+  outboundStore.pagination.currentPage = 1;
+  outboundStore.fetchOutboundData({
+    status: "pending",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   }).then(() => {
@@ -621,9 +643,9 @@ const deleteItems = async (): Promise<void> => {
 };
 
 // Watch for parcelType changes and filter accordingly
-watch(parcelType, (newParcelType) => {
-  outboundStore.filterByParcelType(newParcelType);
-});
+// watch(parcelType, (newParcelType) => {
+//   outboundStore.filterByParcelType(newParcelType);
+// });
 
 onMounted(async () => {
   await outboundStore.fetchOutboundData({
@@ -631,7 +653,7 @@ onMounted(async () => {
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
-  outboundStore.filterByParcelType(parcelType.value);
+  // outboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

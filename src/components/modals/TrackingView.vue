@@ -25,82 +25,140 @@
       <div class="px-1 py-2">
         <!-- Header Section -->
         <div class="flex justify-between h-full">
-          <!-- Billing Information Section -->
+          <!-- Billing Information Section - Matching PrintBill design -->
           <div class="w-[50%] flex flex-col">
             <div class="mb-6 flex-1">
-              <div class="p-4 bg-white rounded-lg h-full flex flex-col">
+              <div class="p-4 bg-white rounded-lg h-full flex flex-col bill-capture relative overflow-hidden">
+                <!-- Watermark Grid -->
+                <div class="wm-grid" aria-hidden="true">
+                  <span
+                    v-for="(cell, i) in getWatermarkCells()"
+                    :key="i"
+                    class="wm-cell"
+                    :style="cellStyle(cell)"
+                  >
+                    {{ watermarkText }}
+                    {{ watermarkText }}
+                    {{ watermarkText }}
+                  </span>
+                </div>
+
+                <!-- Bill Content -->
+                <div class="bill-content relative z-10">
                 <!-- Header Section -->
-                <div class="flex justify-between items-center">
-                  <div class="flex items-center gap-2">
-                    <img :src="logo" alt="Logo" class="w-10 h-10" />
-                    <div>
-                      <h4 class="font-semibold text-gray-800">
-                        ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ
-                      </h4>
-                      <p class="text-xs text-gray-500">ສາຍດ່ວນ: 1419</p>
-                    </div>
+                <div class="flex items-center gap-2 mb-3">
+                  <img :src="logo" alt="Logo" class="w-10 h-10" />
+                  <div>
+                    <h4 class="font-semibold text-sm text-gray-800">ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ</h4>
+                    <p class="text-xs text-gray-500">ສາຍດ່ວນ: 1419</p>
                   </div>
-                  <div class="text-right">
-                    <p class="text-xs text-gray-500">ວັນທີສົ່ງບິນ</p>
-                    <p class="font-semibold text-gray-800">
-                      {{
-                        parcelData.pickup_date ||
-                        parcelData.start_date_actual ||
-                        "-"
-                      }}
+                  <div class="ml-auto text-right">
+                    <p class="text-xs text-gray-500">ວັນທີສ້າງບິນ</p>
+                    <p class="text-xs text-gray-800">
+                      {{ parcelData.pickup_date || parcelData.start_date_actual || "-" }}
                     </p>
                   </div>
                 </div>
-                <div class="dashed-line !my-4"></div>
 
-                <!-- Tracking Info -->
-                <div class="mb-4">
-                  <div class="flex justify-between items-center mb-2">
-                    <span class="text-gray-500 text-sm">ເລກພັດສະດຸ</span>
-                    <div class="flex items-center gap-2">
-                      <span class="font-semibold">{{
-                        parcelData.bill_number ||
-                        parcelData.shipment_number ||
-                        "-"
-                      }}</span>
-                      <CopyOutlined
-                        class="!text-red-500 text-lg cursor-pointer"
-                        @click="
-                          copyToClipboard(
-                            parcelData.bill_number || parcelData.shipment_number
-                          )
-                        "
-                      />
-                    </div>
-                  </div>
+                <div class="dashed-line"></div>
 
-                  <div
-                    class="flex justify-between items-center text-gray-500 text-sm mb-3"
-                  >
-                  <div>
-                     <span>
-                     {{ parcelData.from_branch_prefix || "" }}-{{
-                        parcelData.from_branch ||
-                        parcelData.start_branch?.name ||
-                        ""
-                      }}
+                <!-- Shipment Number -->
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm text-gray-600">ເລກພັດສະດຸ</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold">
+                      {{ parcelData.bill_number || parcelData.shipment_number || "-" }}
                     </span>
-                  </div>
-
-                    <ArrowRightOutlined class="text-gray-400" />
-                    <span>{{ parcelData.destination_branch_prefix || "" }}-{{
-                        parcelData.destination_branch ||
-                        parcelData.end_branch?.name ||
-                        ""
-                      }}
-                    </span>
-                  </div>
-                  <!-- Barcode -->
-                  <div class="flex justify-center my-2">
-                    <svg ref="barcodeRef"></svg>
+                    <CopyOutlined
+                      class="!text-red-500 text-lg cursor-pointer"
+                      @click="copyToClipboard(parcelData.bill_number || parcelData.shipment_number)"
+                    />
                   </div>
                 </div>
-                <div class="flex justify-end py-2">
+
+                <!-- Barcode -->
+                <div class="barcode-container my-2">
+                  <svg ref="barcodeRef"></svg>
+                </div>
+
+                <!-- Branch Route -->
+                <div class="flex justify-between items-center text-sm pb-2">
+                  <span class="text-xs text-gray-600">
+                    {{ parcelData.from_branch_prefix || parcelData.start_branch?.prefix || "" }}-{{ parcelData.from_branch || parcelData.start_branch?.name || "" }}
+                  </span>
+                  <ArrowRightOutlined class="text-xs text-gray-400" />
+                  <span class="text-xs text-gray-600">
+                    {{ parcelData.destination_branch_prefix || parcelData.end_branch?.prefix || "" }}-{{ parcelData.destination_branch || parcelData.end_branch?.name || "" }}
+                  </span>
+                </div>
+
+                <div class="dashed-line"></div>
+
+                <!-- Sender/Receiver Info -->
+                <div class="flex justify-between py-2">
+                  <div>
+                    <p class="text-xs text-gray-500">ຜູ້ຝາກ:</p>
+                    <p class="text-xs font-semibold">{{ parcelData.sender_name }}</p>
+                    <p class="text-xs text-gray-500">{{ parcelData.sender_phone_number }}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-xs text-gray-500">ຜູ້ຮັບ:</p>
+                    <p class="text-xs font-semibold">{{ parcelData.receiver_name }}</p>
+                    <p class="text-xs text-gray-500">{{ parcelData.receiver_phone_number }}</p>
+                  </div>
+                </div>
+
+                <div class="dashed-line"></div>
+
+                <!-- Parcel Category -->
+                <div class="text-center py-2">
+                  <p class="text-sm font-semibold text-gray-700">
+                    {{ parcelData.parcel_category_name || parcelData.parcel?.parcel_category?.name || "ບໍ່ລະບຸ" }}
+                  </p>
+                </div>
+
+                <div class="dashed-line"></div>
+
+                <!-- Parcel Details -->
+                <div class="space-y-2 text-sm flex-1 py-2">
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">ນ້ຳໜັກ</span>
+                    <span class="text-sm">{{ parcelData.total_weight }} {{ parcelData.weight_unit }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">ຈຳນວນ</span>
+                    <span class="text-sm">{{ parcelData.item_count }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">ຂະໜາດ</span>
+                    <span class="text-sm">{{ parcelData.total_dimension_length }} cm</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">ມູນຄ່າສິນຄ້າ(COD):</span>
+                    <span class="text-sm">₭ {{ parcelData.total_price != null ? parcelData.total_price.toLocaleString() : "-" }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">ຄ່າຂົນສົ່ງ</span>
+                    <span class="text-sm">₭ {{ parcelData.total_freight != null ? parcelData.total_freight.toLocaleString() : "-" }}</span>
+                  </div>
+
+                  <!-- Total Row with Gray Background -->
+                  <div class="total-row bg-gray-100 flex justify-between items-center rounded mt-2">
+                    <span class="text-sm font-semibold">ລວມທັງໝົດ</span>
+                    <span class="text-sm font-semibold text-red-500">
+                      ₭ {{ ((parcelData.total_freight || 0) + (parcelData.total_price || 0)).toLocaleString() || "-" }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Remark Section -->
+                <div v-if="parcelData.remark" class="mt-2">
+                  <div class="dashed-line"></div>
+                  <p class="text-sm text-gray-600">ໝາຍເຫດ: {{ parcelData.remark }}</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end py-2 mt-2">
                   <a
                     @click="trackingParcel(parcelData.bill_number || parcelData.shipment_number)"
                     class="!mr-3 cursor-pointer"
@@ -115,103 +173,6 @@
                     <WhatsAppOutlined class="text-2xl !text-green-600" />
                   </a>
                 </div>
-                <h4
-                  class="font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center"
-                >
-                  {{
-                    parcelData.parcel_category_name ||
-                    parcelData.parcel?.parcel_category?.name ||
-                    "ບໍ່ລະບຸ"
-                  }}
-                </h4>
-                <!-- Sender/Receiver Info -->
-                <div class="py-2">
-                  <div class="flex justify-between">
-                    <div>
-                      <p class="text-gray-500 text-sm">ຜູ້ສົ່ງ</p>
-                      <p class="font-semibold">
-                        {{ parcelData.sender_name }}
-                      </p>
-                      <p class="text-gray-500 text-sm">
-                        {{ parcelData.sender_phone_number }}
-                      </p>
-                    </div>
-                    <div class="text-right">
-                      <p class="text-gray-500 text-sm">ຜູ້ຮັບ</p>
-                      <p class="font-semibold">
-                        {{ parcelData.receiver_name }}
-                      </p>
-                      <p class="text-gray-500 text-sm">
-                        {{ parcelData.receiver_phone_number }}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="dashed-line !my-4"></div>
-
-                <!-- Parcel Details -->
-                <div class="space-y-2 text-sm flex-1">
-                  <div class="flex justify-between">
-                    <span class="text-gray-500">ນ້ຳໜັກ</span>
-                    <span class="font-semibold"
-                      >{{ parcelData.total_weight }}
-                      {{ parcelData.weight_unit }}</span
-                    >
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-gray-500">ຈຳນວນ</span>
-                    <span class="font-semibold">{{
-                      parcelData.item_count
-                    }}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-gray-500">ຂະໜາດ</span>
-                    <span class="font-semibold"
-                      >{{ parcelData.total_dimension_length }}
-                      {{ parcelData.volume_unit }}</span
-                    >
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-gray-500">COD</span>
-                    <span class="font-semibold">
-                      {{
-                        parcelData.total_price != null
-                          ? parcelData.total_price.toLocaleString()
-                          : "-"
-                      }}
-                      LAK
-                    </span>
-                  </div>
-
-                  <div class="flex justify-between">
-                    <span class="text-gray-500">ຄ່າຂົນສົ່ງ</span>
-                    <span class="font-semibold">
-                      {{
-                        parcelData.total_freight != null
-                          ? parcelData.total_freight.toLocaleString()
-                          : "-"
-                      }}
-                      LAK
-                    </span>
-                  </div>
-                  <div class="dashed-line !my-4"></div>
-                  <div class="mt-auto">
-                    <div class="flex justify-between">
-                      <span class="text-gray-500 font-semibold"
-                        >ຍອດທີ່ຕ້ອງຈ່າຍ</span
-                      >
-                      <span class="font-semibold text-red-500">
-                        {{
-                          (
-                            (parcelData.total_freight || 0) +
-                            (parcelData.total_price || 0)
-                          ).toLocaleString()
-                        }}
-                        LAK
-                      </span>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -280,7 +241,7 @@ import {
 import { useRouter } from "vue-router";
 import { computed, ref, watch, nextTick } from "vue";
 import { message } from "ant-design-vue";
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo_hal.png";
 import JsBarcode from "jsbarcode";
 
 const router = useRouter();
@@ -312,6 +273,59 @@ const handleCancel = () => {
   emit("update:modelValue", false);
 };
 
+// Watermark configuration
+const TILE_W = 190;
+const TILE_H = 110;
+const ANGLE = -22;
+const FONT_PX = 10;
+const COLOR = "rgba(0,0,0,0.06)";
+
+type Cell = { top: number; left: number };
+
+// Generate watermark text
+const watermarkText = computed(() => {
+  if (!props.parcelData) return "";
+  const from = `${props.parcelData.from_branch_prefix || props.parcelData.start_branch?.prefix || ""}-${props.parcelData.from_branch || props.parcelData.start_branch?.name || ""}`;
+  const to = `${props.parcelData.destination_branch_prefix || props.parcelData.end_branch?.prefix || ""}-${props.parcelData.destination_branch || props.parcelData.end_branch?.name || ""}`;
+  const date = props.parcelData.pickup_date || props.parcelData.start_date_actual || "";
+  const product = props.parcelData.parcel_category_name || props.parcelData.parcel?.parcel_category?.name || "";
+  const size = props.parcelData.total_dimension_length || "";
+  const price = props.parcelData.total_price || "";
+  const code = props.parcelData.bill_number || props.parcelData.shipment_number || "";
+  return `${code} · ${from} → ${to} · ${date} · ${product} · ${size} · ${price} ₭`;
+});
+
+// Generate watermark grid cells
+const getWatermarkCells = (w = 400, h = 600): Cell[] => {
+  const cols = Math.ceil(w / TILE_W) + 3;
+  const rows = Math.ceil(h / TILE_H) + 1;
+  const cells: Cell[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      cells.push({ top: r * TILE_H, left: c * TILE_W });
+    }
+  }
+  return cells;
+};
+
+// Style for each watermark cell
+const cellStyle = (pos: Cell) => ({
+  position: "absolute",
+  top: `${pos.top + TILE_H / 2}px`,
+  left: `${pos.left + TILE_W / 2}px`,
+  transform: `translate(-50%, -50%) rotate(${ANGLE}deg)`,
+  transformOrigin: "center",
+  fontWeight: "350",
+  fontSize: `${FONT_PX}px`,
+  lineHeight: "1.05",
+  color: COLOR,
+  whiteSpace: "nowrap",
+  width: "max-content",
+  height: "auto",
+  pointerEvents: "none",
+  userSelect: "none",
+} as Record<string, string>);
+
 // Generate barcode function
 const generateBarcode = async () => {
   const billNumber = props.parcelData?.bill_number || props.parcelData?.shipment_number;
@@ -320,11 +334,15 @@ const generateBarcode = async () => {
     if (barcodeRef.value) {
       JsBarcode(barcodeRef.value, billNumber, {
         format: "CODE128",
-        width: 1.5,
-        height: 40,
+        width: 2,
+        height: 50,
         displayValue: false,
-        margin: 5,
+        margin: 0,
       });
+      // Make barcode responsive full width
+      barcodeRef.value.setAttribute('preserveAspectRatio', 'none');
+      barcodeRef.value.style.width = '100%';
+      barcodeRef.value.style.height = 'auto';
     }
   }
 };
@@ -393,5 +411,69 @@ const latestEventIndex = computed(() => {
 <style scoped>
 .custom-drawer .ant-drawer .ant-drawer-footer {
   border-top: none;
+}
+
+/* Bill content line height */
+.bill-content,
+.bill-content p,
+.bill-content span {
+  line-height: 1.3;
+}
+
+/* Dashed line separator - matching PrintBill design */
+.dashed-line {
+  height: 1px;
+  transform: scaleY(0.5);
+  transform-origin: center;
+  margin: 8px 0;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(209, 213, 219, 1) 0,
+    rgba(209, 213, 219, 1) 2px,
+    transparent 2px,
+    transparent 12px
+  );
+}
+
+/* Total row styling */
+.total-row {
+  min-height: 32px;
+  padding: 8px 12px;
+  align-items: center;
+}
+
+.total-row span {
+  line-height: 1;
+  display: inline-block;
+}
+
+/* Barcode full width */
+.barcode-container {
+  width: 100%;
+}
+
+.barcode-container svg {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Bill capture container */
+.bill-capture {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Watermark grid */
+.wm-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wm-cell {
+  position: absolute;
 }
 </style>

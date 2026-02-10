@@ -97,7 +97,7 @@
         <p class="text-lg font-semibold">
           ລາຍການພັດສະດຸ
           <span class="text-red-500">
-            {{ filteredData.length }}
+            {{ codStore.totalQty }}
           </span>
           <span v-if="searchQuery" class="text-gray-500 text-sm">
             (ຄົ້ນຫາຈາກ {{ codStore.codDetail.data ? codStore.codDetail.data.length : 0 }} ລາຍການ)
@@ -107,6 +107,7 @@
             <Pagination
               :pagination="codStore.pagination"
               @paginate="handlePaginate"
+              @pageSizeChange="handlePageSizeChange"
             />
           <!-- <a-pagination v-model:current="pagination.current" :total="pagination.total" :pageSize="pagination.pageSize" show-less-items /> -->
           <a-input-search
@@ -127,12 +128,17 @@
       <a-table
         :columns="columns"
         :data-source="filteredData"
+        :loading="codStore.loading"
         :pagination="false"
         :scroll="{ x: 1200 }"
       >
-           <template #bodyCell="{ column, record }">
+           <template #bodyCell="{ column, record, index }">
+          <!-- Index Column -->
+          <template v-if="column.key === 'index'">
+            {{ (codStore.pagination.currentPage - 1) * codStore.pagination.pageSize + index + 1 }}
+          </template>
           <!-- Customize Detail Column -->
-                   <template v-if="column.key === 'details'">
+          <template v-if="column.key === 'details'">
             <a-button type="link" @click="viewParcelDetails(record.shipment_payment.shipment.shipment_number)">
               <EyeOutlined class="!text-green-500 text-xl cursor-pointer" />
             </a-button>
@@ -169,6 +175,7 @@ const codStore = useCodStore();
 const route = useRoute();
 const searchQuery = ref("");
 const router = useRouter();
+const selectedTrackingId = ref("");
 const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
 // Filter data based on search query
@@ -190,13 +197,33 @@ const handleSearch = (value: string) => {
 };
 
 // Handle pagination
-const handlePaginate = (cursor: string) => {
+const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
+  if (direction === 'next') {
+    codStore.pagination.currentPage++;
+  } else {
+    codStore.pagination.currentPage = Math.max(1, codStore.pagination.currentPage - 1);
+  }
   const idParam = route.params?.id;
   const id = Array.isArray(idParam) ? idParam[0] : idParam;
   codStore.fetchCodDetail(id as string, { cursor });
 };
 
+// Handle page size change
+const handlePageSizeChange = (newSize: number) => {
+  codStore.pagination.pageSize = newSize;
+  codStore.pagination.currentPage = 1;
+  const idParam = route.params?.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  codStore.fetchCodDetail(id as string);
+};
+
 const columns = [
+  {
+    title: "ລຳດັບ",
+    key: "index",
+    width: "70px",
+    align: "center" as const,
+  },
   {
     title: "ເລກພັດສະດຸ",
     dataIndex: ["shipment_payment", "shipment", "shipment_number"],
@@ -209,13 +236,13 @@ const columns = [
       "shipment",
       "parcel_in_shipment",
       "parcel",
-      "parcel_category",
+      // "parcel_category",
       "name",
     ],
     key: "shipment",
   },
   {
-    title: "ລາຄາຄ່າສົ່ງ",
+    title: "COD",
     dataIndex: ["shipment_payment", "paid"],
     key: "shipment",
     customRender: ({ text }: { text: number }) =>
@@ -224,18 +251,18 @@ const columns = [
         maximumFractionDigits: 2,
       }).format(text)} ກີບ`,
   },
-  {
-    title: "ສາຂາສົ່ງອອກ",
-    dataIndex: [
-      "shipment_payment",
-      "shipment",
-      "parcel_in_shipment",
-      "parcel",
-      "parcel_category",
-      "name",
-    ],
-    key: "shipment",
-  },
+  // {
+  //   title: "ສາຂາສົ່ງອອກ",
+  //   dataIndex: [
+  //     "shipment_payment",
+  //     "shipment",
+  //     "parcel_in_shipment",
+  //     "parcel",
+  //     "parcel_category",
+  //     "name",
+  //   ],
+  //   key: "shipment",
+  // },
   {
     title: "ສາຂາປາຍທາງ",
     dataIndex: ["shipment_payment", "shipment", "end_branch", "name"],

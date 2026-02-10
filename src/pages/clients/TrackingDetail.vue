@@ -291,7 +291,7 @@ const latestIndex = computed((): number => {
               <span class="text-gray-500">ຂະໜາດ</span>
               <span class="font-semibold">
                 {{ shipmentInfo.total_dimension_length }}
-                {{ shipmentInfo.volume_unit }}</span>
+                cm</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">COD</span>
@@ -337,7 +337,7 @@ const latestIndex = computed((): number => {
     <!-- Tracking Timeline -->
     <div v-if="trackingEvent.length > 0" class="flex mt-3">
       <div class="p-4 bg-white w-full max-w-3xl mx-auto rounded-2xl">
-        <h4 class="text-md font-semibold !mb-6">ການເຄື່ອນໄຢວຂອງພັດສະດຸ</h4>
+        <h4 class="text-md font-semibold !mb-6">ການເຄື່ອນໄຫວຂອງພັດສະດຸ</h4>
         <!-- Tracking Timeline -->
         <a-timeline mode="left">
           <a-timeline-item v-for="(item, index) in reversedTrackingEvent" :key="index"
