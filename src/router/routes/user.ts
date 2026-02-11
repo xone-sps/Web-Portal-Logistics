@@ -240,7 +240,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: OutboundProcessing,
             meta: {
               requiresAuth: true,
-              title: "ກໍາລັງຈັດສົ່ງ",
+              title: "ພັດສະດຸຂາອອກ",
               description: "",
             },
           },
@@ -250,7 +250,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: OutboundArrived,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຮອດສາຂາປາຍທາງ",
+              title: "ພັດສະດຸຂາອອກ",
               description: "",
             },
           },
@@ -260,7 +260,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: OutboundDelivered,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຈັດສົ່ງສໍາເລັດ",
+              title: "ພັດສະດຸຂາອອກ",
               description: "",
             },
           },
@@ -278,7 +278,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: InboundProcessing,
             meta: {
               requiresAuth: true,
-              title: "ກໍາລັງຈັດສົ່ງ",
+              title: "ພັດສະດຸຂາເຂົ້າ",
               description: "",
             },
           },
@@ -288,7 +288,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: InboundArrived,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຮອດສາຂາປາຍທາງ",
+              title: "ພັດສະດຸຂາເຂົ້າ",
               description: "",
             },
           },
@@ -298,7 +298,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: InboundDelivered,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຈັດສົ່ງສໍາເລັດ",
+              title: "ພັດສະດຸຂາເຂົ້າ",
               description: "",
             },
           },
@@ -316,7 +316,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: PendingReturn,
             meta: {
               requiresAuth: true,
-              title: "ຮອດກໍານົດຕີກັບ",
+              title: "ພັດສະດຸຕີກັບ",
               description: "",
             },
           },
@@ -332,7 +332,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: ArrivedReturnOrigin,
             meta: {
               requiresAuth: true,
-              title: "ຕີກັບຮອດຕົ້ນທາງ",
+              title: "ພັດສະດຸຕີກັບ",
               description: "",
             },
           },
@@ -342,7 +342,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: Returned,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຕີກັບສໍາເລັດ",
+              title: "ພັດສະດຸຕີກັບ",
               description: "",
             },
           },

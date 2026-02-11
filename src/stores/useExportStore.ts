@@ -11,6 +11,17 @@ export const useExportStore = defineStore("export", {
     isExportTemplate: false,
     isImportLoading: false,
     exportProgress: 0, // Progress percentage 0-100
+    // Separate COD export states
+    codExportLoading: {
+      summary: false,
+      pending: false,
+      success: false,
+    } as Record<string, boolean>,
+    codExportProgress: {
+      summary: 0,
+      pending: 0,
+      success: 0,
+    } as Record<string, number>,
   }),
 
   actions: {
@@ -158,10 +169,11 @@ export const useExportStore = defineStore("export", {
     },
 
     async exportCod({ startDate, endDate, status }: { startDate?: any; endDate?: any; status: string }) {
-      if (this.isExportLoading) return;
+      // Use separate loading state for each status type
+      if (this.codExportLoading[status]) return;
       try {
-        this.isExportLoading = true;
-        this.exportProgress = 0;
+        this.codExportLoading[status] = true;
+        this.codExportProgress[status] = 0;
 
         let body: Record<string, any> = {
           download: true,
@@ -185,20 +197,21 @@ export const useExportStore = defineStore("export", {
           body.end_date = formattedEndDate;
         }
 
-        const statusName =
-          status === "pending" ? "ສະຫຼຸບຍອດລໍຖ້າການໂອນ" :
-          status === "summary" ? "ສະຫຼຸບຍອດ" :
-          status === "success" ? "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ" :
-          "ສະຫຼຸບຍອດລາຍການຮັບເງິນແລ້ວ";
+        // Generate filename with current date and time
+        const currentDateTime = dayjs().format("YYYY-MM-DD HH_mm_ss");
+        const filename = status === "summary"
+          ? `Customer COD Summarise List - ລາຍການພັດສະດຸ COD - ວັນທີ ${currentDateTime}`
+          : status === "pending"
+          ? `Customer COD Pending List - ລາຍການລໍຖ້າການໂອນ COD - ວັນທີ ${currentDateTime}`
+          : `Customer COD Success List - ລາຍການໂອນສຳເລັດ COD - ວັນທີ ${currentDateTime}`;
 
-        // Format dates for filename (DD-MM-YYYY format)
-        const fromDate = startDate ? dayjs(startDate).format("DD-MM-YYYY") : "";
-        const toDate = endDate ? dayjs(endDate).format("DD-MM-YYYY") : "";
-        const dateRange = fromDate && toDate ? `_${fromDate}_ຫາ_${toDate}` : "";
-        const filename = `${statusName}${dateRange}`;
+        // Use different API endpoint based on status
+        const apiEndpoint = status === "summary"
+          ? "summarize/cod/owner/export/list"
+          : "cod/owner/list/export/list";
 
         // ✅ Fix headers and responseType to handle Excel binary data correctly
-        const res = await api.post("cod/owner/list/export/list", body, {
+        const res = await api.post(apiEndpoint, body, {
           responseType: "blob",
           timeout: 300000, // 5 minutes timeout for large exports
           headers: {
@@ -207,16 +220,16 @@ export const useExportStore = defineStore("export", {
           },
           onDownloadProgress: (progressEvent) => {
             if (progressEvent.total) {
-              this.exportProgress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              this.codExportProgress[status] = Math.round((progressEvent.loaded * 100) / progressEvent.total);
             } else {
               // If total is not available, show indeterminate progress
-              this.exportProgress = Math.min(this.exportProgress + 10, 90);
+              this.codExportProgress[status] = Math.min(this.codExportProgress[status] + 10, 90);
             }
           },
         });
 
         if (res && res.data) {
-          this.exportProgress = 100;
+          this.codExportProgress[status] = 100;
 
           // Create blob with correct Excel MIME type
           const blob = new Blob([res.data], {
@@ -227,7 +240,7 @@ export const useExportStore = defineStore("export", {
           const link = document.createElement("a");
           const url = URL.createObjectURL(blob);
           link.href = url;
-          link.download = `${filename}-cod.xlsx`;
+          link.download = `${filename}.xlsx`;
 
           // Append to document temporarily and trigger download
           document.body.appendChild(link);
@@ -243,8 +256,8 @@ export const useExportStore = defineStore("export", {
         message.error("ເກີດຂໍ້ຜິດພາດໃນການສົ່ງອອກ");
         throw error;
       } finally {
-        this.isExportLoading = false;
-        this.exportProgress = 0;
+        this.codExportLoading[status] = false;
+        this.codExportProgress[status] = 0;
       }
     },
 

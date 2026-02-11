@@ -24,11 +24,11 @@
     <div v-if="parcelData && Object.keys(parcelData).length > 0">
       <div class="px-1 py-2">
         <!-- Header Section -->
-        <div class="flex justify-between h-full">
+        <div class="flex justify-between">
           <!-- Billing Information Section - Matching PrintBill design -->
           <div class="w-[50%] flex flex-col">
-            <div class="mb-6 flex-1">
-              <div class="p-4 bg-white rounded-lg h-full flex flex-col bill-capture relative overflow-hidden">
+            <div>
+              <div class="p-4 bg-white rounded-lg bill-capture relative overflow-hidden">
                 <!-- Watermark Grid -->
                 <div class="wm-grid" aria-hidden="true">
                   <span
@@ -180,32 +180,30 @@
           <!-- Tracking Timeline -->
           <div class="w-[50%] ml-4 flex flex-col">
             <div class="!bg-white p-4 rounded-lg flex flex-col">
+              <h4 class="text-md font-semibold !mb-4 text-gray-800">
+                ການເຄື່ອນໄຫວຂອງພັດສະດຸ
+              </h4>
               <div
                 v-if="trackingEvents && trackingEvents.length > 0"
-                class="flex-1 flex flex-col"
+                class="flex-1"
               >
-                <h4 class="text-md font-semibold !mb-4 text-gray-800">
-                  ການເຄື່ອນໄຫວຂອງພັດສະດຸ
-                </h4>
-                <div class="flex-1">
-                  <a-timeline>
-                    <a-timeline-item
-                      v-for="(item, index) in reversedTrackingEvents"
-                      :key="index"
-                      :color="index === latestEventIndex ? 'green' : 'gray'"
-                    >
-                      <div class="flex flex-col">
-                        <span
-                          class="text-sm font-semibold text-gray-800 mb-1"
-                          >{{ item.message }}</span
-                        >
-                        <span class="text-xs text-gray-600">{{
-                          item.date
-                        }}</span>
-                      </div>
-                    </a-timeline-item>
-                  </a-timeline>
-                </div>
+                <a-timeline>
+                  <a-timeline-item
+                    v-for="(item, index) in reversedTrackingEvents"
+                    :key="index"
+                    :color="index === latestEventIndex ? 'green' : 'gray'"
+                  >
+                    <div class="flex flex-col">
+                      <span
+                        class="text-sm font-semibold text-gray-800 mb-1"
+                        >{{ item.message }}</span
+                      >
+                      <span class="text-xs text-gray-600">{{
+                        item.date
+                      }}</span>
+                    </div>
+                  </a-timeline-item>
+                </a-timeline>
               </div>
               <div v-else class="flex-1 flex items-center justify-center">
                 <p class="text-gray-500">ບໍ່ມີຂໍ້ມູນການຕິດຕາມ</p>
@@ -476,4 +474,5 @@ const latestEventIndex = computed(() => {
 .wm-cell {
   position: absolute;
 }
+
 </style>

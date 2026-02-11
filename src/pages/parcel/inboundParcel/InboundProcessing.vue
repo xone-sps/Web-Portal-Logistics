@@ -59,11 +59,11 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸ
-            <span
+            <!-- <span
               class="text-red-500"
               v-if="inboundStore.inboundList?.length > 0"
               >{{ inboundStore.inboundList.length }}</span
-            >
+            > -->
           </p>
         </div>
         <div class="flex items-center gap-4">
