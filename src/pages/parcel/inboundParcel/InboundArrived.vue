@@ -59,7 +59,7 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸ
-            <span class="text-red-500">{{ filteredData.length }}</span>
+            <!-- <span class="text-red-500">{{ filteredData.length }}</span> -->
             <span v-if="searchQuery" class="text-gray-500 text-sm">
               (ຄົ້ນຫາຈາກ {{ inboundStore.inboundList?.length || 0 }} ລາຍການ)
             </span>

@@ -84,10 +84,10 @@
           class="!bg-green-600 !text-white"
           :class="{ 'btn-disabled': codStore.codSummary <= 0 }"
           @click="exportCodSummary"
-          :disabled="codStore.codSummary <= 0"
-          :loading="exportStore.isExportLoading"
+          :disabled="codStore.codSummary <= 0 || exportStore.codExportLoading.summary"
+          :loading="exportStore.codExportLoading.summary"
         >
-          Export Excel
+          {{ exportStore.codExportLoading.summary ? `${exportStore.codExportProgress.summary || 0}% Export Excel` : 'Export Excel' }}
         </a-button>
         </div>
       </div>

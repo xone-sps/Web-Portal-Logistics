@@ -174,7 +174,7 @@ watchEffect(() => {
   if (path.startsWith("/cod")) {
     selectedKeys.value = ["/cod"];
   } else if (path.startsWith("/self-service")) {
-    selectedKeys.value = ["/self-service"];
+    selectedKeys.value = ["/self-service/my-parcel"];
   } else if (path.startsWith("/search")) {
     selectedKeys.value = ["/search/branch"];
   } else if (path.startsWith("/parcel/outbound")) {

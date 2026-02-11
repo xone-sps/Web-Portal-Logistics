@@ -59,9 +59,9 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸ
-            <span class="text-red-500">{{
+            <!-- <span class="text-red-500">{{
               inboundStore.inboundList.length
-            }}</span>
+            }}</span> -->
           </p>
         </div>
         <div class="flex items-center gap-4">
