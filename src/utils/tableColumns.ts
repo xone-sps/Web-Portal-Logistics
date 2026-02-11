@@ -331,8 +331,28 @@ export const pendingCodColumns = [
     dataIndex: ["invoice_number"],
     key: "invoice_number",
   },
+    {
+    title: "ຈໍານວນລາຍການ COD",
+    dataIndex: "qty",
+    key: "qty",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ລາຍການ`,
+  },
   {
     title: "ລວມຍອດສຸດທິ",
+    dataIndex: "sub_total_price",
+    key: "sub_total_price",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ກີບ`,
+  },
+    {
+    title: "ຍອດ COD",
     dataIndex: "total_price",
     key: "total_price",
     customRender: ({ text }: { text: number }) =>
@@ -383,7 +403,24 @@ export const completeCodColumns = [
     key: "invoice_number",
   },
   {
-    title: "ຍອດລວມສຸດທິ",
+    title: "ຈໍານວນລາຍການ COD",
+    dataIndex: "qty",
+    key: "qty",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US").format(text || 0)} ລາຍການ`,
+  },
+   {
+    title: "ລວມຍອດສຸດທິ",
+    dataIndex: "sub_total_price",
+    key: "sub_total_price",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} ກີບ`,
+  },
+    {
+    title: "ຍອດ COD",
     dataIndex: "total_price",
     key: "total_price",
     customRender: ({ text }: { text: number }) =>
@@ -392,10 +429,15 @@ export const completeCodColumns = [
         maximumFractionDigits: 2,
       }).format(text)} ກີບ`,
   },
-  { 
-    title: "% COD", 
-    dataIndex: "cod_fee_percent", 
-    key: "cod_fee_percent" 
+  {
+    title: "ບໍລິການ COD",
+    dataIndex: "cod_fee",
+    key: "cod_fee",
+    customRender: ({ text }: { text: number }) =>
+      `${new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(text)} %`,
   },
   {
     title: "ຄ່າທໍານຽມໂອນ",
