@@ -39,13 +39,17 @@ export const useExportStore = defineStore("export", {
       exportType: string;
     }) {
       if (this.isExportLoading) return;
+
+      // Declare these outside try for access in catch/finally
+      let simulateInterval: ReturnType<typeof setInterval> | null = null;
+      let isDownloadComplete = false;
+      let abortController: AbortController | null = null;
+
       try {
         this.isExportLoading = true;
         this.exportProgress = 0;
         const exportId = uuidv4();
-        // ✅ Format the dates to Y-m-d
-        // const formattedStartDate = startDate ? dayjs(startDate).format('YYYY-MM-DD') : null;
-        // const formattedEndDate = endDate ? dayjs(endDate).format('YYYY-MM-DD') : null;
+
         const formattedStartDate = startDate
           ? dayjs(startDate).format("YYYY-MM-DD")
           : null;
@@ -62,52 +66,170 @@ export const useExportStore = defineStore("export", {
           type: exportType,
           q: query,
         };
-        const finename =
+
+        const filename =
           exportType === "receive" ? "ລາຍການພັດສະດຸ" : "ລາຍການພັດສະດຸ";
-        // ✅ Fix headers and responseType to handle binary data correctly
-        const res = await api.post(
+
+        // Get base URL from axios instance
+        const baseURL = (api.defaults.baseURL || "").replace(/\/$/, ""); // Remove trailing slash
+        const token = localStorage.getItem("token") || "";
+
+        abortController = new AbortController();
+
+        // Track last known progress (don't reset on error)
+        let lastProgress = 0;
+
+        // Simulate slow progress when real progress stops
+        const startSimulatedProgress = () => {
+          if (simulateInterval) return;
+
+          simulateInterval = setInterval(() => {
+            if (isDownloadComplete) {
+              if (simulateInterval) clearInterval(simulateInterval);
+              return;
+            }
+            // Slowly increment progress (max 95% to show it's still processing)
+            if (this.exportProgress < 95) {
+              this.exportProgress = Math.min(this.exportProgress + 1, 95);
+            }
+          }, 3000); // Increment every 3 seconds
+        };
+
+        // Start SSE-like fetch for progress updates
+        const startProgressStream = async () => {
+          try {
+            // Small delay to ensure POST request has started
+            await new Promise((resolve) => setTimeout(resolve, 500));
+
+            const progressUrl = `${baseURL}/v1/auth/users/me/shipments/exports/orders/progress/${exportId}`;
+            const response = await fetch(progressUrl, {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "text/event-stream",
+              },
+              signal: abortController?.signal,
+            });
+
+            if (!response.ok || !response.body) {
+              // If can't connect to progress stream, start simulated progress
+              startSimulatedProgress();
+              return;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              buffer += decoder.decode(value, { stream: true });
+
+              // Parse SSE format: "event: loading\ndata: {...}\n\n"
+              const messages = buffer.split("\n\n");
+              buffer = messages.pop() || ""; // Keep incomplete message in buffer
+
+              for (const msg of messages) {
+                const lines = msg.split("\n");
+                for (const line of lines) {
+                  if (line.startsWith("data: ")) {
+                    try {
+                      const data = JSON.parse(line.slice(6));
+                      // Update progress - parse as number and round
+                      const progress = Math.round(Number(data.progress) || 0);
+
+                      // Only update if progress increased (don't go backwards)
+                      if (progress > lastProgress) {
+                        lastProgress = progress;
+                        this.exportProgress = progress;
+                        console.log("Export progress:", progress, "%");
+                      }
+
+                      // When progress stream fails, start simulated progress
+                      if (data.status === "failed" || data.error) {
+                        console.warn("Progress stream ended, continuing with simulated progress");
+                        startSimulatedProgress();
+                        return;
+                      }
+                      if (data.status === "completed" || progress >= 100) {
+                        this.exportProgress = 100;
+                        return;
+                      }
+                    } catch (e) {
+                      // Ignore parse errors
+                    }
+                  }
+                }
+              }
+            }
+          } catch (e: any) {
+            if (e.name !== "AbortError") {
+              console.warn("Progress stream error, starting simulated progress");
+              startSimulatedProgress();
+            }
+          }
+        };
+
+        // Start POST request and progress stream in parallel
+        const exportPromise = api.post(
           "/v1/auth/users/me/shipments/exports/orders",
           body,
           {
-            responseType: "blob", // Important for binary files
-            timeout: 300000, // 5 minutes timeout for large exports
+            responseType: "blob",
+            timeout: 1800000, // 30 minutes timeout for large exports
             headers: {
               "Content-Type": "application/json",
-              Accept:
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            },
-            onDownloadProgress: (progressEvent) => {
-              if (progressEvent.total) {
-                this.exportProgress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-              } else {
-                // If total is not available, show indeterminate progress
-                this.exportProgress = Math.min(this.exportProgress + 10, 90);
-              }
+              Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             },
           }
         );
-        if (res) {
-          this.exportProgress = 100;
-          const blob = new Blob([res.data], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          });
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `${finename}-(${status})-Shipment-Orders-${
-            formattedStartDate || "all"
-          }-${formattedEndDate || "all"}.xlsx`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          window.URL.revokeObjectURL(url);
-        }
+
+        // Start progress stream (don't await - run in parallel)
+        startProgressStream();
+
+        // Wait for export to complete
+        const fileRes = await exportPromise;
+
+        // Stop all progress tracking
+        isDownloadComplete = true;
+        if (simulateInterval) clearInterval(simulateInterval);
+        abortController?.abort();
+        abortController = null;
+        this.exportProgress = 100;
+
+        const blobData = new Blob([fileRes.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = window.URL.createObjectURL(blobData);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${filename}-(${status})-Shipment-Orders-${
+          formattedStartDate || "all"
+        }-${formattedEndDate || "all"}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        message.success("ດາວໂຫລດສຳເລັດ");
       } catch (error: any) {
-        message.error(error?.message || "Export failed");
-        throw error;
+        // Clean up
+        isDownloadComplete = true;
+        if (simulateInterval) clearInterval(simulateInterval);
+        abortController?.abort();
+
+        // Only show error if it's not a timeout (file may still download)
+        if (error?.code !== "ECONNABORTED") {
+          message.error(error?.message || "Export failed");
+        }
+        console.error("Export error:", error);
       } finally {
         this.isExportLoading = false;
-        this.exportProgress = 0;
+        // Don't reset progress immediately - keep showing 100% or last known progress
+        setTimeout(() => {
+          this.exportProgress = 0;
+        }, 2000);
       }
     },
 
@@ -170,10 +292,13 @@ export const useExportStore = defineStore("export", {
 
     async exportCod({ startDate, endDate, status }: { startDate?: any; endDate?: any; status: string }) {
       // Use separate loading state for each status type
-      if (this.codExportLoading[status]) return;
+      if (this.codExportLoading[status] || this.isExportLoading) return;
       try {
         this.codExportLoading[status] = true;
         this.codExportProgress[status] = 0;
+        // Also set general loading state for backward compatibility
+        this.isExportLoading = true;
+        this.exportProgress = 0;
 
         let body: Record<string, any> = {
           download: true,
@@ -220,16 +345,21 @@ export const useExportStore = defineStore("export", {
           },
           onDownloadProgress: (progressEvent) => {
             if (progressEvent.total) {
-              this.codExportProgress[status] = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              this.codExportProgress[status] = progress;
+              this.exportProgress = progress;
             } else {
               // If total is not available, show indeterminate progress
-              this.codExportProgress[status] = Math.min(this.codExportProgress[status] + 10, 90);
+              const progress = Math.min(this.codExportProgress[status] + 10, 90);
+              this.codExportProgress[status] = progress;
+              this.exportProgress = progress;
             }
           },
         });
 
         if (res && res.data) {
           this.codExportProgress[status] = 100;
+          this.exportProgress = 100;
 
           // Create blob with correct Excel MIME type
           const blob = new Blob([res.data], {
@@ -258,6 +388,10 @@ export const useExportStore = defineStore("export", {
       } finally {
         this.codExportLoading[status] = false;
         this.codExportProgress[status] = 0;
+        this.isExportLoading = false;
+        setTimeout(() => {
+          this.exportProgress = 0;
+        }, 2000);
       }
     },
 

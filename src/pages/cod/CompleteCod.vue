@@ -63,15 +63,15 @@
                 ລົບການຄົ້ນຫາ
               </a-button>
               <!-- Export Button with Progress -->
-              <!-- <a-button
+              <a-button
                 type="primary"
                 class="!bg-green-600 !text-white"
                 @click="exportAllCod"
                 :loading="exportStore.isExportLoading"
               >
                 <FileExcelOutlined v-if="!exportStore.isExportLoading" class="!mr-1" />
-                {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}%` : 'Export Excel' }}
-              </a-button> -->
+                {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% Export Excel ...` : 'Export Excel' }}
+              </a-button>
             </div>
           </div>
           <!-- Search Input -->
@@ -103,7 +103,7 @@
             <a-button type="link" @click="handleViewDetails(record.id)">
               <EyeOutlined class="!text-green-500 text-xl cursor-pointer" />
             </a-button>
-            <a-button
+            <!-- <a-button
               type="link"
               :loading="loadingStates[record.id] || false"
               :disabled="loadingStates[record.id] || false"
@@ -113,7 +113,7 @@
                 <span class="text-green-500 text-sm">Exporting... {{ exportStore.codExportProgress.success || 0 }}%</span>
               </template>
               <FileExcelOutlined v-else class="!text-green-500 text-xl cursor-pointer" />
-            </a-button>
+            </a-button> -->
           </template>
         </template>
       </a-table>

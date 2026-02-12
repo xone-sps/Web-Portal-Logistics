@@ -313,7 +313,7 @@ const handlePageSizeChange = (newSize: number) => {
     parcelType: parcelType.value,
   });
 };
-
+ 
 const handleSearch = async () => {
   if (startDate.value != null && endDate.value != null) {
     await outboundStore.fetchOutboundDataWithCount({
