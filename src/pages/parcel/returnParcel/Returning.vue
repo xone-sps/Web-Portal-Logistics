@@ -59,9 +59,9 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸ
-            <span class="text-red-500">{{
-              inboundStore.count
-            }}</span>
+            <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
+              {{ inboundStore.count?.toLocaleString() || 0 }}
+            </a-tag>
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -187,39 +187,43 @@ const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
   } else {
     inboundStore.pagination.currentPage = Math.max(1, inboundStore.pagination.currentPage - 1);
   }
-  inboundStore.fetchInboundData({
+  inboundStore.fetchInboundDataReturn({
     status: "returned_processing",
     cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+  });
 };
 
 const handlePageSizeChange = (newSize: number) => {
   inboundStore.pagination.pageSize = newSize;
   inboundStore.pagination.currentPage = 1;
-  inboundStore.fetchInboundData({
+  inboundStore.fetchInboundDataReturn({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+  });
 };
+
 const handleSearch = async () => {
   if (startDate.value !== null && endDate.value !== null) {
-    await inboundStore.fetchInboundData({
+    await inboundStore.fetchInboundReturnWithCount({
       status: "returned_processing",
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
-    }).then(() => inboundStore.filterByParcelType(parcelType.value));
+    });
   }
 };
+
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {
-    await inboundStore.fetchInboundData({
+    await inboundStore.fetchInboundReturnWithCount({
       status: "returned_processing",
       query: searchQuery.value.trim(),
-    }).then(() => inboundStore.filterByParcelType(parcelType.value));
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+    });
   }
 }, 300);
 
@@ -238,18 +242,12 @@ const clearSearch = () => {
   searchQuery.value = "";
 };
 
-// Watch for parcelType changes and filter the data
-watch(parcelType, (newParcelType) => {
-  inboundStore.filterByParcelType(newParcelType);
-});
-
 onMounted(async () => {
-  await inboundStore.fetchInboundDataReturnedSuccess({
+  await inboundStore.fetchInboundReturnWithCount({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
-  inboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

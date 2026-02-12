@@ -6,7 +6,7 @@
       <a-tab-pane key="delivered" tab="ຈັດສົ່ງສໍາເລັດ"/>
     </a-tabs>
     <!-- Dynamic Content Based on Router -->
-    <router-view/>
+    <router-view :key="route.fullPath"/>
   </div>
 </template>
 

@@ -25,21 +25,74 @@ export const useInboundParcelStore = defineStore("inboundStore", {
     endDate: dayjs() as Dayjs | null, // ✅ Initialize as Dayjs object
   }),
   actions: {
-    // ✅ Add cursor as a parameter and set a default value
+    // Fetch count first (fast), then data (slower) for inbound
+    async fetchInboundDataWithCount({
+      status = "",
+      cursor = "",
+      query = "",
+      startDate = "",
+      endDate = "",
+      type = "",
+    } = {}) {
+      this.loading = true;
+      this.inboundList = [];
+      this.totalQty = 0;
+
+      const baseParams: Record<string, any> = {
+        q: query || this.query,
+        status,
+        start_date: formatDate(startDate),
+        end_date: formatDate(endDate),
+        use_cursor: true,
+        cursor,
+      };
+      // Only add type if provided
+      if (type) {
+        baseParams.type = type;
+      }
+
+      try {
+        // Call count first (fast) - shows count immediately
+        const countResponse = await api.get("v1/auth/users/me/shipments/orders", {
+          params: { ...baseParams, is_only_count: true },
+        });
+        if (countResponse.data && !countResponse.data.error) {
+          this.totalQty = countResponse.data.count || 0;
+        }
+
+        // Then call data (slower) - table shows loading while fetching
+        const dataResponse = await api.get("v1/auth/users/me/shipments/orders", {
+          params: { ...baseParams, limit: this.pagination.pageSize },
+        });
+        if (dataResponse.data && !dataResponse.data.error) {
+          const data = dataResponse.data;
+          this.inboundList = data.data || [];
+          this.pagination.nextPageUrl = data.next_page_url || null;
+          this.pagination.prevPageUrl = data.prev_page_url || null;
+          this.pagination.cursor = data.next_cursor;
+          this.pagination.totalItems = data.total_qty;
+        }
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // Fetch only data (for pagination)
     async fetchInboundData({
       status = "",
       cursor = "",
       query = "",
       startDate = "",
       endDate = "",
-      type = "receive",
-      
+      type = "",
     } = {}) {
       this.loading = true;
+      this.inboundList = [];
       try {
         const params: Record<string, any> = {
-          type,
-          q: query || this.query, // Use query if provided, otherwise use this.query
+          q: query || this.query,
           status,
           start_date: formatDate(startDate),
           end_date: formatDate(endDate),
@@ -47,15 +100,16 @@ export const useInboundParcelStore = defineStore("inboundStore", {
           cursor,
           limit: this.pagination.pageSize,
         };
+        // Only add type if provided
+        if (type) {
+          params.type = type;
+        }
         const response = await api.get("v1/auth/users/me/shipments/orders", {
           params,
         });
         if (response.data && !response.data.error) {
           const data = response.data;
-          this.totalQty = data.per_page;
-          this.allInboundList = data.data.reverse(); // Store complete data
-          this.inboundList = this.allInboundList; // Initially show all data
-          // ✅ Update Pagination State
+          this.inboundList = data.data || [];
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
@@ -68,23 +122,72 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       }
     },
 
-    //Return parcel
-
-      async fetchInboundDataReturnedSuccess({
+    // Return parcel - Fetch count first (fast), then data (slower)
+    async fetchInboundReturnWithCount({
       status = "",
       cursor = "",
       query = "",
       startDate = "",
       endDate = "",
-      // type = "receive",
       sort_order = "desc",
-
     } = {}) {
       this.loading = true;
+      this.inboundList = [];
+      this.count = 0;
+
+      const baseParams: Record<string, any> = {
+        q: query || this.query,
+        status,
+        start_date: formatDate(startDate),
+        end_date: formatDate(endDate),
+        use_cursor: true,
+        cursor,
+        sort_order,
+      };
+
+      try {
+        // Call count first (fast) - shows count immediately
+        const countResponse = await api.get("v1/auth/users/me/shipments/orders", {
+          params: { ...baseParams, is_only_count: true },
+        });
+        if (countResponse.data && !countResponse.data.error) {
+          this.count = countResponse.data.count || 0;
+        }
+
+        // Then call data (slower) - table shows loading while fetching
+        const dataResponse = await api.get("v1/auth/users/me/shipments/orders", {
+          params: { ...baseParams, limit: this.pagination.pageSize },
+        });
+        if (dataResponse.data && !dataResponse.data.error) {
+          const data = dataResponse.data;
+          this.allInboundList = data.data || [];
+          this.inboundList = this.allInboundList;
+          this.pagination.nextPageUrl = data.next_page_url || null;
+          this.pagination.prevPageUrl = data.prev_page_url || null;
+          this.pagination.cursor = data.next_cursor;
+          this.pagination.totalItems = data.total_qty;
+        }
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // Return parcel - Fetch only data (for pagination)
+    async fetchInboundDataReturn({
+      status = "",
+      cursor = "",
+      query = "",
+      startDate = "",
+      endDate = "",
+      sort_order = "desc",
+    } = {}) {
+      this.loading = true;
+      this.inboundList = [];
       try {
         const params: Record<string, any> = {
-          // type,
-          q: query || this.query, // Use query if provided, otherwise use this.query
+          q: query || this.query,
           status,
           start_date: formatDate(startDate),
           end_date: formatDate(endDate),
@@ -98,56 +201,12 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         });
         if (response.data && !response.data.error) {
           const data = response.data;
-          this.totalQty = data.per_page;
-          // this.allInboundList = data.data.reverse(); // Store complete data
-          this.allInboundList = data.data; // Store complete data
-          this.inboundList = this.allInboundList; // Initially show all data
-          // ✅ Update count from response
-          this.count = data.total_qty || data.count || this.allInboundList.length;
-          // ✅ Update Pagination State
+          this.allInboundList = data.data || [];
+          this.inboundList = this.allInboundList;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
           this.pagination.totalItems = data.total_qty;
-        }
-      } catch (error) {
-        throw error;
-      } finally {
-        this.loading = false;
-      }
-    },
-
-     async fetchInboundDataReturnedCount({
-      status = "",
-      cursor = "",
-      query = "",
-      startDate = "",
-      endDate = "",
-      // type = "receive",
-      sort_order = "desc",
-      is_only_count = true,
-
-    } = {}) {
-      this.loading = true;
-      try {
-        const params: Record<string, any> = {
-          // type,
-          q: query || this.query, // Use query if provided, otherwise use this.query
-          status,
-          start_date: formatDate(startDate),
-          end_date: formatDate(endDate),
-          use_cursor: true,
-          cursor,
-          limit: this.pagination.pageSize,
-          sort_order,
-          is_only_count,
-        };
-        const response = await api.get("v1/auth/users/me/shipments/orders", {
-          params,
-        });
-        if (response.data && !response.data.error) {
-          const data = response.data;
-          this.count = data.count;
         }
       } catch (error) {
         throw error;

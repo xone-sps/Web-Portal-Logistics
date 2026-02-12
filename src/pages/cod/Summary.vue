@@ -39,10 +39,13 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການ <span class="text-red-500">{{ codStore.totalQty }}</span>
-            <span v-if="searchQuery" class="text-gray-500 text-sm">
+            ລາຍການ 
+                <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
+              {{ codStore.totalQty?.toLocaleString() || 0 }}
+            </a-tag>
+            <!-- <span v-if="searchQuery" class="text-gray-500 text-sm">
               (ຄົ້ນຫາຈາກ {{ codStore.totalQty }} ລາຍການ)
-            </span>
+            </span> -->
           </p>
         </div>
         <div class="flex items-center gap-4">
