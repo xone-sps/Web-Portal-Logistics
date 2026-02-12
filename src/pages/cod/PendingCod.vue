@@ -78,7 +78,7 @@ onMounted(async () => {
               </a-button>
               <!-- Export Button with Progress -->
                
-              <!-- <a-button
+              <a-button
                 type="primary"
                 class="!bg-green-600 !text-white"
                 @click="exportAllCod"
@@ -86,8 +86,8 @@ onMounted(async () => {
                 :loading="exportStore.codExportLoading.pending"
               >
                 <FileExcelOutlined v-if="!exportStore.codExportLoading.pending" class="!mr-1" />
-                {{ exportStore.codExportLoading.pending ? `${exportStore.codExportProgress.pending || 0}% Export Excel` : 'Export Excel' }}
-              </a-button> -->
+                {{ exportStore.codExportLoading.pending ? `${exportStore.codExportProgress.pending || 0}% Export Excel ...` : 'Export Excel' }}
+              </a-button>
             </div>
           </div>
           <!-- Search Input -->
@@ -115,13 +115,13 @@ onMounted(async () => {
             {{ (codStore.pagination.currentPage - 1) * codStore.pagination.pageSize + index + 1 }}
           </template>
           <template v-if="column.key === 'estimate_receive_date'">
-            {{ record.estimate_receive_date ? dayjs(record.estimate_receive_date).format('DD-MM-YYYY') : '-' }}
+            {{ record.estimate_receive_date ? dayjs(record.estimate_receive_date, 'DD-MM-YYYY HH:mm:ss').format('DD-MM-YYYY') : '-' }}
           </template>
           <template v-if="column.key === 'details'">
             <a-button type="link" @click="handleViewDetails(record.id)">
               <EyeOutlined class="!text-green-500 text-xl cursor-pointer" />
             </a-button>
-            <a-button
+            <!-- <a-button
               type="link"
               :loading="loadingStates[record.id] || false"
               :disabled="loadingStates[record.id] || false"
@@ -131,7 +131,7 @@ onMounted(async () => {
                 <span class="text-green-500 text-sm">Exporting... {{ exportStore.codExportProgress.pending || 0 }}%</span>
               </template>
               <FileExcelOutlined v-else class="!text-green-500 text-xl cursor-pointer" />
-            </a-button>
+            </a-button> -->
           </template>
         </template>
       </a-table>

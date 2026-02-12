@@ -43,9 +43,9 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
         cursor,
         status: status,
       };
-      if (parcelType && parcelType !== "all") {
-        baseParams.parcel_type = parcelType;
-      }
+      // if (parcelType && parcelType !== "all") {
+      //   baseParams.parcel_type = parcelType;
+      // }
 
       try {
         // Call count first (fast) - shows count immediately
@@ -58,11 +58,13 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
 
         // Then call data (slower) - table shows loading while fetching
         const dataResponse = await api.get("v1/auth/users/me/shipments/orders", {
-          params: { ...baseParams, limit: this.pagination.pageSize, sort_order: "desc" },
+          params: { ...baseParams, limit: this.pagination.pageSize, sort_order: "asc" },
         });
         if (dataResponse.data && !dataResponse.data.error) {
           const data = dataResponse.data;
-          this.outboundList = data.data || [];
+          // Use Object.freeze to skip Vue reactivity for better performance
+          const frozenData = (data.data || []).map((item: any) => Object.freeze(item));
+          this.outboundList = frozenData;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
@@ -106,7 +108,9 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
         });
         if (response.data && !response.data.error) {
           const data = response.data;
-          this.outboundList = data.data || [];
+          // Use Object.freeze to skip Vue reactivity for better performance
+          const frozenData = (data.data || []).map((item: any) => Object.freeze(item));
+          this.outboundList = frozenData;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;

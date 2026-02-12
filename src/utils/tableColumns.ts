@@ -76,6 +76,13 @@ const baseOutboundColumns = [
       })`;
     },
   },
+    {
+    title: "ເລກບິນຈາກລະບົບລູກຄ້າ",
+    key: "vendor_tracking_number",
+    customRender: ({ record }: any) => {
+      return `${record.vendor_tracking_number || ""}`;
+    },
+  },
   {
     title: "ຜູ້ຮັບ",
     key: "receiver_customer",
@@ -88,7 +95,7 @@ const baseOutboundColumns = [
     },
   },
   {
-    title: "ວັນທີສົ່ງບິນ",
+    title: "ມື້ສ້າງບິນ",
     dataIndex: "start_date_actual",
     key: "start_date_actual",
     sorter: (a: any, b: any) =>
@@ -167,6 +174,13 @@ export const returnParcelColumns = [
       return `${record.end_branch?.name || ""} (${
         record.end_branch?.tel || ""
       })`;
+    },
+  },
+  {
+    title: "ເລກບິນຈາກລະບົບລູກຄ້າ",
+    key: "vendor_tracking_number",
+    customRender: ({ record }: any) => {
+      return `${record.vendor_tracking_number || ""}`;
     },
   },
   {
@@ -337,8 +351,8 @@ export const pendingCodColumns = [
     key: "qty",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
       }).format(text)} ລາຍການ`,
   },
   {

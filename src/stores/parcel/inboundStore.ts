@@ -47,9 +47,9 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         cursor,
       };
       // Only add type if provided
-      if (type) {
-        baseParams.type = type;
-      }
+      // if (type) {
+      //   baseParams.type = type;
+      // }
 
       try {
         // Call count first (fast) - shows count immediately
@@ -66,7 +66,9 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         });
         if (dataResponse.data && !dataResponse.data.error) {
           const data = dataResponse.data;
-          this.inboundList = data.data || [];
+          // Use Object.freeze to skip Vue reactivity for better performance
+          const frozenData = (data.data || []).map((item: any) => Object.freeze(item));
+          this.inboundList = frozenData;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
@@ -109,7 +111,9 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         });
         if (response.data && !response.data.error) {
           const data = response.data;
-          this.inboundList = data.data || [];
+          // Use Object.freeze to skip Vue reactivity for better performance
+          const frozenData = (data.data || []).map((item: any) => Object.freeze(item));
+          this.inboundList = frozenData;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
@@ -160,8 +164,10 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         });
         if (dataResponse.data && !dataResponse.data.error) {
           const data = dataResponse.data;
-          this.allInboundList = data.data || [];
-          this.inboundList = this.allInboundList;
+          // Use Object.freeze to skip Vue reactivity for better performance
+          const frozenData = (data.data || []).map((item: any) => Object.freeze(item));
+          this.allInboundList = frozenData;
+          this.inboundList = frozenData;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
@@ -201,8 +207,10 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         });
         if (response.data && !response.data.error) {
           const data = response.data;
-          this.allInboundList = data.data || [];
-          this.inboundList = this.allInboundList;
+          // Use Object.freeze to skip Vue reactivity for better performance
+          const frozenData = (data.data || []).map((item: any) => Object.freeze(item));
+          this.allInboundList = frozenData;
+          this.inboundList = frozenData;
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
