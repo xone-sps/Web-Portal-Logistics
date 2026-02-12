@@ -7,7 +7,7 @@
       <a-tab-pane key="returned" tab="ພັດສະດຸຕີກັບສໍາເລັດ"/>
     </a-tabs>
     <!-- Dynamic Content Based on Router -->
-    <router-view/>
+    <router-view :key="route.fullPath"/>
   </div>
 </template>
 

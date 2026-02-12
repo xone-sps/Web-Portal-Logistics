@@ -20,7 +20,7 @@
             format="DD-MM-YYYY"
             :disabled-date="disableEndDate"
           />
-                                         <a-select
+                                         <!-- <a-select
             v-model:value="parcelType"
             placeholder="ປະເພດສິນຄ້າ"
             class="!mr-3"
@@ -29,7 +29,7 @@
             <a-select-option value="all">ທັງໝົດ</a-select-option>
             <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
             <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
-          </a-select>
+          </a-select> -->
           <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
@@ -59,9 +59,9 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການບິນຕີກັບ
-            <!-- <span class="text-red-500">{{
-              inboundStore.count
-            }}</span> -->
+               <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
+              {{ inboundStore.count?.toLocaleString() || 0 }}
+            </a-tag>
           </p>
         </div>
         <div class="flex items-center gap-4">
@@ -190,39 +190,43 @@ const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
   } else {
     inboundStore.pagination.currentPage = Math.max(1, inboundStore.pagination.currentPage - 1);
   }
-  inboundStore.fetchInboundDataReturnedSuccess({
+  inboundStore.fetchInboundDataReturn({
     status: "returned_processing",
     cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+  });
 };
 
 const handlePageSizeChange = (newSize: number) => {
   inboundStore.pagination.pageSize = newSize;
   inboundStore.pagination.currentPage = 1;
-  inboundStore.fetchInboundDataReturnedSuccess({
+  inboundStore.fetchInboundDataReturn({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+  });
 };
+
 const handleSearch = async () => {
   if (startDate.value !== null && endDate.value !== null) {
-    await inboundStore.fetchInboundDataReturnedSuccess({
+    await inboundStore.fetchInboundReturnWithCount({
       status: "returned_processing",
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
-    }).then(() => inboundStore.filterByParcelType(parcelType.value));
+    });
   }
 };
+
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {
-    await inboundStore.fetchInboundDataReturnedSuccess({
+    await inboundStore.fetchInboundReturnWithCount({
       status: "returned_processing",
       query: searchQuery.value.trim(),
-    }).then(() => inboundStore.filterByParcelType(parcelType.value));
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+    });
   }
 }, 300);
 const handleExport = async () => {
@@ -239,18 +243,13 @@ const clearSearch = () => {
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
 };
-// Watch for parcelType changes and filter the data
-watch(parcelType, (newParcelType) => {
-  inboundStore.filterByParcelType(newParcelType);
-});
 
 onMounted(async () => {
-  await inboundStore.fetchInboundDataReturnedSuccess({
+  await inboundStore.fetchInboundReturnWithCount({
     status: "returned_processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
   });
-  inboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

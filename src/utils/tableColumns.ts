@@ -342,7 +342,7 @@ export const pendingCodColumns = [
       }).format(text)} ລາຍການ`,
   },
   {
-    title: "ລວມຍອດສຸດທິ",
+    title: "ຍອດສຸດທິ",
     dataIndex: "sub_total_price",
     key: "sub_total_price",
     customRender: ({ text }: { text: number }) =>
@@ -372,7 +372,7 @@ export const pendingCodColumns = [
       }).format(text)} %`,
   },
   {
-    title: "ຄ່າທໍານຽມການໂອນ",
+    title: "ທໍານຽມການໂອນ",
     dataIndex: "transfer_fee",
     key: "transfer_fee",
     customRender: ({ text }: { text: number }) =>
@@ -410,7 +410,7 @@ export const completeCodColumns = [
       `${new Intl.NumberFormat("en-US").format(text || 0)} ລາຍການ`,
   },
    {
-    title: "ລວມຍອດສຸດທິ",
+    title: "ຍອດສຸດທິ",
     dataIndex: "sub_total_price",
     key: "sub_total_price",
     customRender: ({ text }: { text: number }) =>
@@ -440,7 +440,7 @@ export const completeCodColumns = [
       }).format(text)} %`,
   },
   {
-    title: "ຄ່າທໍານຽມໂອນ",
+    title: "ທໍານຽມໂອນ",
     dataIndex: "transfer_fee",
     key: "transfer_fee",
     customRender: ({ text }: { text: number }) =>

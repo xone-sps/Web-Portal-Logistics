@@ -6,8 +6,8 @@ import dayjs, { Dayjs } from "dayjs";
 export const useOutboundParcelStore = defineStore("outboundStore", {
   state: () => ({
     totalQty: 0,
-    outboundList: [] as any[], // Filtered list array
-    allOutboundList: [] as any[], // Complete list from API
+    outboundList: [] as any[],
+    allOutboundList: [] as any[],
     loading: false,
     trackingEvent: [] as any[],
     shipmentInfo: {},
@@ -17,42 +17,96 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
       prevPageUrl: null as string | null,
       cursor: "",
       currentPage: 1,
-      pageSize: 50, // Default to 50
+      pageSize: 50,
       totalItems: 0,
     },
   }),
   actions: {
-    // ✅ Add cursor as a parameter and set a default value
+    // Fetch count first (fast), then data (slower)
+    async fetchOutboundDataWithCount({
+      status = "",
+      cursor = "",
+      query = "",
+      startDate = "",
+      endDate = "",
+      parcelType = "all",
+    } = {}) {
+      this.loading = true;
+      this.outboundList = [];
+      this.totalQty = 0;
+
+      const baseParams: Record<string, any> = {
+        q: query || this.query,
+        start_date: formatDate(startDate),
+        end_date: formatDate(endDate),
+        use_cursor: true,
+        cursor,
+        status: status,
+      };
+      if (parcelType && parcelType !== "all") {
+        baseParams.parcel_type = parcelType;
+      }
+
+      try {
+        // Call count first (fast) - shows count immediately
+        const countResponse = await api.get("v1/auth/users/me/shipments/orders", {
+          params: { ...baseParams, sort_order: "asc", is_only_count: true },
+        });
+        if (countResponse.data && !countResponse.data.error) {
+          this.totalQty = countResponse.data.count || 0;
+        }
+
+        // Then call data (slower) - table shows loading while fetching
+        const dataResponse = await api.get("v1/auth/users/me/shipments/orders", {
+          params: { ...baseParams, limit: this.pagination.pageSize, sort_order: "desc" },
+        });
+        if (dataResponse.data && !dataResponse.data.error) {
+          const data = dataResponse.data;
+          this.outboundList = data.data || [];
+          this.pagination.nextPageUrl = data.next_page_url || null;
+          this.pagination.prevPageUrl = data.prev_page_url || null;
+          this.pagination.cursor = data.next_cursor;
+          this.pagination.totalItems = data.total_qty;
+        }
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // Fetch only data (for pagination)
     async fetchOutboundData({
       status = "",
       cursor = "",
       query = "",
       startDate = "",
       endDate = "",
+      parcelType = "all",
     } = {}) {
       this.loading = true;
+      this.outboundList = [];
       try {
         const params: Record<string, any> = {
-          q: query || this.query, // Use query if provided, otherwise use this.query
+          q: query || this.query,
           start_date: formatDate(startDate),
           end_date: formatDate(endDate),
           use_cursor: true,
           cursor,
           status: status,
           limit: this.pagination.pageSize,
-          sort_order: "asc",
+          sort_order: "desc",
         };
+        if (parcelType && parcelType !== "all") {
+          params.parcel_type = parcelType;
+        }
 
         const response = await api.get("v1/auth/users/me/shipments/orders", {
           params,
         });
         if (response.data && !response.data.error) {
           const data = response.data;
-          this.totalQty = data.per_page;
-            // this.allOutboundList = data.data;
-                      this.allOutboundList = data.data.reverse(); // Store complete data
-            this.outboundList = data.data;      
-          // ✅ Update Pagination State
+          this.outboundList = data.data || [];
           this.pagination.nextPageUrl = data.next_page_url || null;
           this.pagination.prevPageUrl = data.prev_page_url || null;
           this.pagination.cursor = data.next_cursor;
@@ -66,15 +120,15 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
     },
 
     // Frontend filtering by parcel type
-    filterByParcelType(parcelType: string) {
-      if (parcelType === "all") {
-        this.outboundList = this.allOutboundList;
-      } else if (parcelType === "cod") {
-        this.outboundList = this.allOutboundList.filter(item => item.total_price > 0);
-      } else if (parcelType === "general") {
-        this.outboundList = this.allOutboundList.filter(item => item.total_price === 0);
-      }
-    },
+    // filterByParcelType(parcelType: string) {
+    //   if (parcelType === "all") {
+    //     this.outboundList = this.allOutboundList;
+    //   } else if (parcelType === "cod") {
+    //     this.outboundList = this.allOutboundList.filter(item => item.total_price > 0);
+    //   } else if (parcelType === "general") {
+    //     this.outboundList = this.allOutboundList.filter(item => item.total_price === 0);
+    //   }
+    // },
 
     async fetchTrackingParcel(trackingId: string) {
       this.loading = true;

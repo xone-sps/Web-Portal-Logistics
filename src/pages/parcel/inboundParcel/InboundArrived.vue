@@ -20,7 +20,7 @@
             format="DD-MM-YYYY"
             :disabled-date="disableEndDate"
           />
-          <a-select
+          <!-- <a-select
             v-model:value="parcelType"
             placeholder="ປະເພດສິນຄ້າ"
             class="!mr-3"
@@ -29,7 +29,7 @@
             <a-select-option value="all">ທັງໝົດ</a-select-option>
             <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
             <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
-          </a-select>
+          </a-select> -->
               <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
@@ -45,7 +45,7 @@
 
         <a-button
           type="primary"
-          class="export-button !text-white"
+          class="!bg-green-600 !text-white"
           @click="handleExport"
           :loading="exportStore.isExportLoading"
         >
@@ -59,9 +59,11 @@
         <div>
           <p class="text-lg font-semibold">
             ລາຍການພັດສະດຸ
-            <!-- <span class="text-red-500">{{ filteredData.length }}</span> -->
+             <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
+              {{ inboundStore.totalQty?.toLocaleString() || 0 }}
+            </a-tag>
             <span v-if="searchQuery" class="text-gray-500 text-sm">
-              (ຄົ້ນຫາຈາກ {{ inboundStore.inboundList?.length || 0 }} ລາຍການ)
+              (ຄົ້ນຫາຈາກ {{ inboundStore.totalQty?.toLocaleString() || 0 }} ລາຍການ)
             </span>
           </p>
         </div>
@@ -94,6 +96,7 @@
         :columns="columns"
         :data-source="filteredData"
         :pagination="false"
+        :loading="inboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
         :scroll="{ x: 1500 }"
       >
@@ -217,7 +220,8 @@ const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
     cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+    type: "receive",
+  });
 };
 
 const handlePageSizeChange = (newSize: number) => {
@@ -227,24 +231,31 @@ const handlePageSizeChange = (newSize: number) => {
     status: "arrived_status",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => inboundStore.filterByParcelType(parcelType.value));
+    type: "receive",
+  });
 };
-const handleSearch = () => {
+
+const handleSearch = async () => {
   if (startDate.value != null && endDate.value != null) {
-    inboundStore.fetchInboundData({
+    await inboundStore.fetchInboundDataWithCount({
       status: "arrived_status",
       query: searchQuery.value,
-     startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-    }).then(() => inboundStore.filterByParcelType(parcelType.value));
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+      type: "receive",
+    });
   }
 };
+
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {
-    await inboundStore.fetchInboundData({
+    await inboundStore.fetchInboundDataWithCount({
       status: "arrived_status",
       query: searchQuery.value.trim(),
-    }).then(() => inboundStore.filterByParcelType(parcelType.value));
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+      type: "receive",
+    });
   }
 }, 300);
 const handleExport = async () => {
@@ -262,19 +273,13 @@ const clearSearch = () => {
   searchQuery.value = "";
 };
 
-// Watch for parcelType changes and filter the data
-watch(parcelType, (newParcelType) => {
-  inboundStore.filterByParcelType(newParcelType);
-});
-
-// const pagination = {pageSize: 10, total: data.length};
 onMounted(async () => {
-  await inboundStore.fetchInboundData({
+  await inboundStore.fetchInboundDataWithCount({
     status: "arrived_status",
-     startDate: formatDate(startDate.value),
+    startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
+    type: "receive",
   });
-  inboundStore.filterByParcelType(parcelType.value);
 });
 </script>
 

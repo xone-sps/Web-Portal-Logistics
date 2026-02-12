@@ -8,11 +8,11 @@
             format="DD-MM-YYYY" />
           <a-date-picker v-model:value="endDate" placeholder="ມື້ສິ້ນສຸດ" class="!mr-3" style="width: 200px"
             format="DD-MM-YYYY" />
-          <a-select v-model:value="parcelType" placeholder="ປະເພດສິນຄ້າ" class="!mr-3" style="width: 220px">
+          <!-- <a-select v-model:value="parcelType" placeholder="ປະເພດສິນຄ້າ" class="!mr-3" style="width: 220px">
             <a-select-option value="all">ທັງໝົດ</a-select-option>
             <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
             <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
-          </a-select>
+          </a-select> -->
           <a-button type="primary" class="search-button !text-white !mr-4 !bg-blue-500" @click="handleSearch">
             ຄົ້ນຫາ
           </a-button>
@@ -34,9 +34,9 @@
         <div>
           <p class="text-lg font-semibold">
             ຈໍານວນລາຍການ
-            <!-- <span class="text-red-500">{{
-              outboundStore.outboundList?.length
-              }}</span> -->
+                  <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
+              {{ outboundStore.totalQty?.toLocaleString() || 0 }}
+            </a-tag>
           </p>
           <div style="margin-bottom: 6px">
             <!-- <a-button type="primary" :disabled="!hasSelected" :loading="state.loading" @click="handlePrint"
@@ -299,8 +299,7 @@ const handlePaginate = (cursor: string, direction: 'next' | 'prev') => {
     cursor: cursor,
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => {
-    outboundStore.filterByParcelType(parcelType.value);
+    parcelType: parcelType.value,
   });
 };
 
@@ -311,50 +310,57 @@ const handlePageSizeChange = (newSize: number) => {
     status: "processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
-  }).then(() => {
-    outboundStore.filterByParcelType(parcelType.value);
+    parcelType: parcelType.value,
   });
 };
-const handleSearch = () => {
+
+const handleSearch = async () => {
   if (startDate.value != null && endDate.value != null) {
-    outboundStore.fetchOutboundData({
+    await outboundStore.fetchOutboundDataWithCount({
       status: "processing",
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
-    }).then(() => {
-      outboundStore.filterByParcelType(parcelType.value);
+      parcelType: parcelType.value,
     });
   }
 };
 
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {
-    await outboundStore.fetchOutboundData({
+    await outboundStore.fetchOutboundDataWithCount({
       status: "processing",
       query: searchQuery.value.trim(),
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+      parcelType: parcelType.value,
     });
-    outboundStore.filterByParcelType(parcelType.value);
   }
 }, 300);
+
 const clearSearch = () => {
   startDate.value = <Dayjs>dayjs();
   endDate.value = <Dayjs>dayjs();
   searchQuery.value = "";
 };
-// Watch for parcelType changes and filter accordingly
-watch(parcelType, (newParcelType) => {
-  outboundStore.filterByParcelType(newParcelType);
-});
 
-onMounted(async () => {
-  console.log(selectedRows);
-  await outboundStore.fetchOutboundData({
+// Watch for parcelType changes and call API
+watch(parcelType, async (newParcelType) => {
+  await outboundStore.fetchOutboundDataWithCount({
     status: "processing",
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
+    parcelType: newParcelType,
   });
-  outboundStore.filterByParcelType(parcelType.value);
+});
+
+onMounted(async () => {
+  await outboundStore.fetchOutboundDataWithCount({
+    status: "processing",
+    startDate: formatDate(startDate.value),
+    endDate: formatDate(endDate.value),
+    parcelType: parcelType.value,
+  });
 });
 </script>
 
