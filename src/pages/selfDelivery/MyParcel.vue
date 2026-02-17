@@ -220,9 +220,9 @@
         :editData="selectedParcel"
         title="ແກ້ໄຂລາຍການພັດສະດຸ"
       />
-  <ViewTracking 
-    v-model="openTracking" 
-    title="ລາຍລະອຽດພັດສະດຸ"
+  <PreorderBillModal
+    v-model="openTracking"
+    title="ບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ"
     :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents"
   />
@@ -255,6 +255,7 @@ import { usePdfExport } from "@/composables/usePdfExport";
 import PrintBillView from "@/components/Print.vue";
 import { formatDate } from "@/utils/format";
 import EditParcel from "@/components/modals/EditParcelModal.vue";
+import PreorderBillModal from "@/components/modals/PreorderBillModal.vue";
 import { useTracking } from "@/composables/useTracking";
 import { myParcelColumns } from "@/utils/tableColumns";
 
@@ -372,7 +373,10 @@ const openTrackingEvent = async (trackingNumber: string) => {
   try {
     if (trackingNumber) {
       // Use the composable's fetchTracking method
-      await fetchTracking(trackingNumber);
+      const result = await fetchTracking(trackingNumber);
+      console.log("MyParcel - fetchTracking result:", result);
+      console.log("MyParcel - trackingEvents after fetch:", trackingEvents.value);
+      console.log("MyParcel - shipmentInfo after fetch:", shipmentInfo.value);
       // The composable automatically updates shipmentInfo and trackingEvents
       // Open the modal manually
       openTracking.value = true;
