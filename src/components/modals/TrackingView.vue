@@ -159,12 +159,12 @@
 
                 <!-- Action Buttons -->
                 <div class="flex justify-end py-2 mt-2">
-                  <a
+                  <!-- <a
                     @click="trackingParcel(parcelData.bill_number || parcelData.shipment_number)"
                     class="!mr-3 cursor-pointer"
                   >
                     <LinkOutlined class="text-2xl !text-blue-600" />
-                  </a>
+                  </a> -->
                   <a
                     :href="`https://wa.me/+856020${parcelData.receiver_phone_number}`"
                     target="_blank"
