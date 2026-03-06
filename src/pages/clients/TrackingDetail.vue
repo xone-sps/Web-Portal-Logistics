@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { watchEffect, computed, ref } from "vue";
+import { watchEffect, computed, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
 import { useTracking } from "@/composables/useTracking";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
+import { useUserStore } from "@/stores/useUserStore";
 import Breadcrumb from "@/components/breadcrumb.vue";
 import {
   CopyOutlined,
@@ -13,6 +14,9 @@ import {
 
 // SEO Configuration for Parcel Detail page
 useSeo(pageSeoConfig.parcelDetail);
+
+// Get user store for phone number check
+const userStore = useUserStore();
 
 // Type definitions
 interface TrackingEvent {
@@ -46,18 +50,64 @@ interface ShipmentInfo {
   total_price: number | null;
   total_freight: number | null;
   status: string;
+  shipment_pay_type?: string;
 }
 
 const route = useRoute();
 const shipmentInfo = ref<ShipmentInfo>({} as ShipmentInfo);
 const trackingEvent = ref<TrackingEvent[]>([]);
+const originalBillNumber = ref<string>("");
 
 // Use the tracking composable
 const { loading, fetchTracking, formatDate } = useTracking();
 
+// Get user phone number (check multiple field names)
+const getUserPhone = (): string => {
+  const user = userStore.user as any;
+  if (!user) return "";
+  return user.userTel || user.phone || user.tel || "";
+};
+
+// Check if user phone matches sender or receiver
+const isUserPhoneMatched = computed((): boolean => {
+  const userPhone = getUserPhone();
+  if (!userPhone) return false;
+
+  const senderPhone = shipmentInfo.value.sender_phone_number || "";
+  const receiverPhone = shipmentInfo.value.receiver_phone_number || "";
+
+  return userPhone === senderPhone || userPhone === receiverPhone;
+});
+
+// Check if should show full data (has shipment_pay_type AND phone matches)
+const shouldShowFullData = computed((): boolean => {
+  const hasPayType = shipmentInfo.value.shipment_pay_type !== undefined;
+  return hasPayType && isUserPhoneMatched.value;
+});
+
+// Display bill number (masked if no shipment_pay_type or phone doesn't match)
+const displayBillNumber = computed((): string => {
+  const billNumber = shipmentInfo.value.bill_number || "";
+  if (!billNumber) return "";
+
+  if (shouldShowFullData.value) {
+    return billNumber;
+  }
+
+  // Hide last 4 characters
+  if (billNumber.length > 4) {
+    return billNumber.slice(0, -4) + "****";
+  }
+  return "****";
+});
+
 // Load tracking data using the composable
 async function loadTrackingData(trackingNumber: string) {
   try {
+    // Store the original bill number
+    originalBillNumber.value = trackingNumber;
+    sessionStorage.setItem("originalBillNumber", trackingNumber);
+
     const response = await fetchTracking(trackingNumber);
 
     if (response) {
@@ -65,6 +115,24 @@ async function loadTrackingData(trackingNumber: string) {
       // Set shipment info
       if (response.shipment_info) {
         shipmentInfo.value = response.shipment_info;
+
+        // Mask URL if data should be hidden
+        const hasPayType = response.shipment_info.shipment_pay_type !== undefined;
+        const userPhone = getUserPhone();
+        const senderPhone = response.shipment_info.sender_phone_number || "";
+        const receiverPhone = response.shipment_info.receiver_phone_number || "";
+        const phoneMatches = userPhone === senderPhone || userPhone === receiverPhone;
+
+        if (!hasPayType || !phoneMatches) {
+          const billNumber = response.shipment_info.bill_number;
+          if (billNumber && billNumber.length > 4) {
+            const maskedBillNumber = billNumber.slice(0, -4) + "****";
+            const newUrl = `/parcel/${maskedBillNumber}`;
+            window.history.replaceState({}, "", newUrl);
+            // Dispatch event for breadcrumb update
+            window.dispatchEvent(new CustomEvent("urlmasked"));
+          }
+        }
       }
 
       // Set tracking events
@@ -92,8 +160,25 @@ const copyToClipboard = async (value: string): Promise<void> => {
   }
 };
 
+// Handle page refresh - check sessionStorage for original bill number
+onMounted(() => {
+  const storedBillNumber = sessionStorage.getItem("originalBillNumber");
+  if (storedBillNumber) {
+    originalBillNumber.value = storedBillNumber;
+  }
+});
+
 watchEffect(async () => {
-  const trackingNumber = route.params.trackingNumber as string;
+  let trackingNumber = route.params.trackingNumber as string;
+
+  // If URL contains masked bill number (with ****), use stored original
+  if (trackingNumber && trackingNumber.includes("****")) {
+    const storedBillNumber = sessionStorage.getItem("originalBillNumber");
+    if (storedBillNumber) {
+      trackingNumber = storedBillNumber;
+    }
+  }
+
   if (trackingNumber) {
     await loadTrackingData(trackingNumber);
   }
@@ -177,10 +262,10 @@ const latestIndex = computed((): number => {
 
             <div class="flex items-center gap-2">
               <p class="text-sm text-gray-800">
-                {{ shipmentInfo.bill_number }}
+                {{ displayBillNumber }}
               </p>
 
-              <CopyOutlined class="!text-red-500 text-lg cursor-pointer"
+              <CopyOutlined v-if="shouldShowFullData" class="!text-red-500 text-lg cursor-pointer"
                 @click="copyToClipboard(shipmentInfo.bill_number)" />
             </div>
           </div>
@@ -237,10 +322,8 @@ const latestIndex = computed((): number => {
           </div>
         </div>
 
-        <div class="flex justify-end py-2">
-          <!-- <a @click="saveBill" target="_blank" rel="noopener" class="!mr-3">
-          <SaveOutlined class="text-2xl !text-gray-600" />
-        </a> -->
+        <!-- Share buttons - only show if shouldShowFullData -->
+        <div v-if="shouldShowFullData" class="flex justify-end py-2">
           <a @click="copyTrackingParcel(shipmentInfo.bill_number)" target="_blank" rel="noopener" class="!mr-3">
             <LinkOutlined class="text-2xl !text-blue-600" />
           </a>
@@ -249,9 +332,8 @@ const latestIndex = computed((): number => {
           </a>
         </div>
 
-        <!-- Sender/Receiver Info -->
-
-        <div class="my-4 py-3">
+        <!-- Sender/Receiver Info - only show if shouldShowFullData -->
+        <div v-if="shouldShowFullData" class="my-4 py-3">
           <div class="flex justify-between">
             <div class="w-1/2 text-left">
               <p class="text-gray-500 text-sm pb-2">ຜູ້ຝາກ:</p>
@@ -271,8 +353,8 @@ const latestIndex = computed((): number => {
         </div>
 
         <div class="dashed-line"></div>
-        <!-- Parcel Details -->
-        <div class="my-4">
+        <!-- Parcel Details - only show if shouldShowFullData -->
+        <div v-if="shouldShowFullData" class="my-4">
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
               <span class="text-gray-500">ນ້ຳໜັກ</span>
@@ -342,7 +424,7 @@ const latestIndex = computed((): number => {
         <a-timeline mode="left">
           <a-timeline-item v-for="(item, index) in reversedTrackingEvent" :key="index"
             :color="index === latestIndex ? 'green' : 'gray'">
-   
+
                 <template #label>
                   <div class="text-right pr-2 w-[120px] max-w-[120px]">
                     <span class="text-xs font-semibold text-gray-700 block">{{
@@ -350,8 +432,8 @@ const latestIndex = computed((): number => {
                       }}</span>
                   </div>
                 </template>
-           
-        
+
+
                 <div class="pl-2 !flex-1">
                   <div class="font-semibold text-gray-800">
                     {{ item.place }}
@@ -361,7 +443,7 @@ const latestIndex = computed((): number => {
                     {{ item.message }}
                   </div>
                 </div>
-    
+
           </a-timeline-item>
         </a-timeline>
       </div>

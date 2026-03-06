@@ -17,10 +17,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
+
+// Track current path from window.location for masked URLs
+const currentPath = ref(window.location.pathname);
+
+// Update path when URL is masked
+const handleUrlChange = () => {
+  currentPath.value = window.location.pathname;
+};
+
+onMounted(() => {
+  window.addEventListener("popstate", handleUrlChange);
+  window.addEventListener("urlmasked", handleUrlChange);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("popstate", handleUrlChange);
+  window.removeEventListener("urlmasked", handleUrlChange);
+});
 
 interface BreadcrumbItem {
   label: string;
@@ -53,28 +71,33 @@ const breadcrumbMap: Record<string, string | BreadcrumbItem> = {
 
 // ✅ Generate breadcrumbs dynamically
 const breadcrumbs = computed(() => {
-  const paths = route.path.split("/").filter(Boolean);
+  // Use currentPath for parcel detail pages (to show masked URL), otherwise use route.path
+  const pathToUse = currentPath.value.startsWith('/parcel/') ? currentPath.value : route.path;
+  const paths = pathToUse.split("/").filter(Boolean);
   let fullPath = "";
   const breadcrumbList = [];
-  
+
   // ✅ Always add home as first item for non-root pages
-  if (route.path !== "/") {
+  if (pathToUse !== "/") {
     breadcrumbList.push({
       label: "ໜ້າຫຼັກ",
       path: "/",
       clickable: true,
     });
   }
-  
+
   const pathItems = paths
       .map((segment, index) => {
         fullPath += `/${segment}`;
 
-        // ✅ Skip the dynamic trackingId from path
+        // ✅ Skip the dynamic trackingId/trackingNumber from path for non-last segments
         if (segment === route.params.trackingId) return null;
 
+        // For parcel detail page, the last segment is the tracking number - display it but don't skip
+        const isParcelDetail = fullPath.startsWith('/parcel/') && index === paths.length - 1 && paths.length > 1;
+
         const mapItem = breadcrumbMap[fullPath];
-        const label = typeof mapItem === 'string' ? mapItem : mapItem?.label || segment;
+        const label = isParcelDetail ? segment : (typeof mapItem === 'string' ? mapItem : mapItem?.label || segment);
         const redirect = typeof mapItem === 'object' ? mapItem?.redirect : undefined;
 
         return {
@@ -82,14 +105,16 @@ const breadcrumbs = computed(() => {
           path:
               label !== "ພັດສະດຸ" &&
               label !== "ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ" &&
-              label !== "ລາຍລະອຽດ ພັດສະດຸຂາອອກ"
+              label !== "ລາຍລະອຽດ ພັດສະດຸຂາອອກ" &&
+              !isParcelDetail
                   ? fullPath
                   : null,
           redirect,
           clickable:
               label !== "ພັດສະດຸ" &&
               label !== "ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ" &&
-              label !== "ລາຍລະອຽດ ພັດສະດຸຂາອອກ",
+              label !== "ລາຍລະອຽດ ພັດສະດຸຂາອອກ" &&
+              !isParcelDetail,
         };
       })
       .filter(Boolean); // ✅ Remove skipped values

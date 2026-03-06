@@ -62,39 +62,70 @@
                                             }">
                                              <div class="flex-1 min-w-0 pr-2">
                                                 <!-- Branch info with profile image -->
-                                                <div class="flex items-start">
+                                                <div class="flex items-start gap-3">
                                                     <!-- Branch Profile Image -->
                                                     <div class="flex-shrink-0">
-                                                        <div class="w-16 h-16 rounded-full overflow-hidden">
-                                                            <img 
-                                                                :src="getBranchImageUrl(item)" 
+                                                        <div class="w-14 h-14 rounded-lg overflow-hidden border border-gray-200">
+                                                            <img
+                                                                :src="getBranchImageUrl(item)"
                                                                 :alt="`ສາຂາ ${item.name}`"
                                                                 class="w-full h-full object-cover"
                                                                 @error="$event.target.src='/icons/logo.png'"
                                                             />
                                                         </div>
                                                     </div>
-                                                    
+
                                                     <!-- Branch Details -->
                                                     <div class="flex-1 min-w-0">
-                                                        <div class="flex items-center flex-wrap mb-1">
-                                                            <span class="bg-red-500 px-3 text-white rounded">ສາຂາ.{{ item.name }}</span>
+                                                        <div class="flex items-center flex-wrap gap-1 mb-1">
+                                                            <span class="bg-red-500 px-2 py-0.5 text-white rounded text-xs">ສາຂາ.{{ item.name }}</span>
                                                             <span
                                                                 :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'"
-                                                                class="px-2 rounded !ml-2">
+                                                                class="px-2 py-0.5 rounded text-xs">
                                                                 {{ item.status === 1 ? 'ເປີດ' : 'ປິດ' }}
                                                             </span>
                                                             <span
                                                                 v-if="item.distance !== undefined && item.distance !== Infinity"
-                                                                class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs !ml-2">
+                                                                class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">
                                                                 {{ item.distance.toFixed(1) }} km
                                                             </span>
                                                         </div>
 
-                                                        <div class="break-words text-sm text-gray-600">
-                                                            | ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{
-                                                                item.village?.name }} |
-                                                            ລະຫັດສາຂາ.{{ item.code }}
+                                                        <div class="break-words text-[10px] text-gray-500 leading-tight">
+                                                            ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{
+                                                                item.village?.name }} | ລະຫັດ.{{ item.code }}
+                                                        </div>
+
+                                                        <!-- Phone Numbers -->
+                                                        <div v-if="item.tel || item.tel2" class="flex items-center gap-1 mt-1 text-[10px]">
+                                                            <PhoneOutlined class="!text-green-600 text-xs" />
+                                                            <a v-if="item.tel" :href="`tel:${item.tel}`" @click.stop class="text-blue-600 hover:underline">{{ item.tel }}</a>
+                                                            <span v-if="item.tel && item.tel2" class="text-gray-400">/</span>
+                                                            <a v-if="item.tel2" :href="`tel:${item.tel2}`" @click.stop class="text-blue-600 hover:underline">{{ item.tel2 }}</a>
+                                                        </div>
+
+                                                        <!-- Share Buttons -->
+                                                        <div class="flex items-center gap-3 mt-2" @click.stop>
+                                                            <WhatsAppOutlined
+                                                                class="!text-green-500 text-base cursor-pointer hover:scale-110 transition-transform"
+                                                                @click="shareToWhatsApp(item)"
+                                                                title="ແຊຣ໌ WhatsApp"
+                                                            />
+                                                            <FacebookOutlined
+                                                                class="!text-blue-600 text-base cursor-pointer hover:scale-110 transition-transform"
+                                                                @click="shareToFacebook(item)"
+                                                                title="ແຊຣ໌ Facebook"
+                                                            />
+                                                            <CopyOutlined
+                                                                class="!text-gray-600 text-base cursor-pointer hover:scale-110 transition-transform"
+                                                                @click="copyBranchLink(item)"
+                                                                title="ຄັດລອກ"
+                                                            />
+                                                            <ShareAltOutlined
+                                                                class="!text-red-500 text-base cursor-pointer hover:scale-110 transition-transform"
+                                                                @click="nativeShare(item)"
+                                                                title="ແຊຣ໌"
+                                                            />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -141,6 +172,13 @@ import { message } from "ant-design-vue";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import Breadcrumb from "@/components/breadcrumb.vue";
 import SkeletonSearchBranch from '@/components/SkeletonSearchBranch.vue';
+import {
+    PhoneOutlined,
+    WhatsAppOutlined,
+    FacebookOutlined,
+    CopyOutlined,
+    ShareAltOutlined,
+} from "@ant-design/icons-vue";
 
 // SEO Configuration for Branch page
 useSeo(pageSeoConfig.branch);
@@ -328,33 +366,68 @@ function filterBranch() {
 
 // Get branch image URL from backend data
 function getBranchImageUrl(branch) {
-    // Check for different possible field names that backend might use
-    const imageFields = [
-        'image',           // Standard image field
-        'profile_image',   // Profile image field
-        'branch_image',    // Branch image field
-        'photo',          // Photo field
-        'picture',        // Picture field
-        'avatar',         // Avatar field
-        'logo',           // Logo field
-        'thumbnail'       // Thumbnail field
-    ]
-    
-    // Try to find an image URL from any of the possible fields
-    for (const field of imageFields) {
-        if (branch[field]) {
-            // If the field contains a full URL, use it directly
-            if (branch[field].startsWith('http')) {
-                return branch[field]
-            }
-            // If it's a relative path, you might need to prepend base URL
-            // Adjust this based on your backend setup
-            return branch[field]
-        }
+    // Use profile_url directly if available
+    if (branch.profile_url) {
+        return branch.profile_url
     }
-    
+
     // Fallback to HAL logo if no image found
     return '/icons/logo.png'
+}
+
+// Get branch share text with emojis and Google Maps link
+function getBranchShareText(branch) {
+    let text = `🏢 ສາຂາ HAL Express: ${branch.name}\n`
+    text += `🔖 ລະຫັດສາຂາ: ${branch.code}\n`
+    text += `📌 ສະຖານະ: ${branch.status === 1 ? 'ເປີດ' : 'ປິດ'}\n`
+    text += `📍 ທີ່ຢູ່: ຂ.${branch?.province?.name}, ມ.${branch?.district?.name}, ບ.${branch?.village?.name}\n`
+    if (branch.tel) {
+        text += `📞 ໂທ: ${branch.tel}\n`
+    }
+    if (branch.tel2) {
+        text += `📞 ໂທ 2: ${branch.tel2}\n`
+    }
+    if (branch.lat && branch.lng) {
+        text += `🗺️ ແຜນທີ່: https://www.google.com/maps?q=${branch.lat},${branch.lng}`
+    }
+    return text
+}
+
+// Share to WhatsApp
+function shareToWhatsApp(branch) {
+    const text = getBranchShareText(branch)
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`
+    window.open(url, '_blank')
+}
+
+// Share to Facebook
+function shareToFacebook(branch) {
+    const mapUrl = branch.lat && branch.lng ? `https://www.google.com/maps?q=${branch.lat},${branch.lng}` : 'https://halexpress.la'
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(mapUrl)}&quote=${encodeURIComponent(getBranchShareText(branch))}`
+    window.open(url, '_blank')
+}
+
+// Copy branch link
+function copyBranchLink(branch) {
+    const text = getBranchShareText(branch)
+    navigator.clipboard.writeText(text).then(() => {
+        message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ')
+    })
+}
+
+// Native share
+function nativeShare(branch) {
+    const text = getBranchShareText(branch)
+    if (navigator.share) {
+        navigator.share({
+            title: `ສາຂາ ${branch.name}`,
+            text: text,
+        }).catch(() => {
+            // User cancelled or error
+        })
+    } else {
+        copyBranchLink(branch)
+    }
 }
 
 function handleSelectedBranch(branch) {

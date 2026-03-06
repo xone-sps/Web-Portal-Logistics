@@ -3,6 +3,7 @@ import { ref, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useTracking } from "@/composables/useTracking";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
+import { useUserStore } from "@/stores/useUserStore";
 import {
   UnorderedListOutlined,
   CloseCircleFilled,
@@ -12,12 +13,16 @@ import Breadcrumb from "@/components/breadcrumb.vue";
 // SEO Configuration for Parcel tracking page
 useSeo(pageSeoConfig.parcel);
 
+// Get user store for phone number check
+const userStore = useUserStore();
+
 interface Parcel {
   status: string;
   statusColor: string;
   statusText: string;
   date: string;
   code: string;
+  originalCode: string; // Original bill number for navigation
   name: string;
   from: string;
   to: string;
@@ -33,14 +38,40 @@ const trackingNumber = ref("");
 const parcels = ref<Parcel[]>([]);
 
 // Use the tracking composable
-const { 
-  loading, 
+const {
+  loading,
   fetchTracking,
   getStatusColor: getComposableStatusColor,
   getStatusText: getComposableStatusText,
   getProgressFromState: getComposableProgress,
   formatDate: composableFormatDate
 } = useTracking();
+
+// Get user phone number (check multiple field names)
+const getUserPhone = (): string => {
+  const user = userStore.user as any;
+  if (!user) return "";
+  return user.userTel || user.phone || user.tel || "";
+};
+
+// Check if should show full data (has shipment_pay_type AND phone matches)
+const shouldShowFullData = (shipment: any): boolean => {
+  const hasPayType = shipment.shipment_pay_type !== undefined;
+  const userPhone = getUserPhone();
+  const senderPhone = shipment.sender_phone_number || "";
+  const receiverPhone = shipment.receiver_phone_number || "";
+  const phoneMatches = userPhone === senderPhone || userPhone === receiverPhone;
+  return hasPayType && phoneMatches;
+};
+
+// Mask bill number (hide last 4 characters)
+const maskBillNumber = (billNumber: string): string => {
+  if (!billNumber) return "";
+  if (billNumber.length > 4) {
+    return billNumber.slice(0, -4) + "****";
+  }
+  return "****";
+};
 
 // Search for tracking data using the composable
 async function onSearch() {
@@ -50,7 +81,7 @@ async function onSearch() {
 
   try {
     const result = await fetchTracking(trackingNumber.value.trim());
-    
+
     if (result) {
       transformAndDisplayData(result);
     } else {
@@ -66,26 +97,31 @@ async function onSearch() {
 // Transform API data to display format
 function transformAndDisplayData(apiData: any) {
   const transformedData: Parcel[] = [];
-  
+
   if (apiData.shipment_info) {
     const shipment = apiData.shipment_info;
     const lastEvent = apiData.tracking_events?.[apiData.tracking_events.length - 1];
-    
+
     // Get status information from the latest tracking event
     const currentMessage = lastEvent?.message || shipment.status;
     const statusForMapping = currentMessage || lastEvent?.delivery_state;
-    
+
+    // Check if should show full data or mask
+    const showFull = shouldShowFullData(shipment);
+    const displayCode = showFull ? shipment.bill_number : maskBillNumber(shipment.bill_number);
+
     transformedData.push({
       status: shipment.status,
       statusColor: getComposableStatusColor(shipment.status),
       statusText: getComposableStatusText(shipment.status),
       date: composableFormatDate(lastEvent?.date || shipment.pickup_date),
-      code: shipment.bill_number,
+      code: displayCode,
+      originalCode: shipment.bill_number, // Always store original for navigation
       name: shipment.parcel_name || shipment.parcel_category_name || "ພັດສະດຸ",
       from: `${shipment.from_branch_prefix || ''} - ${shipment.from_branch}`.trim(),
       to: `${shipment.destination_branch_prefix || ''} - ${shipment.destination_branch}`.trim(),
-      cod: shipment.shipment_pay_type === 'destination_freight_fees' 
-        ? `COD ${shipment.total_price?.toLocaleString()} ${shipment.freight_currency?.toUpperCase()}` 
+      cod: shipment.shipment_pay_type === 'destination_freight_fees'
+        ? `COD ${shipment.total_price?.toLocaleString()} ${shipment.freight_currency?.toUpperCase()}`
         : null,
       codColor: "text-red-500",
       icon: "/icons/box_parcel.svg",
@@ -99,6 +135,7 @@ function transformAndDisplayData(apiData: any) {
       statusText: "ບໍ່ຮູ້ສະຖານະ",
       date: new Date().toLocaleDateString(),
       code: trackingNumber.value,
+      originalCode: trackingNumber.value,
       name: "ພັດສະດຸ",
       from: "ບໍ່ລະບຸ",
       to: "ບໍ່ລະບຸ",
@@ -111,10 +148,13 @@ function transformAndDisplayData(apiData: any) {
   parcels.value = transformedData;
 }
 
-const parcelDetail = (code: string) => {
+const parcelDetail = (parcel: Parcel) => {
+  // Store original bill number in sessionStorage before navigation
+  sessionStorage.setItem("originalBillNumber", parcel.originalCode);
+
   router.push({
     name: "parcelDetail",
-    params: { trackingNumber: code },
+    params: { trackingNumber: parcel.originalCode },
   });
 };
 
@@ -123,7 +163,7 @@ onMounted(async () => {
   // Check if we have search query and data from navigation
   const searchQuery = route.query.search as string;
   const searchData = route.query.data as string;
-  
+
   if (searchQuery) {
     trackingNumber.value = searchQuery;
     // If we have a search query but no data, fetch it
@@ -138,7 +178,7 @@ onMounted(async () => {
       }
     }
   }
-  
+
   if (searchData) {
     try {
       const parsedData = JSON.parse(searchData);
@@ -220,7 +260,7 @@ function loadDefaultData() {
       </div>
       <a-card
         v-for="(parcel, idx) in parcels"
-        @click="parcelDetail(parcel.code)"
+        @click="parcelDetail(parcel)"
         :key="idx"
         class="bg-white !rounded-2xl !mb-2 cursor-pointer"
       >

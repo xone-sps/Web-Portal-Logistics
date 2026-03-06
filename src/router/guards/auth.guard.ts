@@ -28,8 +28,8 @@ const PUBLIC_ROUTES = [
 const isPublicRoute = (path: string): boolean => {
   return PUBLIC_ROUTES.some(route => {
     if (route === path) return true;
-    // Check if it's a dynamic route (e.g., /tracking/:id, /news/:id)
-    if (path.startsWith('/tracking/') || path.startsWith('/news/')) return true;
+    // Check if it's a dynamic route (e.g., /tracking/:id, /news/:id, /parcel/:id)
+    if (path.startsWith('/tracking/') || path.startsWith('/news/') || path.startsWith('/parcel/')) return true;
     return false;
   });
 };
