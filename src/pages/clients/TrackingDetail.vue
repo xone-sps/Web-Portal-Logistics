@@ -59,7 +59,25 @@ const trackingEvent = ref<TrackingEvent[]>([]);
 const originalBillNumber = ref<string>("");
 
 // Use the tracking composable
-const { loading, fetchTracking, formatDate } = useTracking();
+const { loading, fetchTracking, formatDate, getStatusText, getProgressFromState } = useTracking();
+
+// Get current delivery status from the last tracking event
+const currentDeliveryStatus = computed((): string => {
+  if (trackingEvent.value.length === 0) {
+    return shipmentInfo.value.status || "ລໍຖ້າ";
+  }
+  const lastEvent = trackingEvent.value[trackingEvent.value.length - 1];
+  return getStatusText(lastEvent.delivery_state || lastEvent.delivery_state_name || shipmentInfo.value.status);
+});
+
+// Get current progress from the last tracking event
+const currentProgress = computed((): number => {
+  if (trackingEvent.value.length === 0) {
+    return 20;
+  }
+  const lastEvent = trackingEvent.value[trackingEvent.value.length - 1];
+  return getProgressFromState(lastEvent.delivery_state || lastEvent.delivery_state_name || 1);
+});
 
 // Get user phone number (check multiple field names)
 const getUserPhone = (): string => {
@@ -233,7 +251,7 @@ const latestIndex = computed((): number => {
             <div>
               <h3 class="font-semibold text-gray-800">
                 ສາຂາ{{ shipmentInfo.from_branch }} -
-                <span class="text-green-600">{{ shipmentInfo.status || 'ຈັດສົ່ງສໍາເລັດ' }}</span>
+                <span class="text-green-600">{{ currentDeliveryStatus }}</span>
               </h3>
               <!-- <p class="text-xs text-gray-500">
                 ສໍາເລັດການຮັບຝາກ ຂອບໃຈທີ່ໃຊ້ບໍລິການ
@@ -281,10 +299,10 @@ const latestIndex = computed((): number => {
           </div>
           <div class="w-4 h-4 rounded-full bg-white !border-5 !border-orange-500 ml-2"></div>
           <div class="flex-1 h-0.5 bg-gray-200 rounded-full relative">
-            <div class="h-0.5 bg-red-400 rounded-full absolute top-0 left-0" :style="{ width: 100 + '%' }"></div>
+            <div class="h-0.5 bg-red-400 rounded-full absolute top-0 left-0" :style="{ width: currentProgress + '%' }"></div>
             <!-- Car icon -->
             <svg width="26" height="20" viewBox="0 0 33 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-              class="absolute -top-4" :style="{ left: `calc(50% - 16px)` }">
+              class="absolute -top-4" :style="{ left: `calc(${currentProgress}% - 16px)` }">
               <circle cx="24.0382" cy="21.3337" r="2.66667" fill="#262626" />
               <circle cx="7.37175" cy="21.3337" r="2.66667" fill="#262626" />
               <path

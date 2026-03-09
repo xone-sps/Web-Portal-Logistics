@@ -81,7 +81,6 @@ async function onSearch() {
 
   try {
     const result = await fetchTracking(trackingNumber.value.trim());
-
     if (result) {
       transformAndDisplayData(result);
     } else {
@@ -94,57 +93,53 @@ async function onSearch() {
   }
 }
 
+// Helper function to transform a single shipment
+function transformShipment(shipment: any, trackingEvents: any[]): Parcel {
+  const lastEvent = trackingEvents?.[trackingEvents.length - 1];
+  const currentDeliveryState = lastEvent?.delivery_state || lastEvent?.delivery_state_name || shipment.status;
+  const showFull = shouldShowFullData(shipment);
+  const displayCode = showFull ? shipment.bill_number : maskBillNumber(shipment.bill_number);
+
+  return {
+    status: getComposableStatusText(currentDeliveryState),
+    statusColor: getComposableStatusColor(currentDeliveryState),
+    statusText: getComposableStatusText(currentDeliveryState),
+    date: composableFormatDate(lastEvent?.date || shipment.pickup_date),
+    code: displayCode,
+    originalCode: shipment.bill_number,
+    name: shipment.parcel_name || shipment.parcel_category_name || "ພັດສະດຸ",
+    from: `${shipment.from_branch_prefix || ''} - ${shipment.from_branch}`.trim(),
+    to: `${shipment.destination_branch_prefix || ''} - ${shipment.destination_branch}`.trim(),
+    cod: shipment.shipment_pay_type === 'destination_freight_fees'
+      ? `COD ${shipment.total_price?.toLocaleString()} ${shipment.freight_currency?.toUpperCase()}`
+      : null,
+    codColor: "text-red-500",
+    icon: "/icons/box_parcel.svg",
+    progress: getComposableProgress(currentDeliveryState)
+  };
+}
+
 // Transform API data to display format
 function transformAndDisplayData(apiData: any) {
   const transformedData: Parcel[] = [];
 
-  if (apiData.shipment_info) {
-    const shipment = apiData.shipment_info;
-    const lastEvent = apiData.tracking_events?.[apiData.tracking_events.length - 1];
-
-    // Get status information from the latest tracking event
-    const currentMessage = lastEvent?.message || shipment.status;
-    const statusForMapping = currentMessage || lastEvent?.delivery_state;
-
-    // Check if should show full data or mask
-    const showFull = shouldShowFullData(shipment);
-    const displayCode = showFull ? shipment.bill_number : maskBillNumber(shipment.bill_number);
-
-    transformedData.push({
-      status: shipment.status,
-      statusColor: getComposableStatusColor(shipment.status),
-      statusText: getComposableStatusText(shipment.status),
-      date: composableFormatDate(lastEvent?.date || shipment.pickup_date),
-      code: displayCode,
-      originalCode: shipment.bill_number, // Always store original for navigation
-      name: shipment.parcel_name || shipment.parcel_category_name || "ພັດສະດຸ",
-      from: `${shipment.from_branch_prefix || ''} - ${shipment.from_branch}`.trim(),
-      to: `${shipment.destination_branch_prefix || ''} - ${shipment.destination_branch}`.trim(),
-      cod: shipment.shipment_pay_type === 'destination_freight_fees'
-        ? `COD ${shipment.total_price?.toLocaleString()} ${shipment.freight_currency?.toUpperCase()}`
-        : null,
-      codColor: "text-red-500",
-      icon: "/icons/box_parcel.svg",
-      progress: getComposableProgress(shipment.status)
-    });
-  } else {
-    // Fallback for unexpected data structure
-    transformedData.push({
-      status: "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້",
-      statusColor: "bg-gray-50 text-gray-600",
-      statusText: "ບໍ່ຮູ້ສະຖານະ",
-      date: new Date().toLocaleDateString(),
-      code: trackingNumber.value,
-      originalCode: trackingNumber.value,
-      name: "ພັດສະດຸ",
-      from: "ບໍ່ລະບຸ",
-      to: "ບໍ່ລະບຸ",
-      cod: null,
-      codColor: "text-red-500",
-      icon: "/icons/box_parcel.svg",
-      progress: 0
+  // Handle phone search response (array of parcels)
+  if (apiData.phone_search && apiData.results) {
+    apiData.results.forEach((item: any) => {
+      if (item.shipment_info) {
+        transformedData.push(transformShipment(item.shipment_info, item.tracking_events));
+      }
     });
   }
+  // Handle single tracking response
+  else if (apiData.shipment_info) {
+    transformedData.push(transformShipment(apiData.shipment_info, apiData.tracking_events));
+  }
+  // Fallback - no data found
+  else {
+    // Don't push fallback data, just leave empty
+  }
+
   parcels.value = transformedData;
 }
 
@@ -216,7 +211,7 @@ function loadDefaultData() {
       <input
         v-model="trackingNumber"
         type="text"
-        placeholder="ປ້ອນເລກພັດສະດຸ"
+        placeholder="ປ້ອນເລກພັດສະດຸ ຫຼື ເບີໂທ"
         class="w-full h-14 px-6 pr-36 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E60012] text-base bg-white shadow"
         @keyup.enter="onSearch"
       />
@@ -426,6 +421,7 @@ function loadDefaultData() {
           </div>
         </div>
       </a-card>
+
     </div>
   </div>
 </template>

@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { api } from '@/plugins/axios'
 import { notification } from 'ant-design-vue'
+import { useUserStore } from '@/stores/useUserStore'
 
 // Types
 export interface TrackingEvent {
@@ -44,10 +45,18 @@ export interface TrackingResponse {
   tracking_events: TrackingEvent[]
 }
 
+// Phone search response - returns array of parcels
+export interface PhoneSearchResponse {
+  phone_search: true
+  results: TrackingResponse[]
+  data: any[]
+}
+
 // Composable function
 export function useTracking() {
   const loading = ref(false)
   const shipmentInfo = ref<ShipmentInfo | null>(null)
+  const parcelList = ref<TrackingResponse[]>([]) // For phone search results
   const trackingEvents = ref<TrackingEvent[]>([])
   const error = ref<string | null>(null)
   
@@ -55,7 +64,7 @@ export function useTracking() {
   const openTracking = ref(false)
 
   // Main tracking API function
-  async function fetchTracking(trackingNumber: string): Promise<TrackingResponse | null> {
+  async function fetchTracking(trackingNumber: string): Promise<TrackingResponse | PhoneSearchResponse | null> {
     if (!trackingNumber.trim()) {
       notification.warning({
         message: "ແຈ້ງເຕືອນ!",
@@ -80,8 +89,93 @@ export function useTracking() {
       
       let response
       if (isPhoneNumber) {
+        // Check if user is logged in for phone search
+        const userStore = useUserStore()
+        if (!userStore.isAuthenticated) {
+          notification.warning({
+            message: "ແຈ້ງເຕືອນ!",
+            description: "ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອຄົ້ນຫາດ້ວຍເບີໂທ",
+            placement: "topRight",
+            duration: 3,
+          })
+          return null
+        }
+
         console.log("Calling phone API")
-        response = await api.get(`/v1/orders/tracking/${trimmedTrackingNumber}`)
+        response = await api.get(`/v1/auth/users/me/shipments/orders`, {
+          params: {
+            q: trimmedTrackingNumber,
+            limit: "15",
+            sort_order: "desc",
+            use_cursor: "true",
+            phone_search: "true"
+          }
+        })
+        console.log("Phone tracking response:", response.data.data);
+
+        // Transform phone search response to match tracking format
+        if (response.data?.data && response.data.data.length > 0) {
+          const transformedList = response.data.data.map((item: any) => {
+            // Map step to delivery_state
+            const stepToState: Record<string, number> = {
+              'pending': 1,
+              'accept': 2,
+              'packing': 3,
+              'on_the_way': 4,
+              'delivered': 5,
+              'success': 6
+            }
+            const deliveryState = stepToState[item.step?.toLowerCase()] || 1
+
+            return {
+              shipment_info: {
+                bill_number: item.shipment_number,
+                from_branch: item.start_branch?.name || '',
+                from_branch_code: item.start_branch?.code || '',
+                from_branch_prefix: item.start_province?.prefix || item.start_branch?.prefix || '',
+                destination_branch: item.end_branch?.name || '',
+                destination_branch_code: item.end_branch?.code || '',
+                destination_branch_prefix: item.end_province?.prefix || item.end_branch?.prefix || '',
+                pickup_date: item.start_date_actual || item.start_date_expected || '',
+                delivery_date: item.end_date_actual || item.end_date_expected || '',
+                parcel_category_name: item.parcel?.parcel_category?.name || '',
+                parcel_name: item.parcel?.name || '',
+                sender_phone_number: item.sender_customer?.tel || '',
+                sender_name: `${item.sender_customer?.name || ''} ${item.sender_customer?.surname || ''}`.trim(),
+                receiver_phone_number: item.receiver_customer?.tel || '',
+                receiver_name: `${item.receiver_customer?.name || ''} ${item.receiver_customer?.surname || ''}`.trim(),
+                total_weight: item.parcel?.weight || 0,
+                weight_unit: item.parcel?.weight_unit || 'kg',
+                item_count: item.pieces || 1,
+                total_dimension_length: item.parcel?.dimension_length || 0,
+                volume_unit: item.parcel?.volume_unit || 'm^3',
+                total_price: item.total_price || 0,
+                total_freight: item.total_freight || 0,
+                status: item.label_status?.value || item.name || '',
+                shipment_pay_type: item.shipment_pay_type || '',
+                freight_currency: 'LAK'
+              },
+              tracking_events: [{
+                delivery_state: deliveryState,
+                delivery_state_name: item.name || '',
+                date: item.end_date_actual || item.start_date_actual || '',
+                place: item.end_branch?.name || '',
+                message: item.label_status?.value || ''
+              }]
+            }
+          })
+
+          // Update parcelList ref
+          parcelList.value = transformedList
+
+          // Return the list for phone search
+          const phoneSearchResult: PhoneSearchResponse = {
+            phone_search: true,
+            results: transformedList,
+            data: response.data.data
+          }
+          return phoneSearchResult
+        }
       } else {
         console.log("Calling tracking API")
         response = await api.get(`/v1/orders/tracking/${trimmedTrackingNumber}`)
@@ -149,20 +243,27 @@ export function useTracking() {
     // Handle string status (Lao text)
     if (typeof deliveryState === 'string') {
       switch (deliveryState) {
+        case "Success":
+        case "Delivered":
         case "ຈັດສົ່ງສຳເລັດ":
         case "ສຳເລັດ":
         case "ສຳເລັດແລ້ວ":
+        case "ພັດສະດຸຮອດປາຍທາງ":
           return "bg-green-100 text-green-600"
-        case "ກໍາລັງດໍາເນີນການ":
+        case "On the way":
         case "ກຳລັງຈັດສົ່ງ":
         case "ກຳລັງດຳເນີນການ":
+          return "bg-blue-50 text-blue-600"
+        case "Packing":
+        case "ພັດສະດຸຮອດສາຂາ":
           return "bg-orange-50 text-orange-500"
-        case "ລໍຖ້າ":
-        case "ລໍ້ຖ້າ":
-          return "bg-yellow-50 text-yellow-600"
+        case "Accept":
         case "ຮັບພັດສະດຸແລ້ວ":
         case "ຮັບແລ້ວ":
-          return "bg-blue-50 text-blue-600"
+          return "bg-yellow-50 text-yellow-600"
+        case "ລໍຖ້າ":
+        case "ລໍ້ຖ້າ":
+          return "bg-gray-50 text-gray-600"
         default:
           return "bg-gray-50 text-gray-600"
       }
@@ -170,6 +271,8 @@ export function useTracking() {
     
     // Handle numeric delivery state
     switch (deliveryState) {
+      case 6: // Success
+        return "bg-green-100 text-green-600"
       case 5: // Delivered
         return "bg-green-100 text-green-600"
       case 4: // Out for delivery
@@ -190,25 +293,33 @@ export function useTracking() {
     // Handle string status (Lao text)
     if (typeof deliveryState === 'string') {
       switch (deliveryState) {
-        case "ກໍາລັງດໍາເນີນການ":
-        case "ກຳລັງດຳເນີນການ":
-          return "ກຳລັງຈັດສົ່ງ"
+        case "Success":
         case "ສຳເລັດ":
-          return "ສຳເລັດແລ້ວ"
+          return "ຈັດສົ່ງສຳເລັດແລ້ວ"
+        case "Delivered":
+          return "ພັດສະດຸຮອດປາຍທາງ"
+        case "On the way":
+          return "ກຳລັງຈັດສົ່ງ"
+        case "Packing":
+          return "ພັດສະດຸຮອດສາຂາ"
+        case "Accept":
+          return "ຮັບພັດສະດຸແລ້ວ"
         default:
           return deliveryState
       }
     }
-    
+
     // Handle numeric delivery state
     switch (deliveryState) {
-      case 5:
-        return "ສຳເລັດແລ້ວ"
-      case 4:
+      case 6: // Success
+        return "ຈັດສົ່ງສຳເລັດແລ້ວ"
+      case 5: // Delivered - arrived at destination
+        return "ພັດສະດຸຮອດປາຍທາງ"
+      case 4: // On the way
         return "ກຳລັງຈັດສົ່ງ"
-      case 3:
-        return "ກຳລັງຈັດສົ່ງ"
-      case 2:
+      case 3: // Packing
+        return "ພັດສະດຸຮອດສາຂາ"
+      case 2: // Accept
         return "ຮັບພັດສະດຸແລ້ວ"
       case 1:
         return "ລໍຖ້າ"
@@ -222,17 +333,24 @@ export function useTracking() {
     // Handle string status (Lao text)
     if (typeof deliveryState === 'string') {
       switch (deliveryState) {
+        case "Success":
         case "ຈັດສົ່ງສຳເລັດ":
         case "ສຳເລັດ":
         case "ສຳເລັດແລ້ວ":
           return 100
-        case "ກໍາລັງດໍາເນີນການ":
+        case "Delivered":
+        case "ພັດສະດຸຮອດປາຍທາງ":
+          return 100
+        case "On the way":
         case "ກຳລັງຈັດສົ່ງ":
-        case "ກຳລັງດຳເນີນການ":
           return 70
+        case "Packing":
+        case "ພັດສະດຸຮອດສາຂາ":
+          return 50
+        case "Accept":
         case "ຮັບພັດສະດຸແລ້ວ":
         case "ຮັບແລ້ວ":
-          return 40
+          return 30
         case "ລໍຖ້າ":
         case "ລໍ້ຖ້າ":
           return 20
@@ -243,14 +361,16 @@ export function useTracking() {
     
     // Handle numeric delivery state
     switch (deliveryState) {
-      case 5: // Delivered
+      case 6: // Success - completed
         return 100
-      case 4: // Out for delivery
-        return 80
-      case 3: // Packing/In transit
-        return 60
-      case 2: // Accept/Picked up
-        return 40
+      case 5: // Delivered - arrived at destination
+        return 100
+      case 4: // On the way
+        return 70
+      case 3: // Packing
+        return 50
+      case 2: // Accept
+        return 30
       case 1: // Pending
         return 20
       default:
@@ -262,6 +382,7 @@ export function useTracking() {
   function reset() {
     shipmentInfo.value = null
     trackingEvents.value = []
+    parcelList.value = []
     error.value = null
     loading.value = false
     openTracking.value = false
@@ -282,10 +403,10 @@ export function useTracking() {
     loading,
     shipmentInfo,
     trackingEvents,
+    parcelList,
     error,
     openTracking,
 
-    
     // Methods
     fetchTracking,
     closeTracking,

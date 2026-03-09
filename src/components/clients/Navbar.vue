@@ -36,8 +36,16 @@
           ]">ກ່ຽວກັບພວກເຮົາ</router-link>
         </div>
         <div class="flex items-center space-x-2 py-2 px-2 lg:px-4">
-          <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
-          <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full cursor-pointer whitespace-nowrap" @click.prevent="showAlert = true">ລົງທະບຽນ</a>
+          <!-- Show Logout if logged in -->
+          <a v-if="userStore.isAuthenticated" class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap cursor-pointer flex items-center gap-1" @click="Logout">
+            <LogoutOutlined />
+            ອອກຈາກລະບົບ
+          </a>
+          <!-- Show Login if not logged in -->
+          <template v-else>
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full cursor-pointer whitespace-nowrap" @click.prevent="showAlert = true">ລົງທະບຽນ</a>
+          </template>
         </div>
       </div>
     </div>
@@ -114,20 +122,32 @@
           ໂປຣໂມຊັນ ແລະ ຂ່າວສານ
         </router-link>
         <div class="flex items-center justify-center px-6 py-4 space-x-4 border-t border-[#f4f6f6] border-opacity-20 mt-2">
-          <a 
-            class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center"
-            href="/login"
-            @click="closeMobileMenu"
+          <!-- Show Logout if logged in -->
+          <a
+            v-if="userStore.isAuthenticated"
+            class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center cursor-pointer flex items-center gap-2"
+            @click="Logout(); closeMobileMenu()"
           >
-            ເຂົ້າສູ່ລະບົບ
-          </a> 
-          <span class="!text-white flex items-center justify-center opacity-50"> | </span>
-          <a 
-            class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center cursor-pointer"
-            @click.prevent="showAlert = true; closeMobileMenu()"
-          >
-            ລົງທະບຽນ
+            <LogoutOutlined />
+            ອອກຈາກລະບົບ
           </a>
+          <!-- Show Login/Register if not logged in -->
+          <template v-else>
+            <a
+              class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center"
+              href="/login"
+              @click="closeMobileMenu"
+            >
+              ເຂົ້າສູ່ລະບົບ
+            </a>
+            <span class="!text-white flex items-center justify-center opacity-50"> | </span>
+            <a
+              class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center cursor-pointer"
+              @click.prevent="showAlert = true; closeMobileMenu()"
+            >
+              ລົງທະບຽນ
+            </a>
+          </template>
         </div>
       </div>
     </div>
