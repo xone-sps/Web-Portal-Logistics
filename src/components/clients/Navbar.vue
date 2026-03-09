@@ -191,7 +191,7 @@ const closeMobileMenu = () => {
 const Logout = () =>{
   userStore.logout();
   router.push({
-    name: "login",
+    path: "/",
   });
 }
 </script>
