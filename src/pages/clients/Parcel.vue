@@ -4,6 +4,7 @@ import { useRouter, useRoute } from "vue-router";
 import { useTracking } from "@/composables/useTracking";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import { useUserStore } from "@/stores/useUserStore";
+import { useDevToolsProtection } from "@/composables/useDevToolsProtection";
 import {
   UnorderedListOutlined,
   CloseCircleFilled,
@@ -12,6 +13,9 @@ import Breadcrumb from "@/components/breadcrumb.vue";
 
 // SEO Configuration for Parcel tracking page
 useSeo(pageSeoConfig.parcel);
+
+// Enable DevTools protection
+useDevToolsProtection();
 
 // Get user store for phone number check
 const userStore = useUserStore();

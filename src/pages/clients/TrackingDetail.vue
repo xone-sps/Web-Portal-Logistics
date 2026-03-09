@@ -5,6 +5,7 @@ import { message } from "ant-design-vue";
 import { useTracking } from "@/composables/useTracking";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import { useUserStore } from "@/stores/useUserStore";
+import { useDevToolsProtection } from "@/composables/useDevToolsProtection";
 import Breadcrumb from "@/components/breadcrumb.vue";
 import {
   CopyOutlined,
@@ -14,6 +15,9 @@ import {
 
 // SEO Configuration for Parcel Detail page
 useSeo(pageSeoConfig.parcelDetail);
+
+// Enable DevTools protection
+useDevToolsProtection();
 
 // Get user store for phone number check
 const userStore = useUserStore();
