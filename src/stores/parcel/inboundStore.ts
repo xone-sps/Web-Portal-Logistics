@@ -32,7 +32,7 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       query = "",
       startDate = "",
       endDate = "",
-      type = "",
+      type = "receive",
     } = {}) {
       this.loading = true;
       this.inboundList = [];
@@ -45,6 +45,7 @@ export const useInboundParcelStore = defineStore("inboundStore", {
         end_date: formatDate(endDate),
         use_cursor: true,
         cursor,
+        type,
       };
       // Only add type if provided
       // if (type) {
