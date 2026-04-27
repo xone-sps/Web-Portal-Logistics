@@ -148,7 +148,7 @@ const billId = ref("");
 
 const outboundStore = useOutboundParcelStore();
 const exportStore = useExportStore();
-const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
+const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 

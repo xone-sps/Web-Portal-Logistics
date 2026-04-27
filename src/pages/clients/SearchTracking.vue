@@ -33,11 +33,12 @@
     </div>
   </section>
 </template>
-
+ 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useTracking } from "@/composables/useTracking";
+import { debounce } from "lodash";
 import Breadcrumb from "@/components/breadcrumb.vue";
 
 const router = useRouter();
@@ -49,7 +50,7 @@ const { loading, fetchTracking } = useTracking();
 async function onSearch() {
   try {
     const result = await fetchTracking(trackingNumber.value);
-    
+
     if (result) {
       // Navigate to Parcel page with tracking data and search query
       router.push({
@@ -63,6 +64,32 @@ async function onSearch() {
     // Error is already handled in useTracking composable
   }
 }
+
+// Debounced auto-search function (500ms delay)
+const debouncedSearch = debounce(async () => {
+  // Skip if already loading to prevent duplicate requests
+  if (loading.value) return;
+
+  if (trackingNumber.value.trim().length >= 8) {
+    await onSearch();
+  }
+}, 500);
+
+// Watch trackingNumber for auto-search (triggers when 8+ characters)
+watch(trackingNumber, (newVal) => {
+  const trimmed = newVal.trim();
+
+  // Cancel pending search if input is cleared or too short
+  if (trimmed.length < 8) {
+    debouncedSearch.cancel();
+    return;
+  }
+
+  // Skip if already loading
+  if (loading.value) return;
+
+  debouncedSearch();
+});
 </script>
 
 <style scoped></style>

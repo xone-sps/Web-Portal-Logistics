@@ -155,7 +155,7 @@ const exportStore = useExportStore();
 const searchQuery = ref("");
 const modalStore = useModalStore();
 const router = useRouter();
-const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
+const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 

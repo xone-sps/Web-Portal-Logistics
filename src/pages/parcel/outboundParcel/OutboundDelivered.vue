@@ -152,7 +152,7 @@ import { notification } from "ant-design-vue";
 const exportStore = useExportStore();
 const searchQuery = ref("");
 const modalStore = useModalStore();
-const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
+const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const router = useRouter();
 const outboundStore = useOutboundParcelStore();

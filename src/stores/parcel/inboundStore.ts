@@ -21,8 +21,8 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       pageSize: 50, // Default to 50
       totalItems: 0,
     },
-    startDate: dayjs().subtract(3, "month") as Dayjs | null, // ✅ Initialize as Dayjs object
-    endDate: dayjs() as Dayjs | null, // ✅ Initialize as Dayjs object
+    startDate: dayjs().subtract(2, "day") as Dayjs | null,
+    endDate: dayjs() as Dayjs | null,
   }),
   actions: {
     // Fetch count first (fast), then data (slower) for inbound

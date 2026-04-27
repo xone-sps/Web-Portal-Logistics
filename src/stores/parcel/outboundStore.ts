@@ -20,6 +20,8 @@ export const useOutboundParcelStore = defineStore("outboundStore", {
       pageSize: 50,
       totalItems: 0,
     },
+    startDate: dayjs().subtract(2, "day") as Dayjs | null,
+    endDate: dayjs() as Dayjs | null,
   }),
   actions: {
     // Fetch count first (fast), then data (slower)

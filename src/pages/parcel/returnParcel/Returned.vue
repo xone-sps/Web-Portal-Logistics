@@ -137,8 +137,7 @@ const inboundStore = useInboundParcelStore();
 const exportStore = useExportStore();
 const router = useRouter();
 const searchQuery = ref("");
-// const startDate = ref<Dayjs>(dayjs().subtract(3, "month"));
-const startDate = ref<Dayjs>(dayjs());
+const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 

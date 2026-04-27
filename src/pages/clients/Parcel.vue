@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useTracking } from "@/composables/useTracking";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import { useUserStore } from "@/stores/useUserStore";
 import { useDevToolsProtection } from "@/composables/useDevToolsProtection";
+import { debounce } from "lodash";
 import {
   UnorderedListOutlined,
   CloseCircleFilled,
@@ -30,10 +31,12 @@ interface Parcel {
   name: string;
   from: string;
   to: string;
-  cod: string | null;
+  cod: number | null;
   codColor: string;
   icon: string;
   progress: number;
+  latestEvent: string; // Latest tracking event description
+  latestEventBranch: string; // Latest tracking event branch/location
 }
 
 const router = useRouter();
@@ -104,6 +107,12 @@ function transformShipment(shipment: any, trackingEvents: any[]): Parcel {
   const showFull = shouldShowFullData(shipment);
   const displayCode = showFull ? shipment.bill_number : maskBillNumber(shipment.bill_number);
 
+  // Get latest event description from tracking events
+  const latestEventDescription = lastEvent?.message || lastEvent?.description || lastEvent?.delivery_state_name || getComposableStatusText(currentDeliveryState);
+
+  // Get latest event branch/location
+  const latestEventBranchName = lastEvent?.branch_name || lastEvent?.place || lastEvent?.location || "";
+
   return {
     status: getComposableStatusText(currentDeliveryState),
     statusColor: getComposableStatusColor(currentDeliveryState),
@@ -119,7 +128,9 @@ function transformShipment(shipment: any, trackingEvents: any[]): Parcel {
       : null,
     codColor: "text-red-500",
     icon: "/icons/box_parcel.svg",
-    progress: getComposableProgress(currentDeliveryState)
+    progress: getComposableProgress(currentDeliveryState),
+    latestEvent: latestEventDescription,
+    latestEventBranch: latestEventBranchName
   };
 }
 
@@ -162,6 +173,7 @@ onMounted(async () => {
   // Check if we have search query and data from navigation
   const searchQuery = route.query.search as string;
   const searchData = route.query.data as string;
+  console.log(transformShipment, "transformShipment function") // Debug log to check if function is defined;
 
   if (searchQuery) {
     trackingNumber.value = searchQuery;
@@ -196,6 +208,32 @@ function loadDefaultData() {
   parcels.value = [
   ];
 }
+
+// Debounced auto-search function (500ms delay)
+const debouncedSearch = debounce(async () => {
+  // Skip if already loading to prevent duplicate requests
+  if (loading.value) return;
+
+  if (trackingNumber.value.trim().length >= 8) {
+    await onSearch();
+  }
+}, 600);
+
+// Watch trackingNumber for auto-search (triggers when 8+ characters)
+watch(trackingNumber, (newVal) => {
+  const trimmed = newVal.trim();
+
+  // Cancel pending search if input is cleared or too short
+  if (trimmed.length < 8) {
+    debouncedSearch.cancel();
+    return;
+  }
+
+  // Skip if already loading
+  if (loading.value) return;
+
+  debouncedSearch();
+});
 </script>
 
 <template>
@@ -263,7 +301,7 @@ function loadDefaultData() {
         :key="idx"
         class="bg-white !rounded-2xl !mb-2 cursor-pointer"
       >
-        <div class="flex items-center justify-between">
+        <!-- <div class="flex items-center justify-between">
           <div
             :class="[
               'px-4 py-2 rounded-full text-xs font-semibold',
@@ -301,7 +339,7 @@ function loadDefaultData() {
             </div>
             <span class="text-sm text-gray-800">{{ parcel.date }}</span>
           </div>
-        </div>
+        </div> -->
 
         <div class="flex items-center mb-2 justify-between">
           <div class="flex items-center">
@@ -396,9 +434,9 @@ function loadDefaultData() {
           </div>
         </div>
 
-        <div class="dashed-line" v-if="parcel.cod"></div>
+        <div class="dashed-line" v-if="parcel.cod > 0"></div>
 
-        <div class="flex items-center justify-between" v-if="parcel.cod">
+        <div class="flex items-center justify-between" v-if="parcel.cod > 0">
           <div :class="['text-xs font-semibold', parcel.codColor]">
             {{ parcel.cod }}
           </div>
@@ -424,6 +462,44 @@ function loadDefaultData() {
             {{ parcel.statusText }}
           </div>
         </div>
+
+          <div class="dashed-line" v-if="parcel"></div>
+
+        <div class="flex items-center justify-between" v-if="parcel?.latestEvent">
+          <div class="text-xs text-gray-600">
+            <span class="font-semibold">ການເຄື່ອນໄຫວລ່າສຸດ:</span> <span>{{ parcel.latestEvent }}</span>
+            <!-- <span>{{ parcel.latestEventBranch }}</span> -->
+            <div class="flex items-center">
+            <div class="w-8 h-8 flex items-center justify-center">
+              <svg
+                class="w-5 h-5 text-red-400 mx-2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                />
+                <path
+                  d="M12 8v4l3 3"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <span class="">{{ parcel.date }}</span>
+          </div>
+          </div>
+        </div>
+
       </a-card>
 
     </div>

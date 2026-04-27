@@ -188,7 +188,7 @@ export function useTracking() {
         return response.data
       }
       
-      return null
+      return null;
     } catch (err: any) {
       error.value = err.response?.data?.message || "ບໍ່ສາມາດຄົ້ນຫາພັດສະດຸໄດ້"
       
@@ -271,6 +271,8 @@ export function useTracking() {
     
     // Handle numeric delivery state
     switch (deliveryState) {
+      case 7: // Success
+        return "bg-red-500 text-white"
       case 6: // Success
         return "bg-green-100 text-green-600"
       case 5: // Delivered
@@ -311,6 +313,8 @@ export function useTracking() {
 
     // Handle numeric delivery state
     switch (deliveryState) {
+      case 7: // Success
+        return "ບິນນີ້ຢູ່ໃນສະຖານະບໍ່ປົກກະຕິ - ບໍ່ມີຂໍ້ມູນ"
       case 6: // Success
         return "ຈັດສົ່ງສຳເລັດແລ້ວ"
       case 5: // Delivered - arrived at destination
@@ -355,7 +359,7 @@ export function useTracking() {
         case "ລໍ້ຖ້າ":
           return 20
         default:
-          return 10
+          return 0
       }
     }
     
@@ -374,7 +378,7 @@ export function useTracking() {
       case 1: // Pending
         return 20
       default:
-        return 10
+        return 0
     }
   }
 

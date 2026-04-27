@@ -139,7 +139,7 @@ const exportStore = useExportStore();
 const parcelType = ref("all");
 
 const searchQuery = ref("");
-const startDate = ref<Dayjs>(dayjs().subtract(1, "day"));
+const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
