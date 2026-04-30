@@ -115,8 +115,9 @@ export function useTracking() {
 
         // Transform phone search response to match tracking format
         if (response.data?.data && response.data.data.length > 0) {
-          const transformedList = response.data.data.map((item: any) => {
-            // Map step to delivery_state
+          // Fetch detailed tracking for each shipment in parallel
+          const trackingPromises = response.data.data.map(async (item: any) => {
+            // Map step to delivery_state for fallback
             const stepToState: Record<string, number> = {
               'pending': 1,
               'accept': 2,
@@ -125,7 +126,31 @@ export function useTracking() {
               'delivered': 5,
               'success': 6
             }
-            const deliveryState = stepToState[item.step?.toLowerCase()] || 1
+            const fallbackDeliveryState = stepToState[item.step?.toLowerCase()] || 1
+
+            // Try to fetch detailed tracking events
+            let detailedTrackingEvents: TrackingEvent[] = []
+            try {
+              if (item.shipment_number) {
+                const trackingResponse = await api.get(`/v1/orders/tracking/${item.shipment_number}`)
+                if (trackingResponse.data?.tracking_events && trackingResponse.data.tracking_events.length > 0) {
+                  detailedTrackingEvents = trackingResponse.data.tracking_events
+                }
+              }
+            } catch (err) {
+              console.log(`Could not fetch detailed tracking for ${item.shipment_number}:`, err)
+            }
+
+            // Use detailed tracking events if available, otherwise use fallback
+            const trackingEvents = detailedTrackingEvents.length > 0
+              ? detailedTrackingEvents
+              : [{
+                  delivery_state: fallbackDeliveryState,
+                  delivery_state_name: item.name || '',
+                  date: item.end_date_actual || item.start_date_actual || '',
+                  place: item.end_branch?.name || '',
+                  message: item.label_status?.value || item.name || ''
+                }]
 
             return {
               shipment_info: {
@@ -155,15 +180,11 @@ export function useTracking() {
                 shipment_pay_type: item.shipment_pay_type || '',
                 freight_currency: 'LAK'
               },
-              tracking_events: [{
-                delivery_state: deliveryState,
-                delivery_state_name: item.name || '',
-                date: item.end_date_actual || item.start_date_actual || '',
-                place: item.end_branch?.name || '',
-                message: item.label_status?.value || ''
-              }]
+              tracking_events: trackingEvents
             }
           })
+
+          const transformedList = await Promise.all(trackingPromises)
 
           // Update parcelList ref
           parcelList.value = transformedList
