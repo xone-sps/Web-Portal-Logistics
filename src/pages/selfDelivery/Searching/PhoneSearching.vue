@@ -1,18 +1,18 @@
 <template>
   <div class="phone-search">
-    <h2 class="text-xl pb-2">ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີຜູ້ທີ່ເຄີຍໃຊ້ບໍລິການ</h2>
+    <h2 class="text-xl pb-2">{{ t('searchBranch.titlePhone') }}</h2>
     <div class="input-group">
       <a-input
           style="width:400px"
           v-model:value="phoneQuery"
-          placeholder="ປ້ອນເບີໂທລະສັບ"
+          :placeholder="t('searchBranch.enterPhone')"
           class="p-inputtext p-component"
           type="number"
           @input="onInputChange"
           @keyup.enter="onPhoneSearch"
       />
       <a-button
-          label="ຄົ້ນຫາ"
+          :label="t('searchBranch.searchLabel')"
           class="p-button-success ml-2 !bg-green-600"
           type=""
           @click="onPhoneSearch"
@@ -25,19 +25,19 @@
          class="customer-info-display flex align-items-start justify-content-center gap-2 p-1 mb-1">
       <div class="flex align-items-center" style="margin-left: -10px;">
         <i class="pi pi-phone mr-2 text-blue-500"></i>
-        <span class="text-sm font-bold">ຜົນການຄົ້ນຫາຈາກເບີ: </span>
+        <span class="text-sm font-bold">{{ t('searchBranch.resultByPhone') }}: </span>
         <span class="text-sm font-semibold ml-1"
               style="max-width: 200px;">
-          {{ selectedReceiverPhoneNumber || 'ບໍ່ມີຂໍ້ມູນ' }}</span>
+          {{ selectedReceiverPhoneNumber || t('searchBranch.noData') }}</span>
       </div>
       <div class="separator h-full border-right-1 border-gray-300"></div>
       <div class="flex align-items-start">
         <i class="pi pi-map-marker mt-1 mr-2 text-blue-500"></i>
-        <span class="text-sm font-medium">ທີ່ຢູ່: </span>
+        <span class="text-sm font-medium">{{ t('searchBranch.addressLabel') }}: </span>
         <span
             class="text-sm font-semibold ml-1"
             style="max-width: 200px;">
-          {{ selectedReceiverAddress || 'ບໍ່ມີຂໍ້ມູນ' }}
+          {{ selectedReceiverAddress || t('searchBranch.noData') }}
         </span>
       </div>
     </div>
@@ -45,11 +45,11 @@
       {{ phoneError }}
     </div>
     <div v-if="isLoading" class="loading">
-      ກຳລັງຄົ້ນຫາ...
+      {{ t('searchBranch.searching') }}
     </div>
     <div v-if="!isLoading && searchedPhone && customerData && customerData.length > 0">
       <div v-if="!selectedReceiverPhoneNumber" class="searched-phone text-xl font-bold text-center border-b-1 border-gray-300 pb-2 mb-4">
-        ຜົນການຄົ້ນຫາຈາກເບີ: {{ searchedPhone }}
+        {{ t('searchBranch.resultByPhone') }}: {{ searchedPhone }}
       </div>
       <div class="overflow-auto" style="width:100%;height: 600px;">
         <ul class="p-0 pl-1 text-base">
@@ -68,7 +68,7 @@
                                 <span 
                 :class="branchStatus ? 'bg-green-600 text-white' : 'bg-red-600 text-white'" 
                 class="!px-2 rounded !ml-2">
-                {{ branchStatus ? 'ເປີດ' : 'ປິດ' }}
+                {{ branchStatus ? t('branch.open') : t('branch.closed') }}
               </span>
               {{ item.detail }}
             </div>
@@ -86,7 +86,7 @@
     <div v-if="!isLoading && searchedPhone && (customerData?.length ?? 0) <= 0" class="p-scrollpanel p-component"
          style="width: 100%; height: 400px; min-width: 650px;">
       <div class="text-center pt-4 text-gray-500">
-        {{ phoneError || 'ບໍ່ພົບຂໍ້ມູນ' }} {{ customerData.length }}
+        {{ phoneError || t('searchBranch.noData') }} {{ customerData.length }}
       </div>
     </div>
 
@@ -95,6 +95,7 @@
 
 <script setup>
 import {ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import debounce from 'lodash/debounce'
 import {api} from "@/plugins/axios.js";
 import {SearchOutlined} from "@ant-design/icons-vue";
@@ -102,6 +103,8 @@ import {message} from "ant-design-vue";
 import {
   CopyOutlined,
 } from "@ant-design/icons-vue";
+
+const { t } = useI18n();
 
 const props = defineProps([
   'excelSearch',
@@ -145,7 +148,7 @@ async function onPhoneSearch() {
   console.log(trimmedPhone)
 
   if (!isDigits || trimmedPhone.length < 6 || trimmedPhone.length > 14) {
-    phoneError.value = "ເບີຕ້ອງ 6-14 ຕົວເລກ.";
+    phoneError.value = t('searchBranch.phoneInvalid');
     customerData.value = [];
     return;
   }
@@ -171,14 +174,14 @@ async function onPhoneSearch() {
       searchedPhone.value = trimmedPhone;
       phoneError.value = ''; // Clear error when data is found
     } else {
-      phoneError.value = 'ບໍ່ພົບຂໍ້ມູນ.';
+      phoneError.value = t('searchBranch.notFoundShort');
       customerData.value = [];
       searchedPhone.value = '';
     }
   } catch (e) {
     phoneError.value =
         e?.response?.data?.errors?.phone_number?.[0] ||
-        'An unexpected error occurred. Please try again.';
+        t('searchBranch.unexpectedError');
     customerData.value = [];
     searchedPhone.value = '';
   } finally {
@@ -192,7 +195,7 @@ const copyToClipboard = (item) => {
   navigator.clipboard.writeText(formattedText)
       .then(() => {
         // Optional notification
-      message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
+      message.success(t('branch.copySuccess'))
         
       })
       .catch((err) => {

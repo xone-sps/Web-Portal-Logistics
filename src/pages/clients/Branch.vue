@@ -11,41 +11,41 @@
         <div class="flex justify-center py-6 px-4 sm:px-6 lg:px-8">
             <div class="max-w-4xl w-full space-y-6 bg-white rounded-lg shadow-sm p-6">
                 <div class="branch-search">
-                <h2 class="text-xl py-2">ຄົ້ນຫາຈຸດບໍລິການ</h2>
+                <h2 class="text-xl py-2">{{ t('branch.title') }}</h2>
                 <div class="w-full flex justify-content-center">
                     <div class="w-full">
                         <a-row :gutter="16" class="text-base">
                             <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
                                 <div class="field pb-1">
-                                    <label name="province">ເລືອກແຂວງ</label>
+                                    <label name="province">{{ t('branch.selectProvince') }}</label>
                                     <a-select class="w-full" v-model:value="selectedProvince" :options="provinces"
                                         :field-names="{ label: 'name', value: 'id' }" @change="handleChangeProvince"
-                                        show-clear clear-icon="pi pi-times-circle" placeholder="ເລືອກແຂວງ" />
+                                        show-clear clear-icon="pi pi-times-circle" :placeholder="t('branch.selectProvince')" />
                                 </div>
                             </a-col>
                             <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
                                 <div class="field pb-1">
-                                    <label name="district">ເລືອກເມືອງ</label>
+                                    <label name="district">{{ t('branch.selectDistrict') }}</label>
                                     <a-select v-model:value="selectedDistrict" show-clear class="w-full"
                                         :options="district" :field-names="{ label: 'name', value: 'id' }"
                                         @change="handleChangeDistrict" clear-icon="pi pi-times-circle"
-                                        placeholder="ເລືອກເມືອງ" :disabled="!selectedProvince" />
+                                        :placeholder="t('branch.selectDistrict')" :disabled="!selectedProvince" />
                                 </div>
                             </a-col>
                             <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
                                 <div class="field">
-                                    <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ</label>
+                                    <label name="branch">{{ t('branch.searchByName') }}</label>
                                     <a-input v-model:value="selectBranch" @input="filterBranch"
-                                        placeholder="ປ້ອນຊື່ສາຂາ..." class="w-full" />
+                                        :placeholder="t('branch.enterBranchName')" class="w-full" />
                                 </div>
                             </a-col>
                         </a-row>
 
 
                         <div class="flex items-center mt-2 text-base pb-2">
-                            ສະຖານະສາຂາ <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span
+                            {{ t('branch.branchStatus') }} <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span
                                     :class="branchStatus ? 'bg-green-600' : 'bg-red-600'"
-                                    class="text-white px-2 rounded">{{ branchStatus ? 'ເປີດ' : 'ປິດ'
+                                    class="text-white px-2 rounded">{{ branchStatus ? t('branch.open') : t('branch.closed')
                                     }}</span></a-checkbox>
                         </div>
 
@@ -68,7 +68,7 @@
                                                         <div class="w-14 h-14 rounded-lg overflow-hidden border border-gray-200">
                                                             <img
                                                                 :src="getBranchImageUrl(item)"
-                                                                :alt="`ສາຂາ ${item.name}`"
+                                                                :alt="`${t('branch.branchPrefix')} ${item.name}`"
                                                                 class="w-full h-full object-cover"
                                                                 @error="$event.target.src='/icons/logo.png'"
                                                             />
@@ -78,11 +78,11 @@
                                                     <!-- Branch Details -->
                                                     <div class="flex-1 min-w-0">
                                                         <div class="flex items-center flex-wrap gap-1 mb-1">
-                                                            <span class="bg-red-500 px-2 py-0.5 text-white rounded text-xs">ສາຂາ.{{ item.name }}</span>
+                                                            <span class="bg-red-500 px-2 py-0.5 text-white rounded text-xs">{{ t('branch.branchPrefix') }}.{{ item.name }}</span>
                                                             <span
                                                                 :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'"
                                                                 class="px-2 py-0.5 rounded text-xs">
-                                                                {{ item.status === 1 ? 'ເປີດ' : 'ປິດ' }}
+                                                                {{ item.status === 1 ? t('branch.open') : t('branch.closed') }}
                                                             </span>
                                                             <span
                                                                 v-if="item.distance !== undefined && item.distance !== Infinity"
@@ -92,8 +92,8 @@
                                                         </div>
 
                                                         <div class="break-words text-[10px] text-gray-500 leading-tight">
-                                                            ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{
-                                                                item.village?.name }} | ລະຫັດ.{{ item.code }}
+                                                            {{ t('branch.provinceAbbr') }}{{ item.province?.name }} | {{ t('branch.districtAbbr') }}{{ item.district?.name }} | {{ t('branch.villageAbbr') }}{{
+                                                                item.village?.name }} | {{ t('branch.codeAbbr') }}.{{ item.code }}
                                                         </div>
 
                                                         <!-- Phone Numbers -->
@@ -109,22 +109,22 @@
                                                             <WhatsAppOutlined
                                                                 class="!text-green-500 text-base cursor-pointer hover:scale-110 transition-transform"
                                                                 @click="shareToWhatsApp(item)"
-                                                                title="ແຊຣ໌ WhatsApp"
+                                                                :title="t('branch.shareWhatsApp')"
                                                             />
                                                             <FacebookOutlined
                                                                 class="!text-blue-600 text-base cursor-pointer hover:scale-110 transition-transform"
                                                                 @click="shareToFacebook(item)"
-                                                                title="ແຊຣ໌ Facebook"
+                                                                :title="t('branch.shareFacebook')"
                                                             />
                                                             <CopyOutlined
                                                                 class="!text-gray-600 text-base cursor-pointer hover:scale-110 transition-transform"
                                                                 @click="copyBranchLink(item)"
-                                                                title="ຄັດລອກ"
+                                                                :title="t('branch.copy')"
                                                             />
                                                             <ShareAltOutlined
                                                                 class="!text-red-500 text-base cursor-pointer hover:scale-110 transition-transform"
                                                                 @click="nativeShare(item)"
-                                                                title="ແຊຣ໌"
+                                                                :title="t('branch.share')"
                                                             />
                                                         </div>
                                                     </div>
@@ -167,6 +167,7 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { api } from '@/plugins/axios';
 import { message } from "ant-design-vue";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
@@ -179,6 +180,8 @@ import {
     CopyOutlined,
     ShareAltOutlined,
 } from "@ant-design/icons-vue";
+
+const { t } = useI18n();
 
 // SEO Configuration for Branch page
 useSeo(pageSeoConfig.branch);
@@ -294,9 +297,9 @@ function handleChangeDistrict(district) {
 }
 
 const copyToClipboard = (branch) => {
-    const formattedText = `ສາຂາ.${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
+    const formattedText = `${t('branch.branchPrefix')}.${branch.name} | ${t('branch.provinceAbbr')}${branch?.province?.name} | ${t('branch.districtAbbr')}${branch?.district?.name} | ${t('branch.villageAbbr')}${branch?.village?.name} | ${t('branch.branchCode')}.${branch?.code}`
     navigator.clipboard.writeText(formattedText).then(() => {
-        message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
+        message.success(t('branch.copySuccess'))
     })
     if (props.excelSearch) {
         emit('close', formattedText)
@@ -377,18 +380,18 @@ function getBranchImageUrl(branch) {
 
 // Get branch share text with emojis and Google Maps link
 function getBranchShareText(branch) {
-    let text = `🏢 ສາຂາ HAL Express: ${branch.name}\n`
-    text += `🔖 ລະຫັດສາຂາ: ${branch.code}\n`
-    text += `📌 ສະຖານະ: ${branch.status === 1 ? 'ເປີດ' : 'ປິດ'}\n`
-    text += `📍 ທີ່ຢູ່: ຂ.${branch?.province?.name}, ມ.${branch?.district?.name}, ບ.${branch?.village?.name}\n`
+    let text = `🏢 ${t('branch.halBranchPrefix')}: ${branch.name}\n`
+    text += `🔖 ${t('branch.branchCode')}: ${branch.code}\n`
+    text += `📌 ${t('branch.statusLabel')}: ${branch.status === 1 ? t('branch.open') : t('branch.closed')}\n`
+    text += `📍 ${t('branch.addressLabel')}: ${t('branch.provinceAbbr')}${branch?.province?.name}, ${t('branch.districtAbbr')}${branch?.district?.name}, ${t('branch.villageAbbr')}${branch?.village?.name}\n`
     if (branch.tel) {
-        text += `📞 ໂທ: ${branch.tel}\n`
+        text += `📞 ${t('branch.callLabel')}: ${branch.tel}\n`
     }
     if (branch.tel2) {
-        text += `📞 ໂທ 2: ${branch.tel2}\n`
+        text += `📞 ${t('branch.callLabel')} 2: ${branch.tel2}\n`
     }
     if (branch.lat && branch.lng) {
-        text += `🗺️ ແຜນທີ່: https://www.google.com/maps?q=${branch.lat},${branch.lng}`
+        text += `🗺️ ${t('branch.mapLabel')}: https://www.google.com/maps?q=${branch.lat},${branch.lng}`
     }
     return text
 }
@@ -411,7 +414,7 @@ function shareToFacebook(branch) {
 function copyBranchLink(branch) {
     const text = getBranchShareText(branch)
     navigator.clipboard.writeText(text).then(() => {
-        message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ')
+        message.success(t('branch.copySuccess'))
     })
 }
 
@@ -420,7 +423,7 @@ function nativeShare(branch) {
     const text = getBranchShareText(branch)
     if (navigator.share) {
         navigator.share({
-            title: `ສາຂາ ${branch.name}`,
+            title: `${t('branch.branchPrefix')} ${branch.name}`,
             text: text,
         }).catch(() => {
             // User cancelled or error
@@ -520,14 +523,14 @@ function updateMapMarkers() {
             // Popup content
             const popupContent = `
                 <div class="p-2">
-                    <h3 class="font-bold text-red-600 mb-2">ສາຂາ.${branch.name}</h3>
-                    <p class="text-sm mb-1"><strong>ສະຖານະ:</strong> 
+                    <h3 class="font-bold text-red-600 mb-2">${t('branch.branchPrefix')}.${branch.name}</h3>
+                    <p class="text-sm mb-1"><strong>${t('branch.statusLabel')}:</strong>
                         <span class="${branch.status === 1 ? 'text-green-600' : 'text-red-600'}">
-                            ${branch.status === 1 ? 'ເປີດ' : 'ປິດ'}
+                            ${branch.status === 1 ? t('branch.open') : t('branch.closed')}
                         </span>
                     </p>
-                    <p class="text-sm mb-1"><strong>ທີ່ຢູ່:</strong><br>ຂ.${branch.province?.name} | ມ.${branch.district?.name}<br>ບ.${branch.village?.name}</p>
-                    <p class="text-sm"><strong>ລະຫັດສາຂາ:</strong> ${branch.code}</p>
+                    <p class="text-sm mb-1"><strong>${t('branch.addressLabel')}:</strong><br>${t('branch.provinceAbbr')}${branch.province?.name} | ${t('branch.districtAbbr')}${branch.district?.name}<br>${t('branch.villageAbbr')}${branch.village?.name}</p>
+                    <p class="text-sm"><strong>${t('branch.branchCode')}:</strong> ${branch.code}</p>
                 </div>
             `
 
@@ -598,7 +601,7 @@ function getUserLocationAndShowNearbyBranches() {
 
             L.marker(userLocation, { icon: userIcon })
                 .addTo(map)
-                .bindPopup('ທີ່ຢູ່ຂອງທ່ານ')
+                .bindPopup(t('branch.yourLocation'))
 
             // Center map on user location with appropriate zoom
             map.setView(userLocation, 12)
@@ -607,20 +610,20 @@ function getUserLocationAndShowNearbyBranches() {
             sortBranchesByDistance(userLat, userLng)
 
             // Show success message
-            message.success('ພົບທີ່ຢູ່ຂອງທ່ານແລ້ວ! ສາຂາຈະຖືກຈັດລຽງຕາມໄລຍະທາງ')
+            message.success(t('branch.foundLocation'))
         },
         (error) => {
-            let errorMessage = 'ບໍ່ສາມາດຊອກຫາທີ່ຢູ່ຂອງທ່ານໄດ້'
+            let errorMessage = t('branch.cannotFindLocation')
 
             switch (error.code) {
                 case error.PERMISSION_DENIED:
-                    errorMessage = 'ທ່ານປະຕິເສດການເຂົ້າເຖິງທີ່ຢູ່ - ສາຂາທັງໝົດຈະຖືກສະແດງ'
+                    errorMessage = t('branch.locationDenied')
                     break
                 case error.POSITION_UNAVAILABLE:
-                    errorMessage = 'ຂໍ້ມູນທີ່ຢູ່ບໍ່ສາມາດໃຊ້ງານໄດ້'
+                    errorMessage = t('branch.locationUnavailable')
                     break
                 case error.TIMEOUT:
-                    errorMessage = 'ການຊອກຫາທີ່ຢູ່ໃຊ້ເວລານານເກີນໄປ'
+                    errorMessage = t('branch.locationTimeout')
                     break
             }
 
@@ -701,8 +704,8 @@ function showMapError() {
             <div class="flex items-center justify-center h-full bg-gray-100 text-center p-4">
                 <div>
                     <div class="text-red-500 text-4xl mb-4">⚠️</div>
-                    <h3 class="text-lg font-semibold text-gray-700 mb-2">ແຜນທີ່ບໍ່ສາມາດໂຫຼດໄດ້</h3>
-                    <p class="text-sm text-gray-500">ກະລຸນາລອງໃໝ່ຫຼືຕິດຕໍ່ຜູ້ດູແລລະບົບ</p>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">${t('branch.mapLoadError')}</h3>
+                    <p class="text-sm text-gray-500">${t('branch.mapLoadErrorDesc')}</p>
                 </div>
             </div>
         `

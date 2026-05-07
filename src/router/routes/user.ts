@@ -39,8 +39,6 @@ const InboundDelivered = () => import("@/pages/parcel/inboundParcel/InboundDeliv
 // Return Parcel pages
 const IndexReturn = () => import("@/pages/parcel/returnParcel/ReturnIndex.vue");
 const PendingReturn = () => import("@/pages/parcel/returnParcel/PendingReturn.vue");
-// const Returning = () => import("@/pages/parcel/returnParcel/Returning.vue");
-// const ArrivedReturnOrigin = () => import("@/pages/parcel/returnParcel/ArrivedReturnOrigin.vue");
 const Returned = () => import("@/pages/parcel/returnParcel/Returned.vue");
 const ParcelDetail = () => import("@/pages/parcel/ParcelDetail.vue");
 
@@ -56,7 +54,8 @@ const ChangePasswordVue = () => import("@/pages/auth/ChangePassword.vue");
 // Report pages
 const ReportParcel = () => import("@/pages/reportParcel/ReportParcel.vue");
 
-
+// NOTE: meta.title and meta.description are i18n keys (e.g. "route.dashboardTitle"),
+// not raw strings. Components that surface them call t(meta.title).
 export const userRoutes: RouteRecordRaw[] = [
   {
     path: "/login",
@@ -79,8 +78,8 @@ export const userRoutes: RouteRecordRaw[] = [
         component: Dashboard,
         meta: {
           requiresAuth: true,
-          title: "ໜ້າລາຍງານ",
-          description: "ສະຖິຕິພາບລວມການເຄື່ອນໄຫວພັດສະດຸ",
+          title: "route.dashboardTitle",
+          description: "route.dashboardDesc",
         },
       },
     ],
@@ -92,12 +91,12 @@ export const userRoutes: RouteRecordRaw[] = [
     component: DefaultLayout,
     children: [
       {
-        path: "", // Empty path
-        redirect: "/cod/summary", // ✅ Redirect to summary tab
+        path: "",
+        redirect: "/cod/summary",
       },
       {
         path: "",
-        component: AllCod, // ✅ This will be the parent of the COD tabs
+        component: AllCod,
         children: [
           {
             path: "summary",
@@ -105,8 +104,8 @@ export const userRoutes: RouteRecordRaw[] = [
             component: SummaryCod,
             meta: {
               requiresAuth: true,
-              title: "ສະຫຼຸບຍອດມູນຄ່າສິນຄ້າ",
-              description: "ລາຍລະອຽດການເກັບເງິນຄ່າສິນຄ້າປາຍທາງ",
+              title: "route.codSummaryTitle",
+              description: "route.codSummaryDesc",
             },
           },
           {
@@ -115,8 +114,8 @@ export const userRoutes: RouteRecordRaw[] = [
             component: PendingCod,
             meta: {
               requiresAuth: true,
-              title: "ລໍຖ້າການໂອນ",
-              description: "ມູນຄ້າສິນຄ້າທີ່ກຳລັງລໍຖ້າການໂອນ",
+              title: "route.codPendingTitle",
+              description: "route.codPendingDesc",
             },
           },
           {
@@ -125,8 +124,8 @@ export const userRoutes: RouteRecordRaw[] = [
             component: CompleteCod,
             meta: {
               requiresAuth: true,
-              title: "ໂອນສຳເລັດ",
-              description: "ມູນຄ້າສິນຄ້າທີ່ໄດ້ຮັບເງິນແລ້ວ",
+              title: "route.codCompletedTitle",
+              description: "route.codCompletedDesc",
             },
           },
         ],
@@ -137,7 +136,7 @@ export const userRoutes: RouteRecordRaw[] = [
         component: CodDetail,
         meta: {
           requiresAuth: true,
-          title: "ລາຍລະອຽດ COD",
+          title: "route.codDetailTitle",
           description: "",
         },
       },
@@ -149,80 +148,75 @@ export const userRoutes: RouteRecordRaw[] = [
     path: "/self-service",
     component: DefaultLayout,
     children: [
-      // {
-      //     path: "",
-      //     redirect: "/self-service/one-parcel",
-      // },
       {
         path: "",
-        component: SelfServiceIndex, // ✅ This should be a wrapper component with <router-view />
-        meta: { requiresAuth: true, title: "ສ້າງບິນ", description: "" },
+        component: SelfServiceIndex,
+        meta: { requiresAuth: true, title: "route.createBillTitle", description: "" },
         children: [
           {
-            path: "one-parcel", // ✅ Correct relative path
+            path: "one-parcel",
             name: "one-parcel",
             component: SelfDelivery,
             meta: {
               requiresAuth: true,
-              title: "ສ້າງບິນ",
+              title: "route.createBillTitle",
               description: "",
             },
           },
           {
-            path: "multiple-parcel", // ✅ Correct relative path
+            path: "multiple-parcel",
             name: "multiple-parcel",
             component: DeliveryMoreParcel,
             meta: {
               requiresAuth: true,
-              title: "ສ້າງບິນ",
+              title: "route.createBillTitle",
               description: "",
             },
           },
           {
-            path: "import-excel", // ✅ Correct relative path
+            path: "import-excel",
             name: "import-excel",
             component: ImportExcel,
             meta: {
               requiresAuth: true,
-              title: "ເພີ່ມໄຟລຂໍ້ມູນ (Excel)",
+              title: "route.importExcelTitle",
               description: "",
             },
           },
           {
-            path: "import-excel/upload-preview", // ✅ Correct relative path
+            path: "import-excel/upload-preview",
             name: "import-excel-preview",
             component: ImportPreview,
             meta: {
               requiresAuth: true,
-              title: "ກວດສອບຂໍ້ມູນກ່ອນອັບໂຫລດ",
+              title: "route.importPreviewTitle",
               description: "",
             },
           },
           {
-            path: "import-excel/upload-success", // ✅ Correct relative path
+            path: "import-excel/upload-success",
             name: "import-excel-success",
             component: ImportSuccess,
             meta: {
               requiresAuth: true,
-              title: "Import Excel Success",
+              title: "route.importSuccessTitle",
               description: "",
             },
           },
         ],
       },
-                {
-            path: "my-parcel", // ✅ Correct relative path
-            name: "my-parcel",
-            component: MyParcel,
-            meta: {
-              requiresAuth: true,
-              title: "ລາຍການສ້າງບິນ",
-              description: "",
-            },
-          },
+      {
+        path: "my-parcel",
+        name: "my-parcel",
+        component: MyParcel,
+        meta: {
+          requiresAuth: true,
+          title: "route.myParcelTitle",
+          description: "",
+        },
+      },
     ],
   },
-  // Outbound parcel  and Inbound parcel
 
   {
     path: "/parcel",
@@ -232,35 +226,35 @@ export const userRoutes: RouteRecordRaw[] = [
       {
         path: "outbound",
         component: OutboundIndex,
-        meta: { requiresAuth: true, title: "ສ້າງບິນ", description: "" },
+        meta: { requiresAuth: true, title: "route.outboundTitle", description: "" },
         children: [
           {
-            path: "", // ✅ Correct relative path
+            path: "",
             name: "outbound-processing",
             component: OutboundProcessing,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຂາອອກ",
+              title: "route.outboundTitle",
               description: "",
             },
           },
           {
-            path: "arrived", // ✅ Correct relative path
+            path: "arrived",
             name: "outbound-arrived",
             component: OutboundArrived,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຂາອອກ",
+              title: "route.outboundTitle",
               description: "",
             },
           },
           {
-            path: "delivered", // ✅ Correct relative path
+            path: "delivered",
             name: "outbound-delivered",
             component: OutboundDelivered,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຂາອອກ",
+              title: "route.outboundTitle",
               description: "",
             },
           },
@@ -270,35 +264,35 @@ export const userRoutes: RouteRecordRaw[] = [
       {
         path: "inbound",
         component: InboundIndex,
-        meta: { requiresAuth: true, title: "ສ້າງບິນ", description: "" },
+        meta: { requiresAuth: true, title: "route.inboundTitle", description: "" },
         children: [
           {
-            path: "", // ✅ Correct relative path
+            path: "",
             name: "inbound-processing",
             component: InboundProcessing,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຂາເຂົ້າ",
+              title: "route.inboundTitle",
               description: "",
             },
           },
           {
-            path: "arrived", // ✅ Correct relative path
+            path: "arrived",
             name: "inbound-arrived",
             component: InboundArrived,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຂາເຂົ້າ",
+              title: "route.inboundTitle",
               description: "",
             },
           },
           {
-            path: "delivered", // ✅ Correct relative path
+            path: "delivered",
             name: "inbound-delivered",
             component: InboundDelivered,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຂາເຂົ້າ",
+              title: "route.inboundTitle",
               description: "",
             },
           },
@@ -308,41 +302,25 @@ export const userRoutes: RouteRecordRaw[] = [
       {
         path: "return",
         component: IndexReturn,
-        meta: { requiresAuth: true, title: "ພັດສະດຸຕີກັບ", description: "" },
+        meta: { requiresAuth: true, title: "route.returnTitle", description: "" },
         children: [
           {
-            path: "pending", // ✅ Correct relative path
+            path: "pending",
             name: "pending-return",
             component: PendingReturn,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຕີກັບ",
+              title: "route.returnTitle",
               description: "",
             },
           },
-          // {
-          //   path: "returning", // ✅ Correct relative path
-          //   name: "returning",
-          //   component: Returning,
-          //   meta: { requiresAuth: true, title: "ກໍາລັງຕີກັບ", description: "" },
-          // },
-          // {
-          //   path: "arrived-origin", // ✅ Correct relative path
-          //   name: "arrived-origin-return",
-          //   component: ArrivedReturnOrigin,
-          //   meta: {
-          //     requiresAuth: true,
-          //     title: "ຕີກັບຮອດຕົ້ນທາງ",
-          //     description: "",
-          //   },
-          // },
           {
-            path: "returned", // ✅ Correct relative path
+            path: "returned",
             name: "success-returned",
             component: Returned,
             meta: {
               requiresAuth: true,
-              title: "ພັດສະດຸຕີກັບ",
+              title: "route.returnTitle",
               description: "",
             },
           },
@@ -352,7 +330,7 @@ export const userRoutes: RouteRecordRaw[] = [
         path: "detail/:trackingId",
         name: "parcel-detail",
         component: ParcelDetail,
-        meta: { requiresAuth: true, title: "ລາຍລະອຽດພັດສະດຸ", description: "" },
+        meta: { requiresAuth: true, title: "route.parcelDetailTitle", description: "" },
       },
     ],
   },
@@ -364,7 +342,7 @@ export const userRoutes: RouteRecordRaw[] = [
         path: "profile",
         name: "profile",
         component: Profile,
-        meta: { requiresAuth: true, title: "ຂໍ້ມູນທົ່ວໄປ", description: "" },
+        meta: { requiresAuth: true, title: "route.profileTitle", description: "" },
       },
     ],
   },
@@ -374,12 +352,12 @@ export const userRoutes: RouteRecordRaw[] = [
     component: DefaultLayout,
     children: [
       {
-        path: "", // Empty path
-        redirect: "/address/receiver", // ✅ Redirect to summary tab
+        path: "",
+        redirect: "/address/receiver",
       },
       {
         path: "",
-        component: AllAddress, // ✅ This will be the parent of the COD tabs
+        component: AllAddress,
         children: [
           {
             path: "sender",
@@ -387,7 +365,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: SenderAddress,
             meta: {
               requiresAuth: true,
-              title: "ທີ່ຢູ່ຜູ້ສົ່ງ",
+              title: "route.senderAddressTitle",
               description: "",
             },
           },
@@ -397,7 +375,7 @@ export const userRoutes: RouteRecordRaw[] = [
             component: ReceiverAddress,
             meta: {
               requiresAuth: true,
-              title: "ທີ່ຢູ່ຜູ້ຮັບ",
+              title: "route.receiverAddressTitle",
               description: "",
             },
           },
@@ -413,7 +391,7 @@ export const userRoutes: RouteRecordRaw[] = [
         path: "change-password",
         name: "change-password",
         component: ChangePasswordVue,
-        meta: { requiresAuth: true, title: "ປ່ຽນລະຫັດຜ່ານ", description: "" },
+        meta: { requiresAuth: true, title: "route.changePasswordTitle", description: "" },
       },
     ],
   },
@@ -425,7 +403,7 @@ export const userRoutes: RouteRecordRaw[] = [
         path: "branch",
         name: "search-branch",
         component: SearchBranch,
-        meta: { requiresAuth: true, title: "ຄົ້ນຫາຂໍ້ມູນສາຂາ", description: "" },
+        meta: { requiresAuth: true, title: "route.searchBranchTitle", description: "" },
       },
     ],
   },
@@ -437,7 +415,7 @@ export const userRoutes: RouteRecordRaw[] = [
         path: "parcel",
         name: "search-parcel",
         component:  ReportParcel,
-        meta: { requiresAuth: true, title: "ແຈ້ງເຄື່ອງເສຍຫາຍ", description: "" },
+        meta: { requiresAuth: true, title: "route.reportParcelTitle", description: "" },
       },
     ],
   },

@@ -22,10 +22,10 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "home",
                 component: Home,
-                meta: {title: "Home", description: "HAL Logistics" },
+                meta: {title: "common.brand", description: "common.brand" },
             },
         ],
-    }, 
+    },
     {
         path: "/parcel",
         component: NavbarOnlyLayout,
@@ -34,16 +34,16 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "parcel",
                 component: Parcel,
-                meta: {title: "Parcel", description: "ຕິດຕາມພັດສະດຸ" },
+                meta: {title: "route.parcelTrackingTitle", description: "route.parcelTrackingTitle" },
             },
             {
                 path: ":trackingNumber",
                 name: "parcelDetail",
                 component: ParcelDetail,
-                meta: {title: "Parcel", description: "ຕິດຕາມພັດສະດຸ" },
+                meta: {title: "route.parcelTrackingTitle", description: "route.parcelTrackingTitle" },
             },
         ],
-    }, 
+    },
         {
         path: "/register",
         component: AuthLayout,
@@ -52,10 +52,10 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "register",
                 component: Register,
-                meta: {title: "Register", description: "ສະໝັກສະມາຊິກ" },
+                meta: {title: "route.registerTitle", description: "route.registerTitle" },
             },
         ],
-    }, 
+    },
             {
         path: "/calculate-freight",
         component: NavbarOnlyLayout,
@@ -64,10 +64,10 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "calculate-freight",
                 component: CalCulateFreight,
-                meta: {title: "Calculate Freight", description: "ຄິດຄະແນນຄ່າຂົນສົ່ງ" },
+                meta: {title: "route.calculateFreightTitle", description: "route.calculateFreightTitle" },
             },
         ],
-    }, 
+    },
       {
         path: "/branch",
         component: NavbarOnlyLayout,
@@ -76,11 +76,11 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "branch",
                 component: Branch,
-                meta: {title: "Branch", description: "ຈຸດບໍລິການ" },
+                meta: {title: "route.branchTitle", description: "route.branchTitle" },
             },
         ],
-    }, 
-    
+    },
+
     {
         path: "/about-us",
         component: NavbarOnlyLayout,
@@ -89,10 +89,10 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "about-us",
                 component: AboutUs,
-                meta: {title: "About Us", description: "ກ່ຽວກັບພວກເຮົາ" },
+                meta: {title: "route.aboutUsTitle", description: "route.aboutUsTitle" },
             },
         ],
-    }, 
+    },
     {
         path: "/news",
         component: NavbarOnlyLayout,
@@ -101,24 +101,24 @@ export const clientRoutes: RouteRecordRaw[] = [
                 path: "",
                 name: "news",
                 component: NewsIndex,
-                meta: {title: "News and Promotion", description: "ຂ່າວສານ ແລະ ໂປຣໂມຊັນ" },
+                meta: {title: "route.newsPromotionTitle", description: "route.newsPromotionTitle" },
                 children: [
                     {
                 path: "list-news",
                 name: "list-news",
                 component: News,
-                meta: {title: "News and Promotion", description: "ຂ່າວສານ ແລະ ໂປຣໂມຊັນ" },
+                meta: {title: "route.newsPromotionTitle", description: "route.newsPromotionTitle" },
             },
             {
                 path: "promotion",
                 name: "promotion",
                 component: Promotion,
-                meta: {title: "News and Promotion", description: "ຂ່າວສານ ແລະ ໂປຣໂມຊັນ" },
+                meta: {title: "route.newsPromotionTitle", description: "route.newsPromotionTitle" },
             },
                 ]
             },
 
 
         ],
-    }, 
+    },
 ];

@@ -17,7 +17,7 @@
           <a-spin v-else size="large" />
         </p>
         <p class="ant-upload-text !p-3">
-          {{ importExcelStore.isImportLoading ? 'ກໍາລັງອັບໂຫຼດ...' : 'Click ອັບໂຫຼດໄຟລ Excel' }}
+          {{ importExcelStore.isImportLoading ? t('upload.uploading') : t('upload.clickToUpload') }}
         </p>
       </div>
       </a-upload>
@@ -37,9 +37,12 @@
 
 
 <script setup lang="ts">
+import {useI18n} from "vue-i18n";
 import {FileExcelOutlined} from "@ant-design/icons-vue";
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
 import {useRouter} from 'vue-router';
+
+const { t } = useI18n();
 const router = useRouter();
 
 

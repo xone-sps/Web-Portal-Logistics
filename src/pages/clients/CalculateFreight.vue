@@ -7,7 +7,7 @@
   <div class="lg:min-h-200 md:min-h-180 sm:min-h-180 lg:pt-28 md:pt-24 sm:pt-16 pt-20 flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl w-full space-y-8 bg-white rounded-lg py-8">
       <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">ຄິດໄລ່ຄ່າຂົນສົ່ງ</h2>
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">{{ t('freight.title') }}</h2>
       </div>
       
       <div class="px-6">
@@ -22,10 +22,10 @@
           <!-- Origin and Destination -->
           <div class="flex flex-col md:flex-row gap-3 md:items-center">
             <div class="flex-1">
-              <a-form-item label="ຕົ້ນທາງ" name="originBranchValue" class="mb-0">
-                <a-select 
-                  v-model:value="form.originBranchValue" 
-                  placeholder="ເລືອກຕົ້ນທາງ" 
+              <a-form-item :label="t('freight.origin')" name="originBranchValue" class="mb-0">
+                <a-select
+                  v-model:value="form.originBranchValue"
+                  :placeholder="t('freight.selectOrigin')"
                   show-search
                   :options="originBranches" 
                   :filter-option="filterOptionOriginBranch"
@@ -44,10 +44,10 @@
             </div>
             
             <div class="flex-1">
-              <a-form-item label="ປາຍທາງ" name="destinationBranchValue" class="mb-0">
-                <a-select 
-                  v-model:value="form.destinationBranchValue" 
-                  placeholder="ເລືອກປາຍທາງ" 
+              <a-form-item :label="t('freight.destination')" name="destinationBranchValue" class="mb-0">
+                <a-select
+                  v-model:value="form.destinationBranchValue"
+                  :placeholder="t('freight.selectDestination')"
                   show-search
                   :options="destinationBranches" 
                   :filter-option="filterOptionDestinationBranch"
@@ -58,10 +58,10 @@
           </div>
 
           <!-- Weight -->
-          <a-form-item label="ນ້ຳໜັກ (Kg)" name="weight">
-            <a-input 
-              v-model:value="form.weight" 
-              placeholder="ນ້ຳໜັກ"
+          <a-form-item :label="t('freight.weightLabel')" name="weight">
+            <a-input
+              v-model:value="form.weight"
+              :placeholder="t('freight.weightPlaceholder')"
               type="number"
               min="0"
               step="0.1"
@@ -70,30 +70,30 @@
           </a-form-item>
 
           <!-- Dimensions -->
-          <a-form-item label="ຂະໜາດ (Cm)">
+          <a-form-item :label="t('freight.sizeLabel')">
             <div class="grid grid-cols-3 gap-2">
               <a-form-item name="length" :wrapper-col="{ span: 24 }" class="mb-0">
-                <a-input 
-                  v-model:value="form.length" 
-                  placeholder="ຄວາມຍາວ"
+                <a-input
+                  v-model:value="form.length"
+                  :placeholder="t('freight.length')"
                   type="number"
                   min="0"
                   step="0.1"
                 />
               </a-form-item>
               <a-form-item name="width" :wrapper-col="{ span: 24 }" class="mb-0">
-                <a-input 
-                  v-model:value="form.width" 
-                  placeholder="ຄວາມກວ້າງ"
+                <a-input
+                  v-model:value="form.width"
+                  :placeholder="t('freight.width')"
                   type="number"
                   min="0"
                   step="0.1"
                 />
               </a-form-item>
               <a-form-item name="height" :wrapper-col="{ span: 24 }" class="mb-0">
-                <a-input 
-                  v-model:value="form.height" 
-                  placeholder="ຄວາມສູງ"
+                <a-input
+                  v-model:value="form.height"
+                  :placeholder="t('freight.height')"
                   type="number"
                   min="0"
                   step="0.1"
@@ -110,7 +110,7 @@
               class="w-full !bg-red-500 hover:!bg-red-600 h-12 font-semibold text-lg"
               :loading="loading"
             >
-              ຄໍານວນຄ່າຂົນສົ່ງ
+              {{ t('freight.calculate') }}
             </a-button>
           </a-form-item>
         </a-form>
@@ -124,17 +124,17 @@
               <img :src="ParcelBoxIcon" alt="Parcel Box" class="w-full h-full text-white" />
             </div>
             <div>
-              <p class="text-gray-600 text-sm mb-1">ຄາດຄະເນຄ່າຂົນສົ່ງ</p>
+              <p class="text-gray-600 text-sm mb-1">{{ t('freight.estimated') }}</p>
               <p class="text-red-500 text-2xl font-bold">
-                {{ formatCurrency(freightResult?.freight || 0) }} ກິບ
+                {{ formatCurrency(freightResult?.freight || 0) }} {{ t('cod.kip') }}
               </p>
             </div>
           </div>
-          <a-button 
-            @click="resetForm" 
+          <a-button
+            @click="resetForm"
             class="!bg-gray-100 hover:!bg-gray-200 !text-gray-700"
           >
-            ຄິດໄລ່ໃໝ່
+            {{ t('freight.recalculate') }}
           </a-button>
         </div>
       </div>
@@ -143,13 +143,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { ArrowRightOutlined, ArrowDownOutlined } from "@ant-design/icons-vue";
 import { Form, message } from 'ant-design-vue';
 import { api } from '@/plugins/axios';
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 import ParcelBoxIcon from '@/assets/icons/parcel_box.png';
 import Breadcrumb from "@/components/breadcrumb.vue";
+
+const { t } = useI18n();
 
 // SEO Configuration for Calculate Freight page
 useSeo(pageSeoConfig.calculateFreight);
@@ -170,16 +173,16 @@ const resetForm = () => {
   freightResult.value = null;
 };
 
-// Form validation rules
-const rules = ref({
-  originBranchValue: [{ required: true, message: "ກະລຸນາເລືອກຕົ້ນທາງ", trigger: "change" }],
-  destinationBranchValue: [{ required: true, message: "ກະລຸນາເລືອກປາຍທາງ", trigger: "change" }],
+// Form validation rules — computed so messages react to locale switches
+const rules = computed(() => ({
+  originBranchValue: [{ required: true, message: t('freight.pleaseSelectOrigin'), trigger: "change" }],
+  destinationBranchValue: [{ required: true, message: t('freight.pleaseSelectDestination'), trigger: "change" }],
   weight: [
-    { required: true, message: "ກະລຸນາປ້ອນນ້ຳໜັກ", trigger: "blur" },
-    { 
+    { required: true, message: t('freight.pleaseEnterWeight'), trigger: "blur" },
+    {
       validator: (_rule: any, value: string) => {
         if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
-          return Promise.reject(new Error("ນ້ຳໜັກຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
+          return Promise.reject(new Error(t('freight.weightMustBePositive')));
         }
         return Promise.resolve();
       },
@@ -187,11 +190,11 @@ const rules = ref({
     }
   ],
   length: [
-    { required: true, message: "ກະລຸນາປ້ອນຄວາມຍາວ", trigger: "blur" },
-    { 
+    { required: true, message: t('freight.pleaseEnterLength'), trigger: "blur" },
+    {
       validator: (_rule: any, value: string) => {
         if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
-          return Promise.reject(new Error("ຄວາມຍາວຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
+          return Promise.reject(new Error(t('freight.lengthMustBePositive')));
         }
         return Promise.resolve();
       },
@@ -199,11 +202,11 @@ const rules = ref({
     }
   ],
   width: [
-    { required: true, message: "ກະລຸນາປ້ອນຄວາມກວ້າງ", trigger: "blur" },
-    { 
+    { required: true, message: t('freight.pleaseEnterWidth'), trigger: "blur" },
+    {
       validator: (_rule: any, value: string) => {
         if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
-          return Promise.reject(new Error("ຄວາມກວ້າງຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
+          return Promise.reject(new Error(t('freight.widthMustBePositive')));
         }
         return Promise.resolve();
       },
@@ -211,18 +214,18 @@ const rules = ref({
     }
   ],
   height: [
-    { required: true, message: "ກະລຸນາປ້ອນຄວາມສູງ", trigger: "blur" },
-    { 
+    { required: true, message: t('freight.pleaseEnterHeight'), trigger: "blur" },
+    {
       validator: (_rule: any, value: string) => {
         if (value && (isNaN(Number(value)) || Number(value) <= 0)) {
-          return Promise.reject(new Error("ຄວາມສູງຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0"));
+          return Promise.reject(new Error(t('freight.heightMustBePositive')));
         }
         return Promise.resolve();
       },
       trigger: "blur"
     }
   ],
-});
+}));
 
 // Screen size detection
 const isDesktop = ref(false);
@@ -283,12 +286,12 @@ const calculateFreight = async (values: any) => {
       freightResult.value = freightData;
       showResult.value = true;
     } else {
-      message.error('ບໍ່ສາມາດຄິດໄລ່ຄ່າຂົນສົ່ງໄດ້');
+      message.error(t('freight.cannotCalculate'));
     }
     
   } catch (error: any) {
     // Show error message to user
-    const errorMessage = error.response?.data?.message || 'ເກີດຂໍ້ຜິດພາດໃນການຄິດໄລ່ຄ່າຂົນສົ່ງ';
+    const errorMessage = error.response?.data?.message || t('freight.calculateError');
     message.error(errorMessage);
   } finally {
     loading.value = false;

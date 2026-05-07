@@ -50,17 +50,21 @@ import logo from "@/assets/images/logo_hal.png";
 import { useTracking } from "@/composables/useTracking";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const trackingNumber = ref("");
 
 // Use the tracking composable
 const { loading, fetchTracking } = useTracking();
 const route = useRoute();
 const userStore = useUserStore();
-// Dynamically update the title from meta
-const pageTitle = computed(() => route.meta.title || "HAL Logistics");
-// Get page description from meta
-const pageDescription = computed(() => route.meta.description || "");
+
+// Resolve a meta value as either an i18n key or a literal fallback.
+const resolveMeta = (raw: unknown): string => {
+  if (typeof raw !== "string" || !raw) return "";
+  return te(raw) ? t(raw) : raw;
+};
+const pageTitle = computed(() => resolveMeta(route.meta.title) || "HAL Logistics");
+const pageDescription = computed(() => resolveMeta(route.meta.description));
 const Logout = () =>{
   userStore.logout();
   router.push({

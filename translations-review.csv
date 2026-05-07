@@ -1,315 +1,447 @@
-﻿Key,Lao (source),English,English (corrected),Chinese,Chinese (corrected);Changed
-common.brand,HAL Logistics,HAL Logistics,,HAL Logistics,;common.brand,HAL Logistics,HAL Logistics,,HAL Logistics,
-common.brandTagline,ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ,Hung Aloun Express,,红阿伦快递,;common.brandTagline,ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ,Houng Ah Loun Logistics,,Houng Ah Loun Logistics,
-"common.searchPlaceholder,""ຄົ້ນຫາເລກພັດສະດຸ, ເບີໂທ"",Search tracking number or phone,,搜索运单号或电话,";
-common.success,ສຳເລັດ!,Success!,,成功！,;
-common.error,ຜິດພາດ!,Error!,,错误！,;
-common.checkInfo,ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ,Please check your information.,,请检查您的信息。,;
-common.saveSuccess,ຂໍ້ມູນຂອງທ່ານຖືກບັນທຶກສຳເລັດ,Your information was saved successfully.,,您的信息已保存成功。,;
-common.save,ບັນທຶກ,Save,,保存,;
-common.edit,ແກ້ໄຂ,Edit,,编辑,;
-common.cancel,ຍົກເລີກ,Cancel,,取消,;
-common.delete,ລຶບ,Delete,,删除,;
-common.yes,ແມ່ນ,Yes,,是,;
-common.no,ບໍ່,No,,否,;
-common.confirmDelete,ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບ?,Are you sure you want to delete?,,您确定要删除吗？,;
-common.actions,ຈັດການຂໍ້ມູນ,Actions,,操作,;
-common.sequence,ລໍາດັບ,No.,,序号,;
-common.name,ຊື່,Name,,姓名,;
-common.phone,ເບີໂທ,Phone,,电话,;
-common.address,ທີ່ຢູ່,Address,,地址,;
-common.search,ຄົ້ນຫາ,Search,,搜索,;
-nav.services,ບໍລິການ,Services,,服务,;
-nav.tracking,ຕິດຕາມພັດສະດຸ,Tracking,,包裹追踪,;
-nav.promotion,ໂປຣໂມຊັນ ແລະ ຂ່າວສານ,Promotions & News,,促销与新闻,;
-nav.about,ກ່ຽວກັບພວກເຮົາ,About Us,,关于我们,;
-auth.login,ເຂົ້າສູ່ລະບົບ,Login,,登录,;
-auth.register,ລົງທະບຽນ,Register,,注册,;
-auth.logout,ອອກຈາກລະບົບ,Logout,,退出登录,;
-auth.phoneLabel,ເບີໂທລະສັບ,Phone number,,电话号码,;
-auth.phonePlaceholder,ປ້ອນເບີໂທລະສັບ ບໍ່ໃສ່(020),Enter phone number (without 020),,输入电话号码（不含 020）,;
-auth.passwordLabel,ລະຫັດຜ່ານ,Password,,密码,;
-auth.passwordPlaceholder,ປ້ອນລະຫັດ,Enter password,,输入密码,;
-auth.loginSuccess,ເຂົ້າສູ່ລະບົບສຳເລັດ,Login successful,,登录成功,;
-auth.changePasswordTitle,ປ່ຽນລະຫັດຜ່ານ,Change password,,修改密码,;
-auth.oldPasswordLabel,ປ້ອນລະຫັດເກົ່າ,Current password,,当前密码,;
-auth.oldPasswordPlaceholder,ປ້ອນລະຫັດເກົ່າ,Enter current password,,输入当前密码,;
-auth.newPasswordLabel,ລະຫັດຜ່ານໃໝ່,New password,,新密码,;
-auth.newPasswordPlaceholder,ລະຫັດຜ່ານໃໝ່,Enter new password,,输入新密码,;
-auth.confirmPasswordLabel,ຢືນຢັນລະຫັດຜ່ານ,Confirm password,,确认密码,;
-auth.confirmPasswordPlaceholder,ຢືນຢັນລະຫັດຜ່ານ,Confirm new password,,确认新密码,;
-modal.unavailableTitle,ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ,Sorry for the inconvenience,,给您带来的不便我们深表歉意,;
-modal.unavailableMessage,ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ກາລຸນາລົງທະບຽນຜ່ານແອັບມືຖື,This service is not yet available. Please register through the mobile app.,,此服务目前尚未开放，请通过手机应用注册。,;
-sidebar.tagline,ຮັບສົ່ງສິນຄ້າ ທົ່ວປະເທດ,Nationwide delivery,,全国配送,;
-sidebar.selfDeposit,ຝາກເຄື່ອງເອງ,Self drop-off,,自助寄件,;
-sidebar.menu,ເມນູ,Menu,,菜单,;
-sidebar.dashboard,ແດຊບອດ,Dashboard,,仪表板,;
-sidebar.cod,ລາຍການ COD,COD list,,COD 列表,;
-sidebar.searchBranch,ຄົ້ນຫາຂໍ້ມູນສາຂາ,Search branch,,搜索分行,;
-sidebar.billList,ລາຍການສ້າງບິນ,Bills,,账单列表,;
-sidebar.tracking,ຕິດຕາມພັດສະດຸ,Tracking,,包裹追踪,;
-sidebar.inbound,ພັດສະດຸເຂົ້າ,Inbound parcels,,入库包裹,;
-sidebar.outbound,ພັດສະດຸອອກ,Outbound parcels,,出库包裹,;
-sidebar.returns,ພັດສະດຸຕີກັບ,Returned parcels,,退回包裹,;
-sidebar.reportDamage,ແຈ້ງເຄື່ອງເສຍຫາຍ,Report damage,,报告损坏,;
-sidebar.account,ຂໍ້ມູນສ່ວນຕົວ,Account,,个人信息,;
-sidebar.profile,ຂໍ້ມູນທົ່ວໄປ,Profile,,基本信息,;
-sidebar.address,ທີ່ຢູ່,Address,,地址,;
-sidebar.changePassword,ປ່ຽນລະຫັດຜ່ານ,Change password,,修改密码,;
-language.label,ພາສາ,Language,,语言,;
-language.lo,ລາວ,ລາວ,,ລາວ,;
-language.en,English,English,,English,;
-language.zh,中文,中文,,中文,;
-profile.title,ຂໍ້ມູນໂປຣໄຟລ໌,Profile,,个人资料,;
-profile.addressTitle,ທີ່ຢູ່,Address,,地址,;
-profile.idLabel,ລະຫັດ,ID,,编号,;
-profile.phoneLabel,ເບີໂທ,Phone,,电话,;
-profile.firstName,ຊື່,First name,,名字,;
-profile.firstNamePlaceholder,ປ້ອນຊື່,Enter first name,,请输入名字,;
-profile.lastName,ນາມສະກຸນ,Last name,,姓氏,;
-profile.lastNamePlaceholder,ປ້ອນນາມສະກຸນ,Enter last name,,请输入姓氏,;
-profile.dob,ວັນເດືອນປີເກີດ,Date of birth,,出生日期,;
-profile.dobPlaceholder,ເລືອກວັນເດືອນປີເກີດ,Select date of birth,,选择出生日期,;
-profile.gender,ເລືອກເພດ,Gender,,性别,;
-profile.male,ຊາຍ,Male,,男,;
-profile.female,ຍິງ,Female,,女,;
-profile.province,ແຂວງ,Province,,省,;
-profile.provincePlaceholder,ເລືອກແຂວງ,Select province,,选择省,;
-profile.district,ເມືອງ,District,,县/区,;
-profile.districtPlaceholder,ເລືອກເມືອງ,Select district,,选择县/区,;
-profile.village,ບ້ານ,Village,,村,;
-profile.villagePlaceholder,ເລືອກບ້ານ,Select village,,选择村,;
-address.senderTab,ທີ່ຢູ່ຜູ້ສົ່ງ,Sender address,,发件人地址,;
-address.receiverTab,ທີ່ຢູ່ຜູ້ຮັບ,Receiver address,,收件人地址,;
-address.showItems,ສະແດງ ລາຍການ,Showing items,,显示项目,;
-address.showItemsCount,ສະແດງ ລາຍການ {count} ລາຍການ,Showing {count} items,,显示 {count} 项,;
-address.addSenderTitle,ເພີ່ມທີ່ຢູ່ຜູ້ສົ່ງ,Add sender address,,添加发件人地址,;
-address.addReceiverTitle,ເພີ່ມທີ່ຢູ່ຜູ້ຮັບ,Add receiver address,,添加收件人地址,;
-address.editReceiverTitle,ແກ້ໄຂທີ່ຢູ່ຜູ້ຮັບ,Edit receiver address,,编辑收件人地址,;
-address.searchReceiver,ຄົ້ນຫາຜູ້ຮັບ...,Search receiver...,,搜索收件人...,;
-address.deliveryBranch,ສາຂາຈັດສົ່ງ,Delivery branch,,配送分行,;
-dashboard.statisticsSummary,ສະຖິຕິພາບລວມ,Statistics summary,,数据总览,;
-dashboard.monthBtn,1 ເດືອນ,1 month,,1 个月,;
-dashboard.weekBtn,7 ມື້,7 days,,7 天,;
-dashboard.latestBtn,ລ່າສຸດ,Latest,,最新,;
-dashboard.statShipping,ກຳລັງຈັດສົ່ງ,Shipping,,运送中,;
-dashboard.statArrivedDest,ຮອດສາຂາປາຍທາງ,Arrived at destination,,已到达目的地,;
-dashboard.statArrivedOrigin,ຮອດຕົ້ນທາງ,Arrived at origin,,已到达起点,;
-dashboard.statDelivered,ຈັດສົ່ງສຳເລັດ,Delivered,,已送达,;
-dashboard.statReturnedSuccess,ຕີກັບສໍາເລັດ,Returned,,已退回,;
-dashboard.codSummaryTitle,ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ,COD collection summary,,代收货款汇总,;
-dashboard.codPendingConfirmation,ມູນຄ່າສິນຄ້າລໍຖ້າຢືນຢັນການໂອນ,Goods awaiting transfer confirmation,,待确认转账金额,;
-dashboard.codPendingTransfer,ລໍຖ້າການໂອນ,Pending transfer,,等待转账,;
-dashboard.codTransferred,ໂອນສຳເລັດ,Transferred,,转账完成,;
-dashboard.invoices,ໃບຮຽກເກັບເງິນ,invoices,,账单,;
-cod.summaryTab,ສະຫຼຸບຍອດ COD,COD summary,,COD 汇总,;
-cod.pendingTab,ລໍຖ້າການໂອນ,Pending transfer,,等待转账,;
-cod.completedTab,ໂອນສຳເລັດ,Transferred,,转账完成,;
-cod.startDate,ມື້ເລີ່ມຕົ້ນ,Start date,,开始日期,;
-cod.endDate,ມື້ສິ້ນສຸດ,End date,,结束日期,;
-cod.clearSearch,ລົບການຄົ້ນຫາ,Clear search,,清除搜索,;
-cod.searchInvoice,ຄົ້ນຫາເລກບິນ,Search invoice,,搜索账单号,;
-cod.searchTrackingNumber,ຄົ້ນຫາເລກພັດສະດຸ,Search tracking number,,搜索运单号,;
-cod.parcelList,ລາຍການພັດສະດຸ,Parcels,,包裹列表,;
-cod.parcelDetail,ລາຍລະອຽດພັດສະດຸ,Parcel details,,包裹详情,;
-cod.confirmReceive,ຢືນຢັນຮັບຍອດ COD,Confirm COD receipt,,确认收款,;
-cod.totalCodAmount,ຍອດ COD ທັງໝົດ,Total COD amount,,COD 总额,;
-cod.netTotal,ຍອດລວມສຸດທິ,Net total,,实收总额,;
-cod.receiveOnDate,ຈະໄດ້ຮັບເງິນໃນວັນທີ,Receive payment on,,收款日期,;
-cod.codFee,ຄ່າທໍານຽມ COD,COD service fee,,COD 手续费,;
-cod.transferFee,ຄ່າທໍານຽມໂອນ,Transfer fee,,转账手续费,;
-cod.items,ລາຍການ,items,,项,;
-cod.kip,ກີບ,Kip,,基普,;
-cod.listLabel,ລາຍການ,Items,,项目,;
-cod.columnInvoice,ເລກບິນ,Invoice,,账单号,;
-cod.columnTransferInvoice,ເລກບິນໂອນ,Transfer invoice,,转账单号,;
-cod.columnCodCount,ຈໍານວນລາຍການ COD,COD items,,COD 项数,;
-cod.columnNetAmount,ຍອດສຸດທິ,Net amount,,实收金额,;
-cod.columnCodAmount,ຍອດ COD,COD amount,,COD 金额,;
-cod.columnCodFee,ບໍລິການ COD,COD service,,COD 服务费,;
-cod.columnTransferFeeAlt,ທໍານຽມການໂອນ,Transfer fee,,转账手续费,;
-cod.columnTransferFee,ທໍານຽມໂອນ,Transfer fee,,转账手续费,;
-cod.columnReceiveDate,ວັນທີຈະໄດ້ຮັບເງິນ,Receive date,,收款日期,;
-cod.columnPaidDate,ວັນທີຊໍາລະ,Payment date,,付款日期,;
-cod.columnDetails,ລາຍລະອຽດ,Details,,详情,;
-cod.columnShipmentNumber,ເລກພັດສະດຸ,Tracking number,,运单号,;
-cod.columnParcelType,ປະເພດພັດສະດຸ,Parcel type,,包裹类型,;
-cod.columnDestinationBranch,ສາຂາປາຍທາງ,Destination branch,,目的地分行,;
-cod.columnSender,ຜູ້ຝາກ,Sender,,寄件人,;
-cod.columnShipmentDate,ວັນທີສົ່ງບິນ,Shipment date,,发货日期,;
-cod.columnViewBill,ເບິ່ງບິນ,View invoice,,查看账单,;
-parcel.shippingTab,ກໍາລັງຈັດສົ່ງ,Shipping,,运送中,;
-parcel.arrivedDestTab,ຮອດສາຂາປາຍທາງ,Arrived at destination,,已到达目的地,;
-parcel.deliveredTab,ຈັດສົ່ງສໍາເລັດ,Delivered,,已送达,;
-parcel.returnTab,ຕີກັບ,Returns,,退回,;
-parcel.returnSuccessTab,ພັດສະດຸຕີກັບສໍາເລັດ,Returned successfully,,退货成功,;
-parcel.invoicePlaceholder,ປ້ອນເລກບິນ,Enter invoice number,,输入账单号,;
-parcel.dataIncomplete,ຂໍ້ມູນບໍ່ຄົບຖ້ວນ,Incomplete data,,信息不完整,;
-parcel.trackingNotFound,ບໍ່ພົບເລກພັດສະດຸ,Tracking number not found,,未找到运单号,;
-parcel.columnFreight,ຄ່າຂົນສົ່ງ,Freight,,运费,;
-parcel.columnSourceBranch,ສາຂາຕົ້ນທາງ,Origin branch,,起始分行,;
-parcel.columnVendorTracking,ເລກບິນຈາກລະບົບລູກຄ້າ,Vendor tracking #,,客户系统单号,;
-parcel.columnReceiver,ຜູ້ຮັບ,Receiver,,收件人,;
-parcel.columnCreatedDate,ມື້ສ້າງບິນ,Created date,,创建日期,;
-parcel.columnArrivedDate,ຮອດປາຍທາງ,Arrived,,到达,;
-parcel.today,ມື້ນີ້,today,,今天,;
-parcel.daysUnit,ມື້,days,,天,;
-parcel.returnList,ລາຍການບິນຕີກັບ,Return bills,,退回账单列表,;
-parcel.hotline,ໂນ້ຍາດ່ວນ,Hotline,,热线,;
-parcel.sender,ຜູ້ສົ່ງ,Sender,,寄件人,;
-parcel.weight,ນ້ຳໜັກ,Weight,,重量,;
-parcel.quantity,ຈຳນວນ,Quantity,,数量,;
-parcel.size,ຂະໜາດ,Size,,尺寸,;
-parcel.amountToPay,ຍອດທີ່ຕ້ອງຈ່າຍ,Total to pay,,应付总额,;
-parcel.parcelMovement,ການເຄື່ອນໄຫວຂອງພັດສະດຸ,Parcel movement,,包裹追踪,;
-selfDelivery.senderInfo,ຂໍ້ມູນຜູ້ຝາກ,Sender info,,寄件人信息,;
-selfDelivery.receiverInfo,ຂໍ້ມູນຜູ້ຮັບ,Receiver info,,收件人信息,;
-selfDelivery.receiverAddress,ທີ່ຢູ່ຜູ້ຮັບ,Receiver address,,收件人地址,;
-selfDelivery.saveReceiverInfo,ບັນທຶກຂໍ້ມູນຜູ້ຮັບ,Save receiver info,,保存收件人信息,;
-selfDelivery.parcelInfo,ຂໍ້ມູນພັດສະດຸ,Parcel info,,包裹信息,;
-selfDelivery.parcelType,ປະເພດພັດສະດຸ,Parcel type,,包裹类型,;
-selfDelivery.parcelGeneral,ພັດສະດຸທົ່ວໄປ,General parcel,,普通包裹,;
-selfDelivery.parcelDocument,ເອກະສານ,Document,,文件,;
-selfDelivery.optionalServices,ບໍລິການເສີມ,Optional services,,增值服务,;
-selfDelivery.cdc,CDC,CDC,,CDC,;
-selfDelivery.codFee,ເກັບຄ່າຂົນສົ່ງປາຍທາງ,Collect freight on delivery,,到付运费,;
-selfDelivery.codFull,ມູນຄ່າສິນຄ້າປາຍທາງ,COD (Cash on Delivery),,货到付款 (COD),;
-selfDelivery.insurance,ປະກັນໄພ,Insurance,,保险,;
-selfDelivery.insuranceDesc,ຄຸ້ມຄອງພັດສະດຸຂອງທ່ານ,Protect your parcel,,保护您的包裹,;
-selfDelivery.documentType,ປະເພດເອກະສານ,Document type,,文件类型,;
-selfDelivery.productPrice,ລາຄາສິນຄ້າ,Product price,,商品价格,;
-selfDelivery.sourceBranch,ສາຂາຕົ້ນທາງ,Origin branch,,起始分行,;
-selfDelivery.sourceBranchPlaceholder,ເລືອກສາຂາຕົ້ນທາງ,Select origin branch,,选择起始分行,;
-selfDelivery.destBranch,ສາຂາປາຍທາງ,Destination branch,,目的地分行,;
-selfDelivery.destBranchPlaceholder,ເລືອກສາຂາປາຍທາງ,Select destination branch,,选择目的地分行,;
-selfDelivery.parcelTypePlaceholder,ເລືອກປະເພດພັດສະດຸ,Select parcel type,,选择包裹类型,;
-selfDelivery.dimensions,ກວ້າງ + ສູງ + ຍາວ,Width + Height + Length,,宽 + 高 + 长,;
-selfDelivery.weightKg,ນໍ້າໜັກ (kg),Weight (kg),,重量 (kg),;
-selfDelivery.saveData,ບັນທຶກຂໍ້ມູນ,Save data,,保存信息,;
-selfDelivery.createBill,ສ້າງບິນ,Create bill,,创建账单,;
-selfDelivery.note,ໝາຍເຫດ:,Note:,,注意：,;
-selfDelivery.feeNotice,ຄ່າບໍລິການແມ່ນຕ້ອງອ້າງອີງຕາມການຄິດໄລ່ຕົວຈິງຂອງພະນັກງານຮຸ່ງອາລຸນ,Service fees are subject to verification by HAL staff at drop-off.,,服务费需以红阿伦员工实际计算为准。,;
-selfDelivery.createBillTitle,ສ້າງບິນຂົນສົ່ງລ່ວງໜ້າ,Pre-create shipping bill,,预创建运单,;
-selfDelivery.sendingTo,ຝາກເຄື່ອງໄປ,Sending to,,寄往,;
-selfDelivery.shippingFee,ຄ່າຂົນສົ່ງ,Shipping fee,,运费,;
-selfDelivery.shippingFeeColon,ຄ່າຂົນສົ່ງ:,Shipping fee:,,运费：,;
-selfDelivery.deliveryWindow,ທ່ານຈະໄດ້ຮັບເຄື່ອງພາຍໃນ,Estimated delivery within,,预计送达时间,;
-selfDelivery.deliveryDays,2-5 ວັນ,2-5 days,,2-5 天,;
-selfDelivery.confirmCreateBill,ຢືນຢັນສ້າງບິນ,Confirm create bill,,确认创建,;
-selfDelivery.foundData,ພົບຂໍ້ມູນ!,Data found!,,已找到信息！,;
-selfDelivery.autoFilled,ໄດ້ເຕີມຂໍ້ມູນຜູ້ຮັບແລະບໍລິການທີ່ໃຊ້ຄັ້ງລ່າສຸດແລ້ວ,Auto-filled with the most recent receiver and service info,,已自动填入最近使用的收件人和服务信息,;
-selfDelivery.receiverSelected,ໄດ້ເລືອກຂໍ້ມູນຜູ້ຮັບແລ້ວ,Receiver info selected,,已选择收件人信息,;
-selfDelivery.createOne,ສ້າງບິນ,Create bill,,创建账单,;
-selfDelivery.createBulk,ສ້າງບິນຫຼາຍບິນ (ອັບໂຫຼດໄຟລ),Create multiple bills (file upload),,批量创建账单（上传文件）,;
-selfDelivery.uploadSuccess,ອັບໂຫຼດສໍາເລັດ,Upload successful,,上传成功,;
-selfDelivery.importParcel,ນໍາເຂົ້າພັດສະດຸ,Import parcels,,导入包裹,;
-selfDelivery.parcelTypeFilter,ປະເພດສິນຄ້າ,Parcel type,,包裹类型,;
-selfDelivery.allTypes,ທັງໝົດ,All,,全部,;
-selfDelivery.codType,ເກັບຄ່າສິນຄ້າປາຍທາງ (COD),Cash on Delivery (COD),,货到付款 (COD),;
-selfDelivery.deleteData,ລຶບຂໍ້ມູນ,Delete,,删除,;
-selfDelivery.printBill,ພິມບິນ,Print bill,,打印账单,;
-selfDelivery.saveBill,ບັນທຶກບິນ,Save bill,,保存账单,;
-selfDelivery.select,ເລືອກ,Select,,选择,;
-selfDelivery.billPrePrepared,ບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ,Pre-prepared bills,,预创建账单,;
-selfDelivery.confirmDeleteBill,ທ່ານຕ້ອງການລຶບຂໍ້ມູນບິນບໍ່,Delete this bill?,,确定删除此账单？,;
-selfDelivery.editParcelItem,ແກ້ໄຂລາຍການພັດສະດຸ,Edit parcel,,编辑包裹,;
-selfDelivery.fetchFailed,ບໍ່ສາມາດດຶງຂໍ້ມູນໄດ້,Failed to load data,,无法获取数据,;
-selfDelivery.billLabel,ບິນ,Bill,,账单,;
-selfDelivery.createSuccess,ສ້າງສຳເລັດ!,Created successfully!,,创建成功！,;
-selfDelivery.haveAccount,ທ່ານທີ່ມີບັນຊີ,You have an account,,您已有账号,;
-selfDelivery.excelTemplate,ຟອມສ້າງຂໍ້ມູນ,Excel template,,Excel 模板,;
-selfDelivery.stepUpload,ອັບໂຫຼດໄຟ,Upload file,,上传文件,;
-selfDelivery.stepReview,ກວດສອບຂໍ້ມູນ,Review data,,核对数据,;
-selfDelivery.stepDone,ສໍາເລັດ,Done,,完成,;
-selfDelivery.downloadSuccess,ດາວໂຫຼດສຳເລັດ,Download successful,,下载成功,;
-selfDelivery.templateDownloadError,ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template,Error downloading template,,下载模板时出错,;
-selfDelivery.saved,ບັນທຶກໄວ້,Saved,,已保存,;
-selfDelivery.editInfo,ແກ້ໄຂຂໍ້ມູນ,Edit info,,编辑信息,;
-selfDelivery.receiverName,ຊື່ຜູ້ຮັບ,Receiver name,,收件人姓名,;
-selfDelivery.selectDocumentType,ເລືອກປະເພດເອກະສານ,Select document type,,选择文件类型,;
-selfDelivery.printSection,ປິ້ນ,Print,,打印,;
-selfDelivery.printStickerBill,ປິ້ນໃບບິນຕິດ,Print bill sticker,,打印贴纸账单,;
-selfDelivery.clearData,ເຄຍຂໍ້ມູນ,Clear data,,清空数据,;
-selfDelivery.billCreated,ສ້າງບິນສຳເລັດ!,Bill created!,,账单创建成功！,;
-selfDelivery.billCreatedDesc,ບິນ {number} ສ້າງສຳເລັດ!,Bill {number} created successfully!,,账单 {number} 创建成功！,;
-selfDelivery.deleteSuccess,ລຶບລາຍການສຳເລັດ,Items deleted successfully,,删除成功,;
-selfDelivery.searchByPhone,ຄົ້ນຫາດ້ວຍເບີໂທ,Search by phone,,按电话搜索,;
-selfDelivery.searchByBranch,ຄົ້ນຫາດ້ວຍຊື່ສາຂາ,Search by branch,,按分行搜索,;
-selfDelivery.itemsSelected,{count} ລາຍການຖືກເລືອກ,{count} items selected,,已选择 {count} 项,;
-selfDelivery.deleteSelected,ລຶບທີ່ເລືອກ,Delete selected,,删除所选,;
-selfDelivery.deselectAll,ຍົກເລີກການເລືອກ,Deselect all,,取消选择,;
-selfDelivery.selectPlaceholder,ເລືອກ,Select,,选择,;
-selfDelivery.selectCategory,ເລືອກຫມວດຫມູ່,Select category,,选择分类,;
-selfDelivery.confirmFinal,ກວດສອບຂັ້ນສຸດທ້າຍ,Final review,,最终审核,;
-selfDelivery.saveDataLabel,ບັນທຶກຂໍ້ມູນ,Save data,,保存数据,;
-selfDelivery.none,ບໍ່ມີ,None,,无,;
-selfDelivery.remark,ໝາຍເຫດ,Remark,,备注,;
-selfDelivery.command,ຄໍາສັ່ງ,Action,,操作,;
-selfDelivery.add,ເພີມ,Add,,新增,;
-selfDelivery.addParcelItem,ເພີ່ມລາຍການພັດສະດຸ,Add parcel item,,新增包裹,;
-selfDelivery.addItem,ເພີມລາຍການ,Add item,,新增项目,;
-selfDelivery.multipleParcels,ຝາກຫຼາຍພັດສະດຸ,Multiple parcels,,批量寄件,;
-selfDelivery.showItemsLabel,ສະແດງ {count} ລາຍການ,Showing {count} items,,显示 {count} 项,;
-report.title,ລາຍງານບັນຫາພັດສະດຸ,Report parcel issue,,包裹问题报告,;
-report.statusLabel,ສະຖານະ,Status,,状态,;
-report.statusAll,ທັງໝົດ,All,,全部,;
-report.statusPending,ລໍຖ້າດຳເນີນການ,Pending,,待处理,;
-report.statusResolved,ແກ້ໄຂແລ້ວ,Resolved,,已解决,;
-report.showItems,ສະແດງ ລາຍການ,Showing items,,显示项目,;
-"report.searchPlaceholder,""ຄົ້ນຫາເລກບິນ, ຊື່ລູກຄ້າ..."",""Search invoice, customer name..."",,搜索账单号、客户姓名...,";
-report.columnIssueType,ປະເພດບັນຫາ,Issue type,,问题类型,;
-report.columnCustomerName,ຊື່ລູກຄ້າ,Customer name,,客户姓名,;
-report.columnAmount,ຈຳນວນເງິນ,Amount,,金额,;
-report.columnDate,ວັນທີ,Date,,日期,;
-report.columnDescription,ລາຍລະອຽດ,Description,,描述,;
-report.columnAction,ຈັດການ,Action,,操作,;
-report.invoiceLabel,ເລກບິນ,Invoice number,,账单号,;
-report.invoicePlaceholder,ກະລຸນາປ້ອນເລກບິນ,Please enter invoice number,,请输入账单号,;
-report.issueTypeLabel,ປະເພດບັນຫາ,Issue type,,问题类型,;
-report.issueTypePlaceholder,ເລືອກປະເພດບັນຫາ,Select issue type,,选择问题类型,;
-report.contactPhoneLabel,ເບີໂທຕິດຕໍ່,Contact phone,,联系电话,;
-report.contactPhonePlaceholder,ກະລຸນາປ້ອນເບີໂທຕິດຕໍ່,Please enter contact phone,,请输入联系电话,;
-report.descriptionLabel,ລາຍລະອຽດບັນຫາ,Issue description,,问题描述,;
-report.descriptionRequired,ກະລຸນາປ້ອນລາຍລະອຽດບັນຫາ,Please enter issue description,,请输入问题描述,;
-report.descriptionPlaceholder,ອະທິບາຍລາຍລະອຽດບັນຫາ,Describe the issue,,描述问题详情,;
-report.imageLabel,ຮູບພາບ,Images,,图片,;
-report.uploadImage,ອັບໂຫຼດຮູບ,Upload images,,上传图片,;
-report.submit,ສົ່ງລາຍງານ,Submit report,,提交报告,;
-report.basicInfo,ຂໍ້ມູນພື້ນຖານ,Basic info,,基本信息,;
-report.customerName,ຊື່,Name,,姓名,;
-report.amountValue,ຈຳນວນເງິນ,Amount,,金额,;
-report.kip,ກີບ,Kip,,基普,;
-report.senderInfo,ຂໍ້ມູນຜູ້ຝາກ,Sender info,,寄件人信息,;
-report.createdAt,ວັນທີສ້າງ,Created,,创建时间,;
-report.updatedAt,ວັນທີອັບເດດ,Updated,,更新时间,;
-report.issueDetails,ລາຍລະອຽດບັນຫາ,Issue details,,问题详情,;
-report.noDetails,ບໍ່ມີລາຍລະອຽດ,No details,,暂无详情,;
-report.close,ປິດ,Close,,关闭,;
-report.issueDamaged,ໄດ້ຮັບຄວາມເສຍຫາຍ,Damaged,,损坏,;
-report.issueLost,ເສຍ,Lost,,丢失,;
-report.issueOther,ອື່ນໆ,Other,,其他,;
-report.detailTitle,ລາຍລະອຽດບັນຫາພັດສະດຸ,Issue details,,问题详情,;
-report.submitSuccess,ລາຍງານບັນຫາສຳເລັດ,Report submitted successfully,,问题报告已提交,;
-report.invalidData,ຂໍ້ມູນບໍ່ຖືກຕ້ອງ,Invalid data,,数据无效,;
-report.submitError,ເກີດຂໍ້ຜິດພາດໃນການລາຍງານບັນຫາ,Error submitting report,,提交报告时出错,;
-report.deleteSuccess,ລົບບັນຫາສຳເລັດ,Issue deleted successfully,,删除成功,;
-report.deleteNotFound,ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການລົບ,Item to delete not found,,未找到要删除的数据,;
-report.deleteForbidden,ບໍ່ມີສິດລົບຂໍ້ມູນນີ້,You do not have permission to delete this,,您没有权限删除此项,;
-report.deleteError,ເກີດຂໍ້ຜິດພາດໃນການລົບຂໍ້ມູນ,Error deleting item,,删除时出错,;
-report.notFound,ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການ,Item not found,,未找到该数据,;
-home.hero.title,ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ,We deliver more than just shipping,,我们提供的不只是运输,;
-home.hero.subtitle,ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ,Send your parcels nationwide and across the region,,为您寄送包裹至全国及周边地区,;
-home.search.placeholder,ປ້ອນເລກພັດສະດຸ ຫຼື ເບີໂທ,Enter tracking number or phone,,输入运单号或电话,;
-home.search.button,ຄົ້ນຫາພັດສະດຸ,Track parcel,,追踪包裹,;
-home.search.loading,ກຳລັງຄົ້ນຫາ...,Searching...,,搜索中...,;
-home.services.title,ບໍລິການຂອງພວກເຮົາ,Our Services,,我们的服务,;
-home.services.preFillForm,ກອກຂໍ້ມູນລ່ວງໜ້າ,Pre-fill form,,预填信息,;
-home.services.parcelStatus,ສະຖານະພັດສະດຸ,Parcel status,,包裹状态,;
-home.services.cod,COD,COD,,COD,;
-home.services.servicePoints,ຈຸດບໍລິການ,Service points,,服务网点,;
-home.services.callPickup,ເອິ້ນຮັບເຄື່ອງ,Call for pickup,,上门取件,;
-home.services.reportDamage,ແຈ້ງເຄື່ອງເສຍຫາຍ,Report damage,,报告损坏,;
-home.services.calcFreight,ຄຳນວນຄ່າຂົນສົ່ງ,Calculate shipping,,运费计算,;
-home.services.alertMessage,ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ພວກເຮົາຈະເປີດໃຊ້ງານໃນໄວໆນີ້,This service is not yet available. We will launch it soon.,,此服务目前尚未开放，我们将很快上线。,;
-home.download.title,ດາວໂຫຼດແອັບພິເຄຊັນ HAL Super App,Download the HAL Super App,,下载 HAL Super App,;
-home.download.subtitle,ສະແກນ QR Code ເພື່ອດາວໂຫຼດແອັບພິເຄຊັ່ນ HAL Super App ເພື່ອຕິດຕາມພັດສະດຸຂອງທ່ານ ແລະ ໃຊ້ບໍລິການຂອງພວກເຮົາຜ່ານມືຖືໄດ້ຢ່າງສະດວກ,Scan the QR code to download the HAL Super App so you can track your parcels and use our services from your phone.,,扫描二维码下载 HAL Super App，方便地通过手机追踪您的包裹并使用我们的服务。,;
+﻿Key,Lao (source),English,English (corrected),Chinese,Chinese (corrected)
+common.brand,HAL Logistics,HAL Logistics,,HAL Logistics,
+common.brandTagline,ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ,Hung Aloun Express,,红阿伦快递,
+common.searchPlaceholder,"ຄົ້ນຫາເລກພັດສະດຸ, ເບີໂທ",Search tracking number or phone,,搜索运单号或电话,
+common.success,ສຳເລັດ!,Success!,,成功！,
+common.error,ຜິດພາດ!,Error!,,错误！,
+common.checkInfo,ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ,Please check your information.,,请检查您的信息。,
+common.saveSuccess,ຂໍ້ມູນຂອງທ່ານຖືກບັນທຶກສຳເລັດ,Your information was saved successfully.,,您的信息已保存成功。,
+common.save,ບັນທຶກ,Save,,保存,
+common.edit,ແກ້ໄຂ,Edit,,编辑,
+common.cancel,ຍົກເລີກ,Cancel,,取消,
+common.delete,ລຶບ,Delete,,删除,
+common.yes,ແມ່ນ,Yes,,是,
+common.no,ບໍ່,No,,否,
+common.confirmDelete,ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບ?,Are you sure you want to delete?,,您确定要删除吗？,
+common.actions,ຈັດການຂໍ້ມູນ,Actions,,操作,
+common.sequence,ລໍາດັບ,No.,,序号,
+common.name,ຊື່,Name,,姓名,
+common.phone,ເບີໂທ,Phone,,电话,
+common.address,ທີ່ຢູ່,Address,,地址,
+common.search,ຄົ້ນຫາ,Search,,搜索,
+nav.services,ບໍລິການ,Services,,服务,
+nav.tracking,ຕິດຕາມພັດສະດຸ,Tracking,,包裹追踪,
+nav.promotion,ໂປຣໂມຊັນ ແລະ ຂ່າວສານ,Promotions & News,,促销与新闻,
+nav.about,ກ່ຽວກັບພວກເຮົາ,About Us,,关于我们,
+auth.login,ເຂົ້າສູ່ລະບົບ,Login,,登录,
+auth.register,ລົງທະບຽນ,Register,,注册,
+auth.logout,ອອກຈາກລະບົບ,Logout,,退出登录,
+auth.phoneLabel,ເບີໂທລະສັບ,Phone number,,电话号码,
+auth.phonePlaceholder,ປ້ອນເບີໂທລະສັບ ບໍ່ໃສ່(020),Enter phone number (without 020),,输入电话号码（不含 020）,
+auth.passwordLabel,ລະຫັດຜ່ານ,Password,,密码,
+auth.passwordPlaceholder,ປ້ອນລະຫັດ,Enter password,,输入密码,
+auth.loginSuccess,ເຂົ້າສູ່ລະບົບສຳເລັດ,Login successful,,登录成功,
+auth.changePasswordTitle,ປ່ຽນລະຫັດຜ່ານ,Change password,,修改密码,
+auth.oldPasswordLabel,ປ້ອນລະຫັດເກົ່າ,Current password,,当前密码,
+auth.oldPasswordPlaceholder,ປ້ອນລະຫັດເກົ່າ,Enter current password,,输入当前密码,
+auth.newPasswordLabel,ລະຫັດຜ່ານໃໝ່,New password,,新密码,
+auth.newPasswordPlaceholder,ລະຫັດຜ່ານໃໝ່,Enter new password,,输入新密码,
+auth.confirmPasswordLabel,ຢືນຢັນລະຫັດຜ່ານ,Confirm password,,确认密码,
+auth.confirmPasswordPlaceholder,ຢືນຢັນລະຫັດຜ່ານ,Confirm new password,,确认新密码,
+modal.unavailableTitle,ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ,Sorry for the inconvenience,,给您带来的不便我们深表歉意,
+modal.unavailableMessage,ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ກາລຸນາລົງທະບຽນຜ່ານແອັບມືຖື,This service is not yet available. Please register through the mobile app.,,此服务目前尚未开放，请通过手机应用注册。,
+sidebar.tagline,ຮັບສົ່ງສິນຄ້າ ທົ່ວປະເທດ,Nationwide delivery,,全国配送,
+sidebar.selfDeposit,ຝາກເຄື່ອງເອງ,Self drop-off,,自助寄件,
+sidebar.menu,ເມນູ,Menu,,菜单,
+sidebar.dashboard,ແດຊບອດ,Dashboard,,仪表板,
+sidebar.cod,ລາຍການ COD,COD list,,COD 列表,
+sidebar.searchBranch,ຄົ້ນຫາຂໍ້ມູນສາຂາ,Search branch,,搜索分行,
+sidebar.billList,ລາຍການສ້າງບິນ,Bills,,账单列表,
+sidebar.tracking,ຕິດຕາມພັດສະດຸ,Tracking,,包裹追踪,
+sidebar.inbound,ພັດສະດຸເຂົ້າ,Inbound parcels,,入库包裹,
+sidebar.outbound,ພັດສະດຸອອກ,Outbound parcels,,出库包裹,
+sidebar.returns,ພັດສະດຸຕີກັບ,Returned parcels,,退回包裹,
+sidebar.reportDamage,ແຈ້ງເຄື່ອງເສຍຫາຍ,Report damage,,报告损坏,
+sidebar.account,ຂໍ້ມູນສ່ວນຕົວ,Account,,个人信息,
+sidebar.profile,ຂໍ້ມູນທົ່ວໄປ,Profile,,基本信息,
+sidebar.address,ທີ່ຢູ່,Address,,地址,
+sidebar.changePassword,ປ່ຽນລະຫັດຜ່ານ,Change password,,修改密码,
+language.label,ພາສາ,Language,,语言,
+language.lo,ລາວ,ລາວ,,ລາວ,
+language.en,English,English,,English,
+language.zh,中文,中文,,中文,
+profile.title,ຂໍ້ມູນໂປຣໄຟລ໌,Profile,,个人资料,
+profile.uploadNew,ອັບໂຫຼດໃໝ່,Upload new,,上传新照片,
+profile.removeImage,ລົບອອກ,Remove,,移除,
+profile.addressTitle,ທີ່ຢູ່,Address,,地址,
+profile.idLabel,ລະຫັດ,ID,,编号,
+profile.phoneLabel,ເບີໂທ,Phone,,电话,
+profile.firstName,ຊື່,First name,,名字,
+profile.firstNamePlaceholder,ປ້ອນຊື່,Enter first name,,请输入名字,
+profile.lastName,ນາມສະກຸນ,Last name,,姓氏,
+profile.lastNamePlaceholder,ປ້ອນນາມສະກຸນ,Enter last name,,请输入姓氏,
+profile.dob,ວັນເດືອນປີເກີດ,Date of birth,,出生日期,
+profile.dobPlaceholder,ເລືອກວັນເດືອນປີເກີດ,Select date of birth,,选择出生日期,
+profile.gender,ເລືອກເພດ,Gender,,性别,
+profile.male,ຊາຍ,Male,,男,
+profile.female,ຍິງ,Female,,女,
+profile.province,ແຂວງ,Province,,省,
+profile.provincePlaceholder,ເລືອກແຂວງ,Select province,,选择省,
+profile.district,ເມືອງ,District,,县/区,
+profile.districtPlaceholder,ເລືອກເມືອງ,Select district,,选择县/区,
+profile.village,ບ້ານ,Village,,村,
+profile.villagePlaceholder,ເລືອກບ້ານ,Select village,,选择村,
+address.senderTab,ທີ່ຢູ່ຜູ້ສົ່ງ,Sender address,,发件人地址,
+address.receiverTab,ທີ່ຢູ່ຜູ້ຮັບ,Receiver address,,收件人地址,
+address.showItems,ສະແດງ ລາຍການ,Showing items,,显示项目,
+address.showItemsCount,ສະແດງ ລາຍການ {count} ລາຍການ,Showing {count} items,,显示 {count} 项,
+address.addSenderTitle,ເພີ່ມທີ່ຢູ່ຜູ້ສົ່ງ,Add sender address,,添加发件人地址,
+address.addReceiverTitle,ເພີ່ມທີ່ຢູ່ຜູ້ຮັບ,Add receiver address,,添加收件人地址,
+address.editReceiverTitle,ແກ້ໄຂທີ່ຢູ່ຜູ້ຮັບ,Edit receiver address,,编辑收件人地址,
+address.searchReceiver,ຄົ້ນຫາຜູ້ຮັບ...,Search receiver...,,搜索收件人...,
+address.deliveryBranch,ສາຂາຈັດສົ່ງ,Delivery branch,,配送分行,
+dashboard.statisticsSummary,ສະຖິຕິພາບລວມ,Statistics summary,,数据总览,
+dashboard.monthBtn,1 ເດືອນ,1 month,,1 个月,
+dashboard.weekBtn,7 ມື້,7 days,,7 天,
+dashboard.latestBtn,ລ່າສຸດ,Latest,,最新,
+dashboard.statShipping,ກຳລັງຈັດສົ່ງ,Shipping,,运送中,
+dashboard.statArrivedDest,ຮອດສາຂາປາຍທາງ,Arrived at destination,,已到达目的地,
+dashboard.statArrivedOrigin,ຮອດຕົ້ນທາງ,Arrived at origin,,已到达起点,
+dashboard.statDelivered,ຈັດສົ່ງສຳເລັດ,Delivered,,已送达,
+dashboard.statReturnedSuccess,ຕີກັບສໍາເລັດ,Returned,,已退回,
+dashboard.codSummaryTitle,ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ,COD collection summary,,代收货款汇总,
+dashboard.codPendingConfirmation,ມູນຄ່າສິນຄ້າລໍຖ້າຢືນຢັນການໂອນ,Goods awaiting transfer confirmation,,待确认转账金额,
+dashboard.codPendingTransfer,ລໍຖ້າການໂອນ,Pending transfer,,等待转账,
+dashboard.codTransferred,ໂອນສຳເລັດ,Transferred,,转账完成,
+dashboard.invoices,ໃບຮຽກເກັບເງິນ,invoices,,账单,
+cod.summaryTab,ສະຫຼຸບຍອດ COD,COD summary,,COD 汇总,
+cod.pendingTab,ລໍຖ້າການໂອນ,Pending transfer,,等待转账,
+cod.completedTab,ໂອນສຳເລັດ,Transferred,,转账完成,
+cod.startDate,ມື້ເລີ່ມຕົ້ນ,Start date,,开始日期,
+cod.endDate,ມື້ສິ້ນສຸດ,End date,,结束日期,
+cod.clearSearch,ລົບການຄົ້ນຫາ,Clear search,,清除搜索,
+cod.searchInvoice,ຄົ້ນຫາເລກບິນ,Search invoice,,搜索账单号,
+cod.searchTrackingNumber,ຄົ້ນຫາເລກພັດສະດຸ,Search tracking number,,搜索运单号,
+cod.parcelList,ລາຍການພັດສະດຸ,Parcels,,包裹列表,
+cod.parcelDetail,ລາຍລະອຽດພັດສະດຸ,Parcel details,,包裹详情,
+cod.confirmReceive,ຢືນຢັນຮັບຍອດ COD,Confirm COD receipt,,确认收款,
+cod.totalCodAmount,ຍອດ COD ທັງໝົດ,Total COD amount,,COD 总额,
+cod.netTotal,ຍອດລວມສຸດທິ,Net total,,实收总额,
+cod.receiveOnDate,ຈະໄດ້ຮັບເງິນໃນວັນທີ,Receive payment on,,收款日期,
+cod.codFee,ຄ່າທໍານຽມ COD,COD service fee,,COD 手续费,
+cod.transferFee,ຄ່າທໍານຽມໂອນ,Transfer fee,,转账手续费,
+cod.items,ລາຍການ,items,,项,
+cod.kip,ກີບ,Kip,,基普,
+cod.listLabel,ລາຍການ,Items,,项目,
+cod.columnInvoice,ເລກບິນ,Invoice,,账单号,
+cod.columnTransferInvoice,ເລກບິນໂອນ,Transfer invoice,,转账单号,
+cod.columnCodCount,ຈໍານວນລາຍການ COD,COD items,,COD 项数,
+cod.columnNetAmount,ຍອດສຸດທິ,Net amount,,实收金额,
+cod.columnCodAmount,ຍອດ COD,COD amount,,COD 金额,
+cod.columnCodFee,ບໍລິການ COD,COD service,,COD 服务费,
+cod.columnTransferFeeAlt,ທໍານຽມການໂອນ,Transfer fee,,转账手续费,
+cod.columnTransferFee,ທໍານຽມໂອນ,Transfer fee,,转账手续费,
+cod.columnReceiveDate,ວັນທີຈະໄດ້ຮັບເງິນ,Receive date,,收款日期,
+cod.columnPaidDate,ວັນທີຊໍາລະ,Payment date,,付款日期,
+cod.columnDetails,ລາຍລະອຽດ,Details,,详情,
+cod.columnShipmentNumber,ເລກພັດສະດຸ,Tracking number,,运单号,
+cod.columnParcelType,ປະເພດພັດສະດຸ,Parcel type,,包裹类型,
+cod.columnDestinationBranch,ສາຂາປາຍທາງ,Destination branch,,目的地分行,
+cod.columnSender,ຜູ້ຝາກ,Sender,,寄件人,
+cod.columnShipmentDate,ວັນທີສົ່ງບິນ,Shipment date,,发货日期,
+cod.columnViewBill,ເບິ່ງບິນ,View invoice,,查看账单,
+parcel.shippingTab,ກໍາລັງຈັດສົ່ງ,Shipping,,运送中,
+parcel.arrivedDestTab,ຮອດສາຂາປາຍທາງ,Arrived at destination,,已到达目的地,
+parcel.deliveredTab,ຈັດສົ່ງສໍາເລັດ,Delivered,,已送达,
+parcel.returnTab,ຕີກັບ,Returns,,退回,
+parcel.returnSuccessTab,ພັດສະດຸຕີກັບສໍາເລັດ,Returned successfully,,退货成功,
+parcel.invoicePlaceholder,ປ້ອນເລກບິນ,Enter invoice number,,输入账单号,
+parcel.dataIncomplete,ຂໍ້ມູນບໍ່ຄົບຖ້ວນ,Incomplete data,,信息不完整,
+parcel.trackingNotFound,ບໍ່ພົບເລກພັດສະດຸ,Tracking number not found,,未找到运单号,
+parcel.columnFreight,ຄ່າຂົນສົ່ງ,Freight,,运费,
+parcel.columnSourceBranch,ສາຂາຕົ້ນທາງ,Origin branch,,起始分行,
+parcel.columnVendorTracking,ເລກບິນຈາກລະບົບລູກຄ້າ,Vendor tracking #,,客户系统单号,
+parcel.columnReceiver,ຜູ້ຮັບ,Receiver,,收件人,
+parcel.columnCreatedDate,ມື້ສ້າງບິນ,Created date,,创建日期,
+parcel.columnArrivedDate,ຮອດປາຍທາງ,Arrived,,到达,
+parcel.today,ມື້ນີ້,today,,今天,
+parcel.daysUnit,ມື້,days,,天,
+parcel.returnList,ລາຍການບິນຕີກັບ,Return bills,,退回账单列表,
+parcel.hotline,ໂນ້ຍາດ່ວນ,Hotline,,热线,
+parcel.sender,ຜູ້ສົ່ງ,Sender,,寄件人,
+parcel.weight,ນ້ຳໜັກ,Weight,,重量,
+parcel.quantity,ຈຳນວນ,Quantity,,数量,
+parcel.size,ຂະໜາດ,Size,,尺寸,
+parcel.amountToPay,ຍອດທີ່ຕ້ອງຈ່າຍ,Total to pay,,应付总额,
+parcel.parcelMovement,ການເຄື່ອນໄຫວຂອງພັດສະດຸ,Parcel movement,,包裹追踪,
+selfDelivery.senderInfo,ຂໍ້ມູນຜູ້ຝາກ,Sender info,,寄件人信息,
+selfDelivery.receiverInfo,ຂໍ້ມູນຜູ້ຮັບ,Receiver info,,收件人信息,
+selfDelivery.receiverAddress,ທີ່ຢູ່ຜູ້ຮັບ,Receiver address,,收件人地址,
+selfDelivery.saveReceiverInfo,ບັນທຶກຂໍ້ມູນຜູ້ຮັບ,Save receiver info,,保存收件人信息,
+selfDelivery.parcelInfo,ຂໍ້ມູນພັດສະດຸ,Parcel info,,包裹信息,
+selfDelivery.parcelType,ປະເພດພັດສະດຸ,Parcel type,,包裹类型,
+selfDelivery.parcelGeneral,ພັດສະດຸທົ່ວໄປ,General parcel,,普通包裹,
+selfDelivery.parcelDocument,ເອກະສານ,Document,,文件,
+selfDelivery.optionalServices,ບໍລິການເສີມ,Optional services,,增值服务,
+selfDelivery.cdc,CDC,CDC,,CDC,
+selfDelivery.codFee,ເກັບຄ່າຂົນສົ່ງປາຍທາງ,Collect freight on delivery,,到付运费,
+selfDelivery.codFull,ມູນຄ່າສິນຄ້າປາຍທາງ,COD (Cash on Delivery),,货到付款 (COD),
+selfDelivery.insurance,ປະກັນໄພ,Insurance,,保险,
+selfDelivery.insuranceDesc,ຄຸ້ມຄອງພັດສະດຸຂອງທ່ານ,Protect your parcel,,保护您的包裹,
+selfDelivery.documentType,ປະເພດເອກະສານ,Document type,,文件类型,
+selfDelivery.productPrice,ລາຄາສິນຄ້າ,Product price,,商品价格,
+selfDelivery.sourceBranch,ສາຂາຕົ້ນທາງ,Origin branch,,起始分行,
+selfDelivery.sourceBranchPlaceholder,ເລືອກສາຂາຕົ້ນທາງ,Select origin branch,,选择起始分行,
+selfDelivery.destBranch,ສາຂາປາຍທາງ,Destination branch,,目的地分行,
+selfDelivery.destBranchPlaceholder,ເລືອກສາຂາປາຍທາງ,Select destination branch,,选择目的地分行,
+selfDelivery.parcelTypePlaceholder,ເລືອກປະເພດພັດສະດຸ,Select parcel type,,选择包裹类型,
+selfDelivery.dimensions,ກວ້າງ + ສູງ + ຍາວ,Width + Height + Length,,宽 + 高 + 长,
+selfDelivery.weightKg,ນໍ້າໜັກ (kg),Weight (kg),,重量 (kg),
+selfDelivery.saveData,ບັນທຶກຂໍ້ມູນ,Save data,,保存信息,
+selfDelivery.createBill,ສ້າງບິນ,Create bill,,创建账单,
+selfDelivery.note,ໝາຍເຫດ:,Note:,,注意：,
+selfDelivery.feeNotice,ຄ່າບໍລິການແມ່ນຕ້ອງອ້າງອີງຕາມການຄິດໄລ່ຕົວຈິງຂອງພະນັກງານຮຸ່ງອາລຸນ,Service fees are subject to verification by HAL staff at drop-off.,,服务费需以红阿伦员工实际计算为准。,
+selfDelivery.createBillTitle,ສ້າງບິນຂົນສົ່ງລ່ວງໜ້າ,Pre-create shipping bill,,预创建运单,
+selfDelivery.sendingTo,ຝາກເຄື່ອງໄປ,Sending to,,寄往,
+selfDelivery.shippingFee,ຄ່າຂົນສົ່ງ,Shipping fee,,运费,
+selfDelivery.shippingFeeColon,ຄ່າຂົນສົ່ງ:,Shipping fee:,,运费：,
+selfDelivery.deliveryWindow,ທ່ານຈະໄດ້ຮັບເຄື່ອງພາຍໃນ,Estimated delivery within,,预计送达时间,
+selfDelivery.deliveryDays,2-5 ວັນ,2-5 days,,2-5 天,
+selfDelivery.confirmCreateBill,ຢືນຢັນສ້າງບິນ,Confirm create bill,,确认创建,
+selfDelivery.foundData,ພົບຂໍ້ມູນ!,Data found!,,已找到信息！,
+selfDelivery.autoFilled,ໄດ້ເຕີມຂໍ້ມູນຜູ້ຮັບແລະບໍລິການທີ່ໃຊ້ຄັ້ງລ່າສຸດແລ້ວ,Auto-filled with the most recent receiver and service info,,已自动填入最近使用的收件人和服务信息,
+selfDelivery.receiverSelected,ໄດ້ເລືອກຂໍ້ມູນຜູ້ຮັບແລ້ວ,Receiver info selected,,已选择收件人信息,
+selfDelivery.createOne,ສ້າງບິນ,Create bill,,创建账单,
+selfDelivery.createBulk,ສ້າງບິນຫຼາຍບິນ (ອັບໂຫຼດໄຟລ),Create multiple bills (file upload),,批量创建账单（上传文件）,
+selfDelivery.uploadSuccess,ອັບໂຫຼດສໍາເລັດ,Upload successful,,上传成功,
+selfDelivery.importParcel,ນໍາເຂົ້າພັດສະດຸ,Import parcels,,导入包裹,
+selfDelivery.parcelTypeFilter,ປະເພດສິນຄ້າ,Parcel type,,包裹类型,
+selfDelivery.allTypes,ທັງໝົດ,All,,全部,
+selfDelivery.codType,ເກັບຄ່າສິນຄ້າປາຍທາງ (COD),Cash on Delivery (COD),,货到付款 (COD),
+selfDelivery.deleteData,ລຶບຂໍ້ມູນ,Delete,,删除,
+selfDelivery.printBill,ພິມບິນ,Print bill,,打印账单,
+selfDelivery.saveBill,ບັນທຶກບິນ,Save bill,,保存账单,
+selfDelivery.select,ເລືອກ,Select,,选择,
+selfDelivery.billPrePrepared,ບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ,Pre-prepared bills,,预创建账单,
+selfDelivery.confirmDeleteBill,ທ່ານຕ້ອງການລຶບຂໍ້ມູນບິນບໍ່,Delete this bill?,,确定删除此账单？,
+selfDelivery.editParcelItem,ແກ້ໄຂລາຍການພັດສະດຸ,Edit parcel,,编辑包裹,
+selfDelivery.fetchFailed,ບໍ່ສາມາດດຶງຂໍ້ມູນໄດ້,Failed to load data,,无法获取数据,
+selfDelivery.billLabel,ບິນ,Bill,,账单,
+selfDelivery.createSuccess,ສ້າງສຳເລັດ!,Created successfully!,,创建成功！,
+selfDelivery.haveAccount,ທ່ານທີ່ມີບັນຊີ,You have an account,,您已有账号,
+selfDelivery.excelTemplate,ຟອມສ້າງຂໍ້ມູນ,Excel template,,Excel 模板,
+selfDelivery.stepUpload,ອັບໂຫຼດໄຟ,Upload file,,上传文件,
+selfDelivery.stepReview,ກວດສອບຂໍ້ມູນ,Review data,,核对数据,
+selfDelivery.stepDone,ສໍາເລັດ,Done,,完成,
+selfDelivery.downloadSuccess,ດາວໂຫຼດສຳເລັດ,Download successful,,下载成功,
+selfDelivery.templateDownloadError,ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template,Error downloading template,,下载模板时出错,
+selfDelivery.saved,ບັນທຶກໄວ້,Saved,,已保存,
+selfDelivery.editInfo,ແກ້ໄຂຂໍ້ມູນ,Edit info,,编辑信息,
+selfDelivery.receiverName,ຊື່ຜູ້ຮັບ,Receiver name,,收件人姓名,
+selfDelivery.selectDocumentType,ເລືອກປະເພດເອກະສານ,Select document type,,选择文件类型,
+selfDelivery.printSection,ປິ້ນ,Print,,打印,
+selfDelivery.printStickerBill,ປິ້ນໃບບິນຕິດ,Print bill sticker,,打印贴纸账单,
+selfDelivery.clearData,ເຄຍຂໍ້ມູນ,Clear data,,清空数据,
+selfDelivery.billCreated,ສ້າງບິນສຳເລັດ!,Bill created!,,账单创建成功！,
+selfDelivery.billCreatedDesc,ບິນ {number} ສ້າງສຳເລັດ!,Bill {number} created successfully!,,账单 {number} 创建成功！,
+selfDelivery.deleteSuccess,ລຶບລາຍການສຳເລັດ,Items deleted successfully,,删除成功,
+selfDelivery.searchByPhone,ຄົ້ນຫາດ້ວຍເບີໂທ,Search by phone,,按电话搜索,
+selfDelivery.searchByBranch,ຄົ້ນຫາດ້ວຍຊື່ສາຂາ,Search by branch,,按分行搜索,
+selfDelivery.itemsSelected,{count} ລາຍການຖືກເລືອກ,{count} items selected,,已选择 {count} 项,
+selfDelivery.deleteSelected,ລຶບທີ່ເລືອກ,Delete selected,,删除所选,
+selfDelivery.deselectAll,ຍົກເລີກການເລືອກ,Deselect all,,取消选择,
+selfDelivery.selectPlaceholder,ເລືອກ,Select,,选择,
+selfDelivery.selectCategory,ເລືອກຫມວດຫມູ່,Select category,,选择分类,
+selfDelivery.confirmFinal,ກວດສອບຂັ້ນສຸດທ້າຍ,Final review,,最终审核,
+selfDelivery.saveDataLabel,ບັນທຶກຂໍ້ມູນ,Save data,,保存数据,
+selfDelivery.none,ບໍ່ມີ,None,,无,
+selfDelivery.remark,ໝາຍເຫດ,Remark,,备注,
+selfDelivery.command,ຄໍາສັ່ງ,Action,,操作,
+selfDelivery.add,ເພີມ,Add,,新增,
+selfDelivery.addParcelItem,ເພີ່ມລາຍການພັດສະດຸ,Add parcel item,,新增包裹,
+selfDelivery.addItem,ເພີມລາຍການ,Add item,,新增项目,
+selfDelivery.multipleParcels,ຝາກຫຼາຍພັດສະດຸ,Multiple parcels,,批量寄件,
+selfDelivery.showItemsLabel,ສະແດງ {count} ລາຍການ,Showing {count} items,,显示 {count} 项,
+report.title,ລາຍງານບັນຫາພັດສະດຸ,Report parcel issue,,包裹问题报告,
+report.statusLabel,ສະຖານະ,Status,,状态,
+report.statusAll,ທັງໝົດ,All,,全部,
+report.statusPending,ລໍຖ້າດຳເນີນການ,Pending,,待处理,
+report.statusResolved,ແກ້ໄຂແລ້ວ,Resolved,,已解决,
+report.showItems,ສະແດງ ລາຍການ,Showing items,,显示项目,
+report.searchPlaceholder,"ຄົ້ນຫາເລກບິນ, ຊື່ລູກຄ້າ...","Search invoice, customer name...",,搜索账单号、客户姓名...,
+report.columnIssueType,ປະເພດບັນຫາ,Issue type,,问题类型,
+report.columnCustomerName,ຊື່ລູກຄ້າ,Customer name,,客户姓名,
+report.columnAmount,ຈຳນວນເງິນ,Amount,,金额,
+report.columnDate,ວັນທີ,Date,,日期,
+report.columnDescription,ລາຍລະອຽດ,Description,,描述,
+report.columnAction,ຈັດການ,Action,,操作,
+report.invoiceLabel,ເລກບິນ,Invoice number,,账单号,
+report.invoicePlaceholder,ກະລຸນາປ້ອນເລກບິນ,Please enter invoice number,,请输入账单号,
+report.issueTypeLabel,ປະເພດບັນຫາ,Issue type,,问题类型,
+report.issueTypePlaceholder,ເລືອກປະເພດບັນຫາ,Select issue type,,选择问题类型,
+report.contactPhoneLabel,ເບີໂທຕິດຕໍ່,Contact phone,,联系电话,
+report.contactPhonePlaceholder,ກະລຸນາປ້ອນເບີໂທຕິດຕໍ່,Please enter contact phone,,请输入联系电话,
+report.descriptionLabel,ລາຍລະອຽດບັນຫາ,Issue description,,问题描述,
+report.descriptionRequired,ກະລຸນາປ້ອນລາຍລະອຽດບັນຫາ,Please enter issue description,,请输入问题描述,
+report.descriptionPlaceholder,ອະທິບາຍລາຍລະອຽດບັນຫາ,Describe the issue,,描述问题详情,
+report.imageLabel,ຮູບພາບ,Images,,图片,
+report.uploadImage,ອັບໂຫຼດຮູບ,Upload images,,上传图片,
+report.submit,ສົ່ງລາຍງານ,Submit report,,提交报告,
+report.basicInfo,ຂໍ້ມູນພື້ນຖານ,Basic info,,基本信息,
+report.customerName,ຊື່,Name,,姓名,
+report.amountValue,ຈຳນວນເງິນ,Amount,,金额,
+report.kip,ກີບ,Kip,,基普,
+report.senderInfo,ຂໍ້ມູນຜູ້ຝາກ,Sender info,,寄件人信息,
+report.createdAt,ວັນທີສ້າງ,Created,,创建时间,
+report.updatedAt,ວັນທີອັບເດດ,Updated,,更新时间,
+report.issueDetails,ລາຍລະອຽດບັນຫາ,Issue details,,问题详情,
+report.noDetails,ບໍ່ມີລາຍລະອຽດ,No details,,暂无详情,
+report.close,ປິດ,Close,,关闭,
+report.issueDamaged,ໄດ້ຮັບຄວາມເສຍຫາຍ,Damaged,,损坏,
+report.issueLost,ເສຍ,Lost,,丢失,
+report.issueOther,ອື່ນໆ,Other,,其他,
+report.detailTitle,ລາຍລະອຽດບັນຫາພັດສະດຸ,Issue details,,问题详情,
+report.submitSuccess,ລາຍງານບັນຫາສຳເລັດ,Report submitted successfully,,问题报告已提交,
+report.invalidData,ຂໍ້ມູນບໍ່ຖືກຕ້ອງ,Invalid data,,数据无效,
+report.submitError,ເກີດຂໍ້ຜິດພາດໃນການລາຍງານບັນຫາ,Error submitting report,,提交报告时出错,
+report.deleteSuccess,ລົບບັນຫາສຳເລັດ,Issue deleted successfully,,删除成功,
+report.deleteNotFound,ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການລົບ,Item to delete not found,,未找到要删除的数据,
+report.deleteForbidden,ບໍ່ມີສິດລົບຂໍ້ມູນນີ້,You do not have permission to delete this,,您没有权限删除此项,
+report.deleteError,ເກີດຂໍ້ຜິດພາດໃນການລົບຂໍ້ມູນ,Error deleting item,,删除时出错,
+report.notFound,ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການ,Item not found,,未找到该数据,
+route.dashboardTitle,ໜ້າລາຍງານ,Dashboard,,仪表板,
+route.dashboardDesc,ສະຖິຕິພາບລວມການເຄື່ອນໄຫວພັດສະດຸ,Parcel movement statistics overview,,包裹动态总览,
+route.codSummaryTitle,ສະຫຼຸບຍອດມູນຄ່າສິນຄ້າ,COD summary,,COD 汇总,
+route.codSummaryDesc,ລາຍລະອຽດການເກັບເງິນຄ່າສິນຄ້າປາຍທາງ,Cash-on-delivery collection details,,代收货款明细,
+route.codPendingTitle,ລໍຖ້າການໂອນ,Pending transfer,,等待转账,
+route.codPendingDesc,ມູນຄ່າສິນຄ້າທີ່ກຳລັງລໍຖ້າການໂອນ,Goods awaiting transfer,,待转账的货款,
+route.codCompletedTitle,ໂອນສຳເລັດ,Transferred,,转账完成,
+route.codCompletedDesc,ມູນຄ່າສິນຄ້າທີ່ໄດ້ຮັບເງິນແລ້ວ,Goods already paid,,已收款的货款,
+route.codDetailTitle,ລາຍລະອຽດ COD,COD details,,COD 详情,
+route.createBillTitle,ສ້າງບິນ,Create bill,,创建账单,
+route.importExcelTitle,ເພີ່ມໄຟລ໌ຂໍ້ມູນ (Excel),Import data file (Excel),,导入 Excel 文件,
+route.importPreviewTitle,ກວດສອບຂໍ້ມູນກ່ອນອັບໂຫລດ,Review data before upload,,上传前核对数据,
+route.importSuccessTitle,Import Excel ສຳເລັດ,Import Excel successful,,Excel 导入成功,
+route.myParcelTitle,ລາຍການສ້າງບິນ,My bills,,我的账单,
+route.outboundTitle,ພັດສະດຸຂາອອກ,Outbound parcels,,出库包裹,
+route.inboundTitle,ພັດສະດຸຂາເຂົ້າ,Inbound parcels,,入库包裹,
+route.returnTitle,ພັດສະດຸຕີກັບ,Returned parcels,,退回包裹,
+route.parcelDetailTitle,ລາຍລະອຽດພັດສະດຸ,Parcel details,,包裹详情,
+route.profileTitle,ຂໍ້ມູນທົ່ວໄປ,Profile,,个人资料,
+route.senderAddressTitle,ທີ່ຢູ່ຜູ້ສົ່ງ,Sender address,,发件人地址,
+route.receiverAddressTitle,ທີ່ຢູ່ຜູ້ຮັບ,Receiver address,,收件人地址,
+route.changePasswordTitle,ປ່ຽນລະຫັດຜ່ານ,Change password,,修改密码,
+route.searchBranchTitle,ຄົ້ນຫາຂໍ້ມູນສາຂາ,Search branch,,搜索分行,
+route.reportParcelTitle,ແຈ້ງເຄື່ອງເສຍຫາຍ,Report damage,,报告损坏,
+route.parcelTrackingTitle,ຕິດຕາມພັດສະດຸ,Parcel tracking,,包裹追踪,
+route.registerTitle,ສະໝັກສະມາຊິກ,Register,,注册,
+route.calculateFreightTitle,ຄິດຄະແນນຄ່າຂົນສົ່ງ,Calculate freight,,运费计算,
+route.branchTitle,ຈຸດບໍລິການ,Service points,,服务网点,
+route.aboutUsTitle,ກ່ຽວກັບພວກເຮົາ,About us,,关于我们,
+route.newsPromotionTitle,ຂ່າວສານ ແລະ ໂປຣໂມຊັນ,News & Promotion,,新闻与促销,
+branchPage.title,ຈຸດບໍລິການ,Service points,,服务网点,
+branchPage.searchPlaceholder,ຄົ້ນຫາສາຂາ ຫຼື ເບີໂທ,Search branch or phone,,搜索分行或电话,
+branchPage.columnBranchName,ຊື່ສາຂາ,Branch name,,分行名称,
+branchPage.columnAddress,ທີ່ຢູ່,Address,,地址,
+branchPage.columnPhone,ເບີໂທ,Phone,,电话,
+branchPage.columnHours,ເວລາເປີດບໍລິການ,Operating hours,,营业时间,
+branchPage.noResults,ບໍ່ພົບຂໍ້ມູນສາຂາ,No branches found,,未找到分行,
+calcFreight.title,ຄຳນວນຄ່າຂົນສົ່ງ,Calculate freight,,运费计算,
+calcFreight.sourceBranch,ສາຂາຕົ້ນທາງ,Origin branch,,起始分行,
+calcFreight.destBranch,ສາຂາປາຍທາງ,Destination branch,,目的地分行,
+calcFreight.parcelType,ປະເພດພັດສະດຸ,Parcel type,,包裹类型,
+calcFreight.weight,ນ້ຳໜັກ (kg),Weight (kg),,重量 (kg),
+calcFreight.dimensions,ຂະໜາດ (ກວ້າງ + ຍາວ + ສູງ ຊມ),Dimensions (W + L + H cm),,尺寸（宽 + 长 + 高 cm）,
+calcFreight.calculate,ຄຳນວນ,Calculate,,计算,
+calcFreight.estimatedCost,ຄ່າຂົນສົ່ງປະມານ,Estimated cost,,预计费用,
+branchSearch.title,ຄົ້ນຫາສາຂາ,Search branch,,搜索分行,
+branchSearch.placeholder,ປ້ອນຊື່ສາຂາ,Enter branch name,,输入分行名称,
+branchSearch.enterBranch,ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍຊື່ສາຂາ,Search branch by name,,按分行名称搜索,
+branchSearch.noResult,ບໍ່ມີຂໍ້ມູນ,No data,,暂无数据,
+branchSearch.address,ທີ່ຢູ່,Address,,地址,
+branchSearch.branchInfo,ຂໍ້ມູນສາຂາ,Branch info,,分行信息,
+branchSearch.searchByPhoneTitle,ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີຜູ້ທີ່ເຄີຍໃຊ້ບໍລິການ,Search branch by previous customer phone,,按曾使用过服务的客户电话搜索分行,
+branchSearch.enterPhone,ປ້ອນເບີໂທລະສັບ,Enter phone number,,输入电话号码,
+branchSearch.searchLabel,ຄົ້ນຫາ,Search,,搜索,
+branchSearch.resultByPhone,ຜົນການຄົ້ນຫາຈາກເບີ,Result for phone,,电话搜索结果,
+branchSearch.searching,ກຳລັງຄົ້ນຫາ...,Searching...,,搜索中...,
+upload.uploading,ກຳລັງອັບໂຫຼດ...,Uploading...,,上传中...,
+upload.clickToUpload,Click ອັບໂຫຼດໄຟລ໌ Excel,Click to upload Excel file,,点击上传 Excel 文件,
+branch.title,ຄົ້ນຫາຈຸດບໍລິການ,Search service points,,搜索服务网点,
+branch.selectProvince,ເລືອກແຂວງ,Select province,,选择省,
+branch.selectDistrict,ເລືອກເມືອງ,Select district,,选择县/区,
+branch.searchByName,ຄົ້ນຫາຕາມຊື່ສາຂາ,Search by branch name,,按分行名称搜索,
+branch.enterBranchName,ປ້ອນຊື່ສາຂາ...,Enter branch name...,,输入分行名称...,
+branch.branchStatus,ສະຖານະສາຂາ,Branch status,,分行状态,
+branch.open,ເປີດ,Open,,营业中,
+branch.closed,ປິດ,Closed,,已关闭,
+branch.branchPrefix,ສາຂາ,Branch,,分行,
+branch.provinceAbbr,ຂ.,Prov.,,省,
+branch.districtAbbr,ມ.,Dist.,,县,
+branch.villageAbbr,ບ.,Vil.,,村,
+branch.codeAbbr,ລະຫັດ,Code,,编号,
+branch.branchCode,ລະຫັດສາຂາ,Branch code,,分行编号,
+branch.shareWhatsApp,ແຊຣ໌ WhatsApp,Share on WhatsApp,,分享到 WhatsApp,
+branch.shareFacebook,ແຊຣ໌ Facebook,Share on Facebook,,分享到 Facebook,
+branch.copy,ຄັດລອກ,Copy,,复制,
+branch.share,ແຊຣ໌,Share,,分享,
+branch.copySuccess,ຄັດລອກຂໍ້ມູນສຳເລັດ,Copied successfully,,复制成功,
+branch.halBranchPrefix,ສາຂາ HAL Express,HAL Express branch,,HAL Express 分行,
+branch.statusLabel,ສະຖານະ,Status,,状态,
+branch.callLabel,ໂທ,Call,,电话,
+branch.mapLabel,ແຜນທີ່,Map,,地图,
+branch.addressLabel,ທີ່ຢູ່,Address,,地址,
+branch.yourLocation,ທີ່ຢູ່ຂອງທ່ານ,Your location,,您的位置,
+branch.foundLocation,ພົບທີ່ຢູ່ຂອງທ່ານແລ້ວ! ສາຂາຈະຖືກຈັດລຽງຕາມໄລຍະທາງ,Found your location! Branches are sorted by distance.,,已找到您的位置！分行将按距离排序。,
+branch.cannotFindLocation,ບໍ່ສາມາດຊອກຫາທີ່ຢູ່ຂອງທ່ານໄດ້,Could not determine your location,,无法确定您的位置,
+branch.locationDenied,ທ່ານປະຕິເສດການເຂົ້າເຖິງທີ່ຢູ່ - ສາຂາທັງໝົດຈະຖືກສະແດງ,Location access denied — showing all branches,,位置访问被拒绝 — 将显示所有分行,
+branch.locationUnavailable,ຂໍ້ມູນທີ່ຢູ່ບໍ່ສາມາດໃຊ້ງານໄດ້,Location data unavailable,,位置信息不可用,
+branch.locationTimeout,ການຊອກຫາທີ່ຢູ່ໃຊ້ເວລານານເກີນໄປ,Location lookup timed out,,位置查询超时,
+branch.mapLoadError,ແຜນທີ່ບໍ່ສາມາດໂຫຼດໄດ້,Map failed to load,,地图加载失败,
+branch.mapLoadErrorDesc,ກະລຸນາລອງໃໝ່ຫຼືຕິດຕໍ່ຜູ້ດູແລລະບົບ,Please try again or contact the administrator,,请重试或联系管理员,
+freight.title,ຄິດໄລ່ຄ່າຂົນສົ່ງ,Calculate freight,,运费计算,
+freight.origin,ຕົ້ນທາງ,Origin,,起始地,
+freight.selectOrigin,ເລືອກຕົ້ນທາງ,Select origin,,选择起始地,
+freight.destination,ປາຍທາງ,Destination,,目的地,
+freight.selectDestination,ເລືອກປາຍທາງ,Select destination,,选择目的地,
+freight.weightLabel,ນ້ຳໜັກ (Kg),Weight (Kg),,重量 (Kg),
+freight.weightPlaceholder,ນ້ຳໜັກ,Weight,,重量,
+freight.sizeLabel,ຂະໜາດ (Cm),Dimensions (Cm),,尺寸 (Cm),
+freight.length,ຄວາມຍາວ,Length,,长,
+freight.width,ຄວາມກວ້າງ,Width,,宽,
+freight.height,ຄວາມສູງ,Height,,高,
+freight.calculate,ຄໍານວນຄ່າຂົນສົ່ງ,Calculate freight,,计算运费,
+freight.estimated,ຄາດຄະເນຄ່າຂົນສົ່ງ,Estimated freight,,预估运费,
+freight.recalculate,ຄິດໄລ່ໃໝ່,Recalculate,,重新计算,
+freight.pleaseSelectOrigin,ກະລຸນາເລືອກຕົ້ນທາງ,Please select origin,,请选择起始地,
+freight.pleaseSelectDestination,ກະລຸນາເລືອກປາຍທາງ,Please select destination,,请选择目的地,
+freight.pleaseEnterWeight,ກະລຸນາປ້ອນນ້ຳໜັກ,Please enter weight,,请输入重量,
+freight.pleaseEnterLength,ກະລຸນາປ້ອນຄວາມຍາວ,Please enter length,,请输入长度,
+freight.pleaseEnterWidth,ກະລຸນາປ້ອນຄວາມກວ້າງ,Please enter width,,请输入宽度,
+freight.pleaseEnterHeight,ກະລຸນາປ້ອນຄວາມສູງ,Please enter height,,请输入高度,
+freight.weightMustBePositive,ນ້ຳໜັກຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0,Weight must be greater than 0,,重量必须大于 0,
+freight.lengthMustBePositive,ຄວາມຍາວຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0,Length must be greater than 0,,长度必须大于 0,
+freight.widthMustBePositive,ຄວາມກວ້າງຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0,Width must be greater than 0,,宽度必须大于 0,
+freight.heightMustBePositive,ຄວາມສູງຕ້ອງເປັນຕົວເລກທີ່ມາກກວ່າ 0,Height must be greater than 0,,高度必须大于 0,
+freight.cannotCalculate,ບໍ່ສາມາດຄິດໄລ່ຄ່າຂົນສົ່ງໄດ້,Unable to calculate freight,,无法计算运费,
+freight.calculateError,ເກີດຂໍ້ຜິດພາດໃນການຄິດໄລ່ຄ່າຂົນສົ່ງ,Error calculating freight,,计算运费时出错,
+searchBranch.titlePhone,ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍເບີຜູ້ທີ່ເຄີຍໃຊ້ບໍລິການ,Search branch by previous customer phone,,按曾使用过服务的客户电话搜索分行,
+searchBranch.titleBranch,ຄົ້ນຫາຂໍ້ມູນສາຂາດ້ວຍຊື່ສາຂາ,Search branch by name,,按分行名称搜索,
+searchBranch.enterPhone,ປ້ອນເບີໂທລະສັບ,Enter phone number,,输入电话号码,
+searchBranch.enterBranchName,ປ້ອນຊື່ສາຂາ,Enter branch name,,输入分行名称,
+searchBranch.searchLabel,ຄົ້ນຫາ,Search,,搜索,
+searchBranch.resultByPhone,ຜົນການຄົ້ນຫາຈາກເບີ,Result for phone,,电话搜索结果,
+searchBranch.resultByBranch,ຜົນການຄົ້ນຫາ,Search result,,搜索结果,
+searchBranch.noData,ບໍ່ມີຂໍ້ມູນ,No data,,暂无数据,
+searchBranch.addressLabel,ທີ່ຢູ່,Address,,地址,
+searchBranch.searching,ກຳລັງຄົ້ນຫາ...,Searching...,,搜索中...,
+searchBranch.branchInfo,ຂໍ້ມູນສາຂາ,Branch info,,分行信息,
+searchBranch.phoneInvalid,ເບີຕ້ອງ 6-14 ຕົວເລກ.,Phone must be 6-14 digits.,,电话号码必须为 6-14 位数字。,
+searchBranch.notFoundShort,ບໍ່ພົບຂໍ້ມູນ.,No data found.,,未找到数据。,
+searchBranch.unexpectedError,ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່.,An unexpected error occurred. Please try again.,,发生意外错误，请重试。,
+home.hero.title,ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ,We deliver more than just shipping,,我们提供的不只是运输,
+home.hero.subtitle,ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ,Send your parcels nationwide and across the region,,为您寄送包裹至全国及周边地区,
+home.search.placeholder,ປ້ອນເລກພັດສະດຸ ຫຼື ເບີໂທ,Enter tracking number or phone,,输入运单号或电话,
+home.search.button,ຄົ້ນຫາພັດສະດຸ,Track parcel,,追踪包裹,
+home.search.loading,ກຳລັງຄົ້ນຫາ...,Searching...,,搜索中...,
+home.services.title,ບໍລິການຂອງພວກເຮົາ,Our Services,,我们的服务,
+home.services.preFillForm,ກອກຂໍ້ມູນລ່ວງໜ້າ,Pre-fill form,,预填信息,
+home.services.parcelStatus,ສະຖານະພັດສະດຸ,Parcel status,,包裹状态,
+home.services.cod,COD,COD,,COD,
+home.services.servicePoints,ຈຸດບໍລິການ,Service points,,服务网点,
+home.services.callPickup,ເອິ້ນຮັບເຄື່ອງ,Call for pickup,,上门取件,
+home.services.reportDamage,ແຈ້ງເຄື່ອງເສຍຫາຍ,Report damage,,报告损坏,
+home.services.calcFreight,ຄຳນວນຄ່າຂົນສົ່ງ,Calculate shipping,,运费计算,
+home.services.alertMessage,ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ພວກເຮົາຈະເປີດໃຊ້ງານໃນໄວໆນີ້,This service is not yet available. We will launch it soon.,,此服务目前尚未开放，我们将很快上线。,
+home.download.title,ດາວໂຫຼດແອັບພິເຄຊັນ HAL Super App,Download the HAL Super App,,下载 HAL Super App,
+home.download.subtitle,ສະແກນ QR Code ເພື່ອດາວໂຫຼດແອັບພິເຄຊັ່ນ HAL Super App ເພື່ອຕິດຕາມພັດສະດຸຂອງທ່ານ ແລະ ໃຊ້ບໍລິການຂອງພວກເຮົາຜ່ານມືຖືໄດ້ຢ່າງສະດວກ,Scan the QR code to download the HAL Super App so you can track your parcels and use our services from your phone.,,扫描二维码下载 HAL Super App，方便地通过手机追踪您的包裹并使用我们的服务。,

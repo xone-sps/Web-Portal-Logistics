@@ -1,12 +1,12 @@
 <template>
   <div class="branch-search !w-full">
-    <h2 class="text-xl">ຄົ້ນຫາດ້ວຍຊື່ສາຂາ</h2>
+    <h2 class="text-xl">{{ t('searchBranch.titleBranch') }}</h2>
     <div class="w-full flex justify-content-center">
       <div class="w-full">
         <a-row :gutter="16" class="text-base">
           <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
             <div class="field">
-              <label name="province">ເລືອກແຂວງ</label>
+              <label name="province">{{ t('branch.selectProvince') }}</label>
               <a-select
                   class="w-full"
                   v-model:value="selectedProvince"
@@ -15,13 +15,13 @@
                   @change="handleChangeProvince"
                   show-clear
                   clear-icon="pi pi-times-circle"
-                  placeholder="ເລືອກແຂວງ"
+                  :placeholder="t('branch.selectProvince')"
               />
             </div>
           </a-col>
           <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
             <div class="field">
-              <label name="district">ເລືອກເມືອງ</label>
+              <label name="district">{{ t('branch.selectDistrict') }}</label>
               <a-select
                   v-model:value="selectedDistrict"
                   show-clear
@@ -30,25 +30,25 @@
                   :field-names="{ label: 'name', value: 'id' }"
                   @change="handleChangeDistrict"
                   clear-icon="pi pi-times-circle"
-                  placeholder="ເລືອກເມືອງ"
+                  :placeholder="t('branch.selectDistrict')"
                   :disabled="!selectedProvince"
               />
             </div>
           </a-col>
           <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
             <div class="field">
-              <label name="branch">ຄົ້ນຫາຕາມຊື່ສາຂາ, ລະຫັດສາຂາ</label>
+              <label name="branch">{{ t('branch.searchByName') }}</label>
               <a-input
                   v-model:value="selectBranch"
                   @input="filterBranch"
-                  placeholder="ປ້ອນຊື່ສາຂາ,ລະຫັດສາຂາ"
+                  :placeholder="t('branch.enterBranchName')"
                   class="w-full"
               />
-            </div> 
+            </div>
           </a-col>
         </a-row>
         <div class="flex items-center mt-2 text-base border-b-1 border-gray-300 pb-2">
-          ສະຖານະສາຂາ <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span :class="branchStatus ? 'bg-green-600' : 'bg-red-600'" class="text-white px-2 rounded">{{ branchStatus ? 'ເປີດ' : 'ປິດ' }}</span></a-checkbox>
+          {{ t('branch.branchStatus') }} <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span :class="branchStatus ? 'bg-green-600' : 'bg-red-600'" class="text-white px-2 rounded">{{ branchStatus ? t('branch.open') : t('branch.closed') }}</span></a-checkbox>
         </div>
         <div v-if="!isLoading" class="overflow-auto" style="width:100%;height: 600px;">
           <ul class="p-0 text-base mt-0">
@@ -63,17 +63,17 @@
               }">
               <div @click.stop="copyToClipboard(item)" class="flex-1 min-w-0 pr-2">
                 <span
-                    class="bg-red-500 px-3 text-white rounded">ສາຂາ.{{ item.name }}</span>
-                          <span 
-                     :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'" 
+                    class="bg-red-500 px-3 text-white rounded">{{ t('branch.branchPrefix') }}.{{ item.name }}</span>
+                          <span
+                     :class="item.status === 1 ? 'bg-green-600 text-white' : 'bg-red-600 text-white'"
                       class="px-2 rounded !ml-2">
-                   {{ item.status === 1 ? 'ເປີດ' : 'ປິດ' }}
+                   {{ item.status === 1 ? t('branch.open') : t('branch.closed') }}
                     </span>
-    
+
 
                 <div class="break-words">
-                  | ຂ.{{ item.province?.name }} | ມ.{{ item.district?.name }} | ບ.{{ item.village?.name }} |
-                  ລະຫັດສາຂາ.{{ item.code }}
+                  | {{ t('branch.provinceAbbr') }}{{ item.province?.name }} | {{ t('branch.districtAbbr') }}{{ item.district?.name }} | {{ t('branch.villageAbbr') }}{{ item.village?.name }} |
+                  {{ t('branch.branchCode') }}.{{ item.code }}
                 </div>
               </div>
               <div @click.stop="copyToClipboard(item)" class="cursor-pointer mr-2">
@@ -96,12 +96,15 @@
 </template>
 <script setup>
 import { ref, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { api } from '@/plugins/axios';
 import {message} from "ant-design-vue";
 import {
   CopyOutlined,
 } from "@ant-design/icons-vue";
 import SkeletonSearchBranch from '@/components/SkeletonSearchBranch.vue';
+
+const { t } = useI18n();
 
 const emit = defineEmits(['change', 'selectedStartBranch'])
 const props = defineProps(['excelSearch'])
@@ -193,9 +196,9 @@ function handleChangeDistrict(district) {
 }
 
 const copyToClipboard = (branch) => {
-  const formattedText = `ສາຂາ.${branch.name} | ຂ.${branch?.province?.name} | ມ.${branch?.district?.name} | ບ.${branch?.village?.name} | ລະຫັດສາຂາ.${branch?.code}`
+  const formattedText = `${t('branch.branchPrefix')}.${branch.name} | ${t('branch.provinceAbbr')}${branch?.province?.name} | ${t('branch.districtAbbr')}${branch?.district?.name} | ${t('branch.villageAbbr')}${branch?.village?.name} | ${t('branch.branchCode')}.${branch?.code}`
   navigator.clipboard.writeText(formattedText).then(() => {
-    message.success('ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.')
+    message.success(t('branch.copySuccess'))
   })
   if (props.excelSearch) {
     emit('close', formattedText)
