@@ -185,6 +185,13 @@ export default {
     size: "Size",
     amountToPay: "Total to pay",
     parcelMovement: "Parcel movement",
+    breadcrumbHome: "Home",
+    breadcrumbParcel: "Parcel",
+    breadcrumbOutboundDetail: "Outbound parcel detail",
+    breadcrumbInboundDetail: "Inbound parcel detail",
+    breadcrumbNews: "News",
+    breadcrumbNewsList: "News list",
+    breadcrumbPromotion: "Promotion",
   },
   selfDelivery: {
     senderInfo: "Sender info",

@@ -186,6 +186,13 @@ export default {
     size: 'ຂະໜາດ',
     amountToPay: 'ຍອດທີ່ຕ້ອງຈ່າຍ',
     parcelMovement: 'ການເຄື່ອນໄຫວຂອງພັດສະດຸ',
+    breadcrumbHome: 'ໜ້າຫຼັກ',
+    breadcrumbParcel: 'ພັດສະດຸ',
+    breadcrumbOutboundDetail: 'ລາຍລະອຽດ ພັດສະດຸຂາອອກ',
+    breadcrumbInboundDetail: 'ລາຍລະອຽດ ພັດສະດຸຂາເຂົ້າ',
+    breadcrumbNews: 'ຂ່າວສານ',
+    breadcrumbNewsList: 'ລາຍການຂ່າວສານ',
+    breadcrumbPromotion: 'ໂປຣໂມຊັນ',
   },
   selfDelivery: {
     senderInfo: 'ຂໍ້ມູນຜູ້ຝາກ',

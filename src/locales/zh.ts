@@ -185,6 +185,13 @@ export default {
     size: "尺寸",
     amountToPay: "应付总额",
     parcelMovement: "包裹追踪",
+    breadcrumbHome: "首页",
+    breadcrumbParcel: "包裹",
+    breadcrumbOutboundDetail: "出库包裹详情",
+    breadcrumbInboundDetail: "入库包裹详情",
+    breadcrumbNews: "新闻",
+    breadcrumbNewsList: "新闻列表",
+    breadcrumbPromotion: "促销",
   },
   selfDelivery: {
     senderInfo: "寄件人信息",
