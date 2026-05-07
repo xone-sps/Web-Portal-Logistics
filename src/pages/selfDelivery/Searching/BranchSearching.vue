@@ -1,6 +1,6 @@
 <template>
   <div class="branch-search !w-full">
-    <h2 class="text-xl">{{ t('searchBranch.titleBranch') }}</h2>
+    <h2 class="text-base font-semibold">{{ t('searchBranch.titleBranch') }}</h2>
     <div class="w-full flex justify-content-center">
       <div class="w-full">
         <a-row :gutter="16" class="text-base">

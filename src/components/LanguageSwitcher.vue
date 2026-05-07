@@ -56,8 +56,11 @@ function onMenuClick({ key }: { key: AppLocale | string }) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  /* Match the height + padding of an AntD default <a-button> so it sits
+     visually aligned with the Logout button next to it. */
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
   cursor: pointer;
   border: 1px solid transparent;
   background: transparent;

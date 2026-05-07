@@ -1,6 +1,6 @@
 <template>
   <div class="phone-search">
-    <h2 class="text-xl pb-2">{{ t('searchBranch.titlePhone') }}</h2>
+    <h2 class="text-base font-semibold pb-2">{{ t('searchBranch.titlePhone') }}</h2>
     <div class="input-group">
       <a-input
           style="width:400px"

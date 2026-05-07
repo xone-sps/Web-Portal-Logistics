@@ -2,8 +2,8 @@
   <a-layout-header class="!bg-white flex items-center justify-between !px-7 border-b border-gray-200 shadow">
     <!-- Title aligned to start -->
     <a-typography-title :level="4" class="mb-0 text-black">
-      <span class="text-xl">{{pageTitle}}</span>
-      <p class="text-sub-title">{{pageDescription}}</p>
+      <span class="text-base font-semibold">{{pageTitle}}</span>
+      <p class="text-sub-title text-xs">{{pageDescription}}</p>
     </a-typography-title>
     <!-- Avatar aligned to end -->
 
