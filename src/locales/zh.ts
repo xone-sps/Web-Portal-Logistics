@@ -26,6 +26,11 @@ export default {
     tracking: "包裹追踪",
     promotion: "促销与新闻",
     about: "关于我们",
+    menuTitle: "菜单",
+    home: "首页",
+    signIn: "登录",
+    getStarted: "立即开始",
+    hotline: "热线",
   },
   auth: {
     login: "登录",

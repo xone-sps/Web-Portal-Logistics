@@ -26,6 +26,11 @@ export default {
     tracking: "Tracking",
     promotion: "Promotions & News",
     about: "About Us",
+    menuTitle: "Menu",
+    home: "Home",
+    signIn: "Sign in",
+    getStarted: "Get started",
+    hotline: "Hotline",
   },
   auth: {
     login: "Login",

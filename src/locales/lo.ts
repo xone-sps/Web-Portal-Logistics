@@ -26,6 +26,11 @@ export default {
     tracking: 'ຕິດຕາມພັດສະດຸ',
     promotion: 'ໂປຣໂມຊັນ ແລະ ຂ່າວສານ',
     about: 'ກ່ຽວກັບພວກເຮົາ',
+    menuTitle: 'ເມນູ',
+    home: 'ໜ້າຫຼັກ',
+    signIn: 'ເຂົ້າສູ່ລະບົບ',
+    getStarted: 'ເລີ່ມຕົ້ນ',
+    hotline: 'ສາຍດ່ວນ',
   },
   auth: {
     login: 'ເຂົ້າສູ່ລະບົບ',
