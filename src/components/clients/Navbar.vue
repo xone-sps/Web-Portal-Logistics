@@ -370,12 +370,12 @@ const onGetStartedClick = () => {
 }
 
 .mm-auth-section {
-  padding: 12px 20px 16px;
+  padding: 16px 20px 20px;
   border-top: 1px solid #f0f0f0;
   border-bottom: 1px solid #f0f0f0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 
 .mm-signin-link {
