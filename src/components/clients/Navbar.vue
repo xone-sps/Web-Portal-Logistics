@@ -170,8 +170,8 @@
           </div>
           <div class="mm-contact-row">
             <MailOutlined class="mm-contact-icon" />
-            <a href="mailto:hal.lao.2008@hotmail.com" class="mm-contact-text mm-contact-link">
-              hal.lao.2008@hotmail.com
+            <a href="mailto:info@halexpress.la" class="mm-contact-text mm-contact-link">
+              info@halexpress.la
             </a>
           </div>
         </div>
