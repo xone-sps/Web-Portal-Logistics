@@ -96,7 +96,6 @@
               <div class="mm-brand-tagline">{{ t('common.brandTagline') }}</div>
             </div>
           </router-link>
-          <span class="mm-menu-label">{{ t('nav.menuTitle') }}</span>
           <button class="mm-close" @click="closeMobileMenu" aria-label="Close menu">
             <CloseOutlined />
           </button>
@@ -319,6 +318,7 @@ const onGetStartedClick = () => {
 .mm-close {
   width: 32px;
   height: 32px;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
