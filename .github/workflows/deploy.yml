@@ -19,7 +19,10 @@ jobs:
           node-version: 18
 
       - name: 📦 Install dependencies
-        run: npm install
+        # Use npm ci (not install) so optional platform-specific binaries
+        # like @tailwindcss/oxide-linux-x64-gnu are honored from the lockfile.
+        # See https://github.com/npm/cli/issues/4828
+        run: npm ci --include=optional
       # - name: 📝 Create .env.production
       #   run: |
       #     echo "NODE_ENV=production" > .env.production
