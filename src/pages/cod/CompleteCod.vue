@@ -30,7 +30,7 @@
               <!-- Start Date -->
               <a-date-picker
                 v-model:value="codStore.startDate"
-                placeholder="ມື້ເລີ່ມຕົ້ນ"
+                :placeholder="t('cod.startDate')"
                 class="!mr-3"
                 style="width: 200px"
                 format="DD-MM-YYYY"
@@ -39,7 +39,7 @@
               <!-- End Date -->
               <a-date-picker
                 v-model:value="codStore.endDate"
-                placeholder="ມື້ສິ້ນສຸດ"
+                :placeholder="t('cod.endDate')"
                 class="!mr-3"
                 style="width: 200px"
                 format="DD-MM-YYYY"
@@ -51,7 +51,7 @@
                 class="search-button !bg-blue-500 !text-white !mr-4"
                 @click="searching"
               >
-                ຄົ້ນຫາ
+                {{ t('common.search') }}
               </a-button>
               <!-- Clear Button -->
               <a-button
@@ -60,7 +60,7 @@
                 @click="codStore.clearSearch"
               >
                 <ClearOutlined class="!mr-1" />
-                ລົບການຄົ້ນຫາ
+                {{ t('cod.clearSearch') }}
               </a-button>
               <!-- Export Button with Progress -->
               <a-button
@@ -121,14 +121,16 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, reactive } from "vue";
+import { computed, onMounted, ref, reactive } from "vue";
+import { useI18n } from "vue-i18n";
 import { useExportStore } from "@/stores/useExportStore";
 import Pagination from "@/components/Pagination.vue";
 import { EyeOutlined, FileExcelOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { useCodStore } from "@/stores/cod/codStore";
-import { completeCodColumns } from "@/utils/tableColumns";
+import { makeCompleteCodColumns } from "@/utils/tableColumns";
 
+const { t } = useI18n();
 const exportStore = useExportStore();
 const router = useRouter();
 const searchQuery = ref("");
@@ -137,7 +139,7 @@ const codStore = useCodStore();
 // Create a reactive object to track loading states for each row
 const loadingStates = reactive<Record<string, boolean>>({});
 
-const columns = completeCodColumns;
+const columns = computed(() => makeCompleteCodColumns(t));
 
 // Disable dates for the Start Date picker
 const disableStartDate = (current: Date) => {

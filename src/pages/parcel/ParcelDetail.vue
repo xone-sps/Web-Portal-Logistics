@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watchEffect, ref, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { message } from "ant-design-vue";
 import Breadcrumb from "@/components/breadcrumb.vue";
@@ -16,6 +17,8 @@ import {
   EyeOutlined,
 } from "@ant-design/icons-vue";
 import { useInboundParcelStore } from "@/stores/parcel/inboundStore";
+
+const { t } = useI18n();
 
 const billRef = ref<HTMLElement | null>(null);
 const showTrackingDrawer = ref(false);
@@ -107,13 +110,13 @@ const openTrackingDrawer = () => {
               <img :src="logo" alt="Logo" class="w-12 h-12" />
               <div>
                 <h3 class="font-semibold text-gray-800">
-                  ຮຸ່ງອາລຸນຂົນສົ່ງດ່ວນ
+                  {{ t('common.brandTagline') }}
                 </h3>
-                <p class="text-xs text-gray-500">ໂນ້ຍາດ່ວນ: 1419</p>
+                <p class="text-xs text-gray-500">{{ t('parcel.hotline') }}: 1419</p>
               </div>
             </div>
             <div class="text-right">
-              <p class="text-xs text-gray-500">ວັນທີສົ່ງບິນ</p>
+              <p class="text-xs text-gray-500">{{ t('cod.columnShipmentDate') }}</p>
               <p class="font-semibold text-gray-800">
                 {{ inboundStore.shipmentInfo.pickup_date }}
               </p>
@@ -123,7 +126,7 @@ const openTrackingDrawer = () => {
           <!-- Tracking Info -->
           <div class="my-4">
             <div class="flex justify-between items-center">
-              <span class="text-gray-500 text-sm">ເລກພັດສະດຸ</span>
+              <span class="text-gray-500 text-sm">{{ t('cod.columnShipmentNumber') }}</span>
               <span class="font-semibold">
                 {{ inboundStore.shipmentInfo.bill_number }}
               </span>
@@ -188,7 +191,7 @@ const openTrackingDrawer = () => {
           <div class="my-4 py-3">
             <div class="flex justify-between">
               <div>
-                <p class="text-gray-500 text-sm">ຜູ້ສົ່ງ</p>
+                <p class="text-gray-500 text-sm">{{ t('parcel.sender') }}</p>
                 <p class="font-semibold">
                   {{ inboundStore.shipmentInfo.sender_name }}
                 </p>
@@ -197,7 +200,7 @@ const openTrackingDrawer = () => {
                 </p>
               </div>
               <div class="text-right">
-                <p class="text-gray-500 text-sm">ຜູ້ຮັບ</p>
+                <p class="text-gray-500 text-sm">{{ t('parcel.columnReceiver') }}</p>
                 <p class="font-semibold">
                   {{ inboundStore.shipmentInfo.receiver_name }}
                 </p>
@@ -212,20 +215,20 @@ const openTrackingDrawer = () => {
           <div class="my-4">
             <div class="space-y-2 text-sm">
               <div class="flex justify-between">
-                <span class="text-gray-500">ນ້ຳໜັກ</span>
+                <span class="text-gray-500">{{ t('parcel.weight') }}</span>
                 <span class="font-semibold">
                   {{ inboundStore.shipmentInfo.total_weight }}
                   {{ inboundStore.shipmentInfo.weight_unit }}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-gray-500">ຈຳນວນ</span>
+                <span class="text-gray-500">{{ t('parcel.quantity') }}</span>
                 <span class="font-semibold">
                   {{ inboundStore.shipmentInfo.item_count }}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-gray-500">ຂະໜາດ</span>
+                <span class="text-gray-500">{{ t('parcel.size') }}</span>
                 <span class="font-semibold">
                   {{ inboundStore.shipmentInfo.total_dimension_length }}
                   {{ inboundStore.shipmentInfo.volume_unit }}</span
@@ -243,7 +246,7 @@ const openTrackingDrawer = () => {
                 >
               </div>
               <div class="flex justify-between">
-                <span class="text-gray-500">ຄ່າຂົນສົ່ງ</span>
+                <span class="text-gray-500">{{ t('parcel.columnFreight') }}</span>
                 <span class="font-semibold">
                   {{
                     inboundStore.shipmentInfo.total_freight != null
@@ -255,7 +258,7 @@ const openTrackingDrawer = () => {
               </div>
               <div class="dashed-line"></div>
               <div class="flex justify-between">
-                <span class="text-gray-500">ຍອດທີ່ຕ້ອງຈ່າຍ</span>
+                <span class="text-gray-500">{{ t('parcel.amountToPay') }}</span>
                 <span class="font-semibold text-red-500">
                   {{
                     (
@@ -279,7 +282,7 @@ const openTrackingDrawer = () => {
       <div class="w-2/3 ml-4">
         <div class="p-4 bg-white">
           <h4 class="text-md font-semibold !mb-6 !text-gray-800">
-            ການເຄື່ອນໄຫວຂອງພັດສະດຸ
+            {{ t('parcel.parcelMovement') }}
           </h4>
           <!-- Tracking Timeline -->
           <a-timeline mode="left">
@@ -317,7 +320,7 @@ const openTrackingDrawer = () => {
   <!-- Tracking Details Drawer -->
   <TrackingView
     v-model="showTrackingDrawer"
-    title="ລາຍລະອຽດພັດສະດຸ"
+    :title="t('cod.parcelDetail')"
     :parcel-data="inboundStore.shipmentInfo"
     :tracking-events="inboundStore.trackingEvent"
   />

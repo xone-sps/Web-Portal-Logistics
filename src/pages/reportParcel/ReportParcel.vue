@@ -5,7 +5,7 @@
   <div class="flex">
           <a-date-picker
             v-model:value="startDate"
-            placeholder="ມື້ເລີ່ມຕົ້ນ"
+            :placeholder="t('cod.startDate')"
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
@@ -13,7 +13,7 @@
           />
           <a-date-picker
             v-model:value="endDate"
-            placeholder="ມື້ສິ້ນສຸດ"
+            :placeholder="t('cod.endDate')"
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
@@ -21,24 +21,24 @@
           />
           <a-select
             v-model:value="status"
-            placeholder="ສະຖານະ"
+            :placeholder="t('report.statusLabel')"
             class="!mr-3"
             style="width: 220px"
           >
-            <a-select-option value="">ທັງໝົດ</a-select-option>
-            <a-select-option value="pending">ລໍຖ້າດຳເນີນການ</a-select-option>
-            <a-select-option value="resolved">ແກ້ໄຂແລ້ວ</a-select-option>
+            <a-select-option value="">{{ t('report.statusAll') }}</a-select-option>
+            <a-select-option value="pending">{{ t('report.statusPending') }}</a-select-option>
+            <a-select-option value="resolved">{{ t('report.statusResolved') }}</a-select-option>
           </a-select>
           <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
-            ຄົ້ນຫາ
+            {{ t('common.search') }}
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
             <ClearOutlined class="!mr-1" />
-            ລົບການຄົ້ນຫາ
+            {{ t('cod.clearSearch') }}
           </a-button>
         </div>
 
@@ -47,7 +47,7 @@
     <a-card>
       <div class="flex justify-between items-center !mb-4">
        <div class="">
-         <p class="text-gray-500">ສະແດງ ລາຍການ {{ issueParcels.length }} ລາຍການ</p>
+         <p class="text-gray-500">{{ t('selfDelivery.showItemsLabel', { count: issueParcels.length }) }}</p>
        </div>
 
         <!-- Pagination & Search -->
@@ -61,7 +61,7 @@
           <div class="relative w-80">
             <a-input-search
                 v-model:value="searchQuery"
-                placeholder="ຄົ້ນຫາເລກບິນ, ຊື່ລູກຄ້າ..."
+                :placeholder="t('report.searchPlaceholder')"
                 class="!w-full !pl-10 text-left"
                 @search="onSearch"
             >
@@ -126,27 +126,24 @@
 
           <!-- Display amount -->
           <template v-if="column.key === 'amount'">
-            {{ record.amount?.toLocaleString() || '0' }} ກິບ
+            {{ record.amount?.toLocaleString() || '0' }} {{ t('report.kip') }}
           </template>
 
           <!-- Truncate description if too long -->
           <template v-if="column.key === 'description'">
             <div class="max-w-xs">
               <span :title="record.description" class="truncate block">
-                {{ record.description || 'ບໍ່ມີລາຍລະອຽດ' }}
+                {{ record.description || t('report.noDetails') }}
               </span>
             </div>
           </template>
 
           <!-- Action buttons -->
           <template v-if="column.key === 'action'">
-            <!-- <a-button type="link" @click="viewIssueDetail(record.id)" :loading="detailLoading">
-              <EyeOutlined class="text-blue-500 text-xl cursor-pointer" />
-            </a-button> -->
             <a-popconfirm
-              title="ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບ?"
-              ok-text="ແມ່ນ"
-              cancel-text="ບໍ່"
+              :title="t('common.confirmDelete')"
+              :ok-text="t('common.yes')"
+              :cancel-text="t('common.no')"
               @confirm="deleteIssue(record.id)"
             >
               <a-button type="link" :loading="loading">
@@ -162,7 +159,7 @@
     <!-- Issue Report Drawer -->
     <a-drawer
       v-model:open="isDrawerOpen"
-      title="ລາຍງານບັນຫາພັດສະດຸ"
+      :title="t('report.title')"
       placement="right"
       width="500"
       :closable="true"
@@ -174,57 +171,57 @@
         @finish="submitCreateForm"
       >
         <!-- Shipment ID -->
-        <a-form-item 
-          label="ເລກບິນ" 
+        <a-form-item
+          :label="t('report.invoiceLabel')"
           name="shipment_id"
-          :rules="[{ required: true, message: 'ກະລຸນາປ້ອນເລກບິນ' }]"
+          :rules="[{ required: true, message: t('report.invoicePlaceholder') }]"
         >
-          <a-input 
-            v-model:value="createForm.shipment_id" 
-            placeholder="ເລກບິນ"
+          <a-input
+            v-model:value="createForm.shipment_id"
+            :placeholder="t('report.invoiceLabel')"
             type="text"
           />
         </a-form-item>
 
         <!-- Issue Type -->
-        <a-form-item 
-          label="ປະເພດບັນຫາ" 
+        <a-form-item
+          :label="t('report.issueTypeLabel')"
           name="type"
         >
-          <a-select 
-            v-model:value="createForm.type" 
+          <a-select
+            v-model:value="createForm.type"
             :options="issueTypeOptions"
-            placeholder="ເລືອກປະເພດບັນຫາ"
+            :placeholder="t('report.issueTypePlaceholder')"
           />
         </a-form-item>
 
         <!-- Contact Number -->
-        <a-form-item 
-          label="ເບີໂທຕິດຕໍ່" 
+        <a-form-item
+          :label="t('report.contactPhoneLabel')"
           name="contact_number"
-          :rules="[{ required: true, message: 'ກະລຸນາປ້ອນເບີໂທຕິດຕໍ່' }]"
+          :rules="[{ required: true, message: t('report.contactPhonePlaceholder') }]"
         >
-          <a-input 
-            v-model:value="createForm.contact_number" 
-            placeholder="ປ້ອນເບີໂທຕິດຕໍ່"
+          <a-input
+            v-model:value="createForm.contact_number"
+            :placeholder="t('report.contactPhonePlaceholder')"
           />
         </a-form-item>
 
         <!-- Description -->
-        <a-form-item 
-          label="ລາຍລະອຽດບັນຫາ" 
+        <a-form-item
+          :label="t('report.descriptionLabel')"
           name="description"
-          :rules="[{ required: true, message: 'ກະລຸນາປ້ອນລາຍລະອຽດບັນຫາ' }]"
+          :rules="[{ required: true, message: t('report.descriptionRequired') }]"
         >
-          <a-textarea 
-            v-model:value="createForm.description" 
-            placeholder="ອະທິບາຍລາຍລະອຽດບັນຫາ"
+          <a-textarea
+            v-model:value="createForm.description"
+            :placeholder="t('report.descriptionPlaceholder')"
             :rows="4"
           />
         </a-form-item>
 
         <!-- Image Upload -->
-        <a-form-item label="ຮູບພາບ">
+        <a-form-item :label="t('report.imageLabel')">
           <a-upload
             list-type="picture-card"
             :file-list="createForm.images"
@@ -235,7 +232,7 @@
           >
             <div>
               <PlusOutlined />
-              <div class="mt-2">ອັບໂຫຼດຮູບ</div>
+              <div class="mt-2">{{ t('report.uploadImage') }}</div>
             </div>
           </a-upload>
         </a-form-item>
@@ -243,15 +240,15 @@
         <!-- Submit Buttons -->
         <div class="flex justify-end gap-2 mt-6">
           <a-button @click="closeDrawer">
-            ຍົກເລີກ
+            {{ t('common.cancel') }}
           </a-button>
-          <a-button 
-            type="primary" 
+          <a-button
+            type="primary"
             html-type="submit"
             :loading="formLoading"
             class="!bg-red-500 hover:!bg-red-600"
           >
-            ສົ່ງລາຍງານ
+            {{ t('report.submit') }}
           </a-button>
         </div>
       </a-form>
@@ -260,7 +257,7 @@
     <!-- Issue Detail Modal -->
     <a-modal
       v-model:open="isDetailModalOpen"
-      title="ລາຍລະອຽດບັນຫາພັດສະດຸ"
+      :title="t('report.detailTitle')"
       :width="900"
       @cancel="closeDetailModal"
       :footer="null"
@@ -268,23 +265,23 @@
       <div v-if="selectedIssue" class="space-y-4">
         <!-- Issue ID -->
         <div class="border-b pb-3">
-          <h3 class="text-lg font-semibold text-gray-700">ຂໍ້ມູນພື້ນຖານ</h3>
+          <h3 class="text-lg font-semibold text-gray-700">{{ t('report.basicInfo') }}</h3>
         </div>
-        
+
         <!-- Basic Info Grid -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="text-sm font-medium text-gray-600">ເລກບິນ:</label>
+            <label class="text-sm font-medium text-gray-600">{{ t('report.invoiceLabel') }}:</label>
             <p class="text-base font-semibold">{{ selectedIssue.shipment?.shipment_number || 'N/A' }}</p>
           </div>
           <div>
-            <label class="text-sm font-medium text-gray-600">ປະເພດບັນຫາ:</label>
+            <label class="text-sm font-medium text-gray-600">{{ t('report.issueTypeLabel') }}:</label>
             <p class="text-base">
               <a-tag color="blue">{{ selectedIssue?.type_name }}</a-tag>
             </p>
           </div>
           <div>
-            <label class="text-sm font-medium text-gray-600">ສະຖານະ:</label>
+            <label class="text-sm font-medium text-gray-600">{{ t('report.statusLabel') }}:</label>
             <p class="text-base">
               <a-tag :color="selectedIssue.status === 4 ? 'green' : selectedIssue.status === 1 ? 'orange' : 'red'">
                 {{ selectedIssue.status_name }}
@@ -292,25 +289,25 @@
             </p>
           </div>
           <div>
-            <label class="text-sm font-medium text-gray-600">ເບີໂທຕິດຕໍ່:</label>
+            <label class="text-sm font-medium text-gray-600">{{ t('report.contactPhoneLabel') }}:</label>
             <p class="text-base">{{ selectedIssue.contact_number }}</p>
           </div>
           <div>
-            <label class="text-sm font-medium text-gray-600">ຈຳນວນເງິນ:</label>
-            <p class="text-base font-semibold text-green-600">{{ selectedIssue.amount?.toLocaleString() || '0' }} ກິບ</p>
+            <label class="text-sm font-medium text-gray-600">{{ t('report.amountValue') }}:</label>
+            <p class="text-base font-semibold text-green-600">{{ selectedIssue.amount?.toLocaleString() || '0' }} {{ t('report.kip') }}</p>
           </div>
         </div>
 
         <!-- Customer Info -->
         <div v-if="selectedIssue.customer" class="border-t pt-4">
-          <h4 class="text-md font-semibold text-gray-700 mb-2">ຂໍ້ມູນຜູ້ຝາກ</h4>
+          <h4 class="text-md font-semibold text-gray-700 mb-2">{{ t('report.senderInfo') }}</h4>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="text-sm font-medium text-gray-600">ຊື່:</label>
+              <label class="text-sm font-medium text-gray-600">{{ t('common.name') }}:</label>
               <p class="text-base">{{ selectedIssue.customer.name }} {{ selectedIssue.customer.surname }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">ເບີໂທ:</label>
+              <label class="text-sm font-medium text-gray-600">{{ t('common.phone') }}:</label>
               <p class="text-base">{{ selectedIssue.customer.tel }}</p>
             </div>
           </div>
@@ -318,22 +315,22 @@
 
         <!-- Description -->
         <div class="border-t pt-4">
-          <h4 class="text-md font-semibold text-gray-700 mb-2">ລາຍລະອຽດບັນຫາ</h4>
+          <h4 class="text-md font-semibold text-gray-700 mb-2">{{ t('report.descriptionLabel') }}</h4>
           <div class="bg-gray-50 p-4 rounded-lg">
-            <p class="text-base text-gray-700">{{ selectedIssue.description || 'ບໍ່ມີລາຍລະອຽດ' }}</p>
+            <p class="text-base text-gray-700">{{ selectedIssue.description || t('report.noDetails') }}</p>
           </div>
         </div>
 
         <!-- Dates -->
         <div class="border-t pt-4">
-          <h4 class="text-md font-semibold text-gray-700 mb-2">ວັນທີ</h4>
+          <h4 class="text-md font-semibold text-gray-700 mb-2">{{ t('cod.columnPaidDate') }}</h4>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="text-sm font-medium text-gray-600">ວັນທີສ້າງ:</label>
+              <label class="text-sm font-medium text-gray-600">{{ t('report.createdAt') }}:</label>
               <p class="text-base">{{ formatDate(selectedIssue.created_at) }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-600">ວັນທີອັບເດດ:</label>
+              <label class="text-sm font-medium text-gray-600">{{ t('report.updatedAt') }}:</label>
               <p class="text-base">{{ formatDate(selectedIssue.updated_at) }}</p>
             </div>
           </div>
@@ -341,7 +338,7 @@
 
         <!-- Images if any -->
         <div v-if="selectedIssue.images && selectedIssue.images.length > 0" class="border-t pt-4">
-          <h4 class="text-md font-semibold text-gray-700 mb-2">ຮູບພາບ</h4>
+          <h4 class="text-md font-semibold text-gray-700 mb-2">{{ t('report.imageLabel') }}</h4>
           <div class="grid grid-cols-3 gap-2">
             <img 
               v-for="(image, index) in selectedIssue.images" 
@@ -356,7 +353,7 @@
 
       <template #footer>
         <a-button @click="closeDetailModal">
-          ປິດ
+          {{ t('report.close') }}
         </a-button>
       </template>
     </a-modal>
@@ -365,7 +362,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { DeleteOutlined, PlusOutlined, EyeOutlined, SearchOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { api } from '@/plugins/axios';
 import Pagination from "@/components/Pagination.vue";
@@ -373,6 +371,8 @@ import { debounce } from "lodash";
 import dayjs, { Dayjs } from "dayjs";
 import { formatDate } from "@/utils/format";
 import { message } from "ant-design-vue";
+
+const { t } = useI18n();
 
 
 
@@ -399,12 +399,12 @@ const isDetailModalOpen = ref(false);
 const detailLoading = ref(false);
 const selectedIssue = ref<IssueParcel | null>(null);
 
-// Issue type options
-const issueTypeOptions = [
-  { label: "ໄດ້ຮັບຄວາມເສຍຫາຍ", value: 1 },
-  { label: "ເສຍ", value: 2 },
-  { label: "ອື່ນໆ", value: 3 }
-];
+// Issue type options (computed so labels react to locale)
+const issueTypeOptions = computed(() => [
+  { label: t('report.issueDamaged'), value: 1 },
+  { label: t('report.issueLost'), value: 2 },
+  { label: t('report.issueOther'), value: 3 }
+]);
 
 // Issue parcels data
 const issueParcels = ref<IssueParcel[]>([]);
@@ -540,7 +540,7 @@ const createIssueParcel = async (
     });
 
     if (response.data) {
-      message.success('ລາຍງານບັນຫາສຳເລັດ');
+      message.success(t('report.submitSuccess'));
       return true;
     }
     
@@ -552,9 +552,9 @@ const createIssueParcel = async (
     if (error.response?.status === 401) {
       message.error('Unauthorized - please login again');
     } else if (error.response?.status === 422) {
-      message.error('ຂໍ້ມູນບໍ່ຖືກຕ້ອງ');
+      message.error(t('report.invalidData'));
     } else {
-      message.error('ເກີດຂໍ້ຜິດພາດໃນການລາຍງານບັນຫາ');
+      message.error(t('report.submitError'));
     }
     return false;
   }
@@ -582,7 +582,7 @@ const deleteIssueParcel = async (
     });
 
     if (response.status === 200 || response.status === 204) {
-      message.success('ລົບບັນຫາສຳເລັດ');
+      message.success(t('report.deleteSuccess'));
       return true;
     }
     
@@ -594,11 +594,11 @@ const deleteIssueParcel = async (
     if (error.response?.status === 401) {
       message.error('Unauthorized - please login again');
     } else if (error.response?.status === 404) {
-      message.error('ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການລົບ');
+      message.error(t('report.deleteNotFound'));
     } else if (error.response?.status === 403) {
-      message.error('ບໍ່ມີສິດລົບຂໍ້ມູນນີ້');
+      message.error(t('report.deleteForbidden'));
     } else {
-      message.error('ເກີດຂໍ້ຜິດພາດໃນການລົບຂໍ້ມູນ');
+      message.error(t('report.deleteError'));
     }
     
     return false;
@@ -638,31 +638,31 @@ const getMyIssueParcelByID = async (
     if (error.response?.status === 401) {
       message.error('Unauthorized - please login again');
     } else if (error.response?.status === 404) {
-      message.error('ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການ');
+      message.error(t('report.notFound'));
     } else {
-      message.error('ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດລາຍລະອຽດ');
+      message.error(t('report.submitError'));
     }
     
     return null;
   }
 };
 
-const columns = [
-  { title: "ລໍາດັບ", key: "index", width: 80 },
-  { title: "ປະເພດບັນຫາ", dataIndex: "type_name", key: "type_name", width: 150 },
-  { title: "ສະຖານະ", key: "status_name", width: 120 },
-  { title: "ຊື່ລູກຄ້າ", key: "customer_name", width: 150 },
-  { title: "ເບີໂທ", dataIndex: "contact_number", key: "contact_number", width: 120 },
-  { title: "ຈຳນວນເງິນ", key: "amount", width: 120 },
-  { title: "ວັນທີ", key: "created_at", width: 120 },
-  { title: "ລາຍລະອຽດ", dataIndex: "description", key: "description" },
+const columns = computed(() => [
+  { title: t('common.sequence'), key: "index", width: 80 },
+  { title: t('report.columnIssueType'), dataIndex: "type_name", key: "type_name", width: 150 },
+  { title: t('report.statusLabel'), key: "status_name", width: 120 },
+  { title: t('report.columnCustomerName'), key: "customer_name", width: 150 },
+  { title: t('common.phone'), dataIndex: "contact_number", key: "contact_number", width: 120 },
+  { title: t('report.columnAmount'), key: "amount", width: 120 },
+  { title: t('report.columnDate'), key: "created_at", width: 120 },
+  { title: t('report.columnDescription'), dataIndex: "description", key: "description" },
   {
-    title: "ຈັດການ",
+    title: t('common.actions'),
     key: "action",
     align: "center" as const,
     width: 120,
   },
-];
+]);
 
 
 // Disable dates for the Start Date picker
@@ -722,7 +722,7 @@ const fetchIssueParcels = async (page: number = 1) => {
     }
   } catch (error) {
     console.error('Error fetching issue parcels:', error);
-    message.error('ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດຂໍ້ມູນ');
+    message.error(t('report.submitError'));
   } finally {
     loading.value = false;
   }
@@ -785,15 +785,15 @@ const submitCreateForm = async () => {
   try {
     // Validate required fields
     if (!createForm.value.shipment_id) {
-      message.error('ກະລຸນາປ້ອນ ເລກບິນ');
+      message.error(t('report.invoicePlaceholder'));
       return;
     }
     if (!createForm.value.contact_number) {
-      message.error('ກະລຸນາປ້ອນເບີໂທຕິດຕໍ່');
+      message.error(t('report.contactPhonePlaceholder'));
       return;
     }
     if (!createForm.value.description) {
-      message.error('ກະລຸນາປ້ອນລາຍລະອຽດບັນຫາ');
+      message.error(t('report.descriptionRequired'));
       return;
     }
 

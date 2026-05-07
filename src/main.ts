@@ -11,6 +11,8 @@ import pinia from './stores/index';
 import { api } from './plugins/axios';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useUserStore } from '@/stores/useUserStore';
+import { useLocaleStore } from '@/stores/useLocaleStore';
+import { i18n } from '@/locales';
 import { APP_CONFIG } from '@/config';
 
 const app = createApp(App);
@@ -20,6 +22,7 @@ registerGlobalComponents(app);
 
 app.use(emptyStatePlugin);
 app.use(pinia);
+app.use(i18n);
 app.use(router);
 app.use(Antd);
 
@@ -41,5 +44,9 @@ app.provide('axios', api);
 // Load user data on app startup
 const userStore = useUserStore();
 userStore.loadUser();
+
+// Hydrate active locale from localStorage (falls back to Lao)
+const localeStore = useLocaleStore();
+localeStore.hydrate();
 
 app.mount("#app");

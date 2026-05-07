@@ -25,7 +25,7 @@
     <a-card class="!mb-1">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div>
-          <p class="text-gray-500">ຍອດລວມສຸດທິ</p>
+          <p class="text-gray-500">{{ t('cod.netTotal') }}</p>
           <p class="text-red-600 text-base sm:text-lg md:text-lg lg:text-xl font-bold">
             {{
               codStore.codDetail.total_price
@@ -39,7 +39,7 @@
           </p>
         </div>
         <div>
-          <p class="text-gray-500">ຍອດ COD ທັງໝົດ</p>
+          <p class="text-gray-500">{{ t('cod.totalCodAmount') }}</p>
           <p class="text-base sm:text-lg md:text-lg lg:text-lg font-bold">
             {{
               codStore.codDetail.sub_total_price
@@ -53,7 +53,7 @@
           </p>
         </div>
         <div>
-          <p class="text-gray-500">ຈະໄດ້ຮັບເງິນໃນວັນທີ</p>
+          <p class="text-gray-500">{{ t('cod.receiveOnDate') }}</p>
           <p class="text-base sm:text-lg md:text-lg lg:text-lg">
                {{ codStore.codDetail.estimate_receive_date ? dayjs(codStore.codDetail.estimate_receive_date).format('DD-MM-YYYY') : '-' }}
           </p>
@@ -61,7 +61,7 @@
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
         <div>
-          <p class="text-gray-500">ຄ່າທໍານຽມ COD</p>
+          <p class="text-gray-500">{{ t('cod.codFee') }}</p>
           <p class="text-base sm:text-lg md:text-lg lg:text-lg">
             {{
               codStore.codDetail.cod_fee_percent
@@ -75,7 +75,7 @@
           </p>
         </div>
         <div>
-          <p class="text-gray-500">ຄ່າທໍານຽມໂອນ</p>
+          <p class="text-gray-500">{{ t('cod.transferFee') }}</p>
           <p class="text-base sm:text-lg md:text-lg lg:text-lg">
             {{
               codStore.codDetail.transfer_fee
@@ -95,12 +95,9 @@
     <a-card>
       <div class="flex justify-between items-center mb-4">
         <p class="text-lg font-semibold">
-          ລາຍການພັດສະດຸ
+          {{ t('cod.parcelList') }}
           <span class="text-red-500">
             {{ codStore.totalQty }}
-          </span>
-          <span v-if="searchQuery" class="text-gray-500 text-sm">
-            (ຄົ້ນຫາຈາກ {{ codStore.codDetail.data ? codStore.codDetail.data.length : 0 }} ລາຍການ)
           </span>
         </p>
         <div class="flex items-center gap-4">
@@ -112,7 +109,7 @@
           <!-- <a-pagination v-model:current="pagination.current" :total="pagination.total" :pageSize="pagination.pageSize" show-less-items /> -->
           <a-input-search
             v-model:value="searchQuery"
-            placeholder="ຄົ້ນຫາເລກພັດສະດຸ"
+            :placeholder="t('cod.searchTrackingNumber')"
             class="!w-72"
             @search="handleSearch"
             @pressEnter="handleSearch"
@@ -149,9 +146,9 @@
     </a-card>
 
     <!-- Tracking Sidebar -->
-    <TrackingView 
+    <TrackingView
       v-model="openTracking"
-      :title="`ລາຍລະອຽດພັດສະດຸ - ${selectedTrackingId}`"
+      :title="`${t('cod.parcelDetail')} - ${selectedTrackingId}`"
       :parcel-data="shipmentInfo"
       :tracking-events="trackingEvents"
       @update:modelValue="openTracking = $event"
@@ -161,6 +158,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { EyeOutlined, SearchOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import { useRoute } from "vue-router";
@@ -171,6 +169,7 @@ import dayjs from "dayjs";
 import TrackingView from "@/components/modals/TrackingView.vue";
 import { useTracking } from "@/composables/useTracking";
 
+const { t } = useI18n();
 const codStore = useCodStore();
 const route = useRoute();
 const searchQuery = ref("");
@@ -217,26 +216,25 @@ const handlePageSizeChange = (newSize: number) => {
   codStore.fetchCodDetail(id as string);
 };
 
-const columns = [
+const columns = computed(() => [
   {
-    title: "ລຳດັບ",
+    title: t("common.sequence"),
     key: "index",
     width: "70px",
     align: "center" as const,
   },
   {
-    title: "ເລກພັດສະດຸ",
+    title: t("cod.columnShipmentNumber"),
     dataIndex: ["shipment_payment", "shipment", "shipment_number"],
     key: "shipment",
   },
   {
-    title: "ປະເພດພັດສະດຸ",
+    title: t("cod.columnParcelType"),
     dataIndex: [
       "shipment_payment",
       "shipment",
       "parcel_in_shipment",
       "parcel",
-      // "parcel_category",
       "name",
     ],
     key: "shipment",
@@ -249,36 +247,24 @@ const columns = [
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
-  // {
-  //   title: "ສາຂາສົ່ງອອກ",
-  //   dataIndex: [
-  //     "shipment_payment",
-  //     "shipment",
-  //     "parcel_in_shipment",
-  //     "parcel",
-  //     "parcel_category",
-  //     "name",
-  //   ],
-  //   key: "shipment",
-  // },
   {
-    title: "ສາຂາປາຍທາງ",
+    title: t("cod.columnDestinationBranch"),
     dataIndex: ["shipment_payment", "shipment", "end_branch", "name"],
     key: "end_branch",
   },
   {
-    title: "ວັນທີສົ່ງບິນ",
+    title: t("cod.columnShipmentDate"),
     dataIndex: ["shipment_payment", "shipment", "start_date_actual"],
     key: "start_date_actual",
   },
   {
-    title: "ເບິ່ງບິນ",
+    title: t("cod.columnViewBill"),
     dataIndex: ["details", "details", "details"],
     key: "details",
   },
-];
+]);
 
 const viewParcelDetails = async (trackingId: string) => {
   selectedTrackingId.value = trackingId;

@@ -10,7 +10,7 @@
               >S</a-avatar
             >
             <div class="flex items-center gap-2">
-              <p class="text-lg font-semibold">ຜູ້ສົ່ງ</p>
+              <p class="text-lg font-semibold">{{ t('parcel.sender') }}</p>
             </div>
           </div>
         </div>
@@ -18,15 +18,15 @@
         <!-- Sender Details -->
         <div class="mt-4 space-y-2">
           <div class="flex">
-            <p class="text-gray-500 w-24">ຊື່</p>
+            <p class="text-gray-500 w-24">{{ t('common.name') }}</p>
             <p class="font-semibold">{{ profile?.userName || "No Name" }}</p>
           </div>
           <div class="flex">
-            <p class="text-gray-500 w-24">ເບີໂທລະສັບ</p>
+            <p class="text-gray-500 w-24">{{ t('auth.phoneLabel') }}</p>
             <p class="font-semibold">{{ profile?.userTel || "N/A" }}</p>
           </div>
           <div class="flex">
-            <p class="text-gray-500 w-24">ທີ່ຢູ່</p>
+            <p class="text-gray-500 w-24">{{ t('common.address') }}</p>
             <p class="font-semibold">
               {{ profile?.userProfile?.addresss || "N/A" }}
             </p>
@@ -38,7 +38,7 @@
     <div class="!mb-2">
       <a-card>
         <div class="flex justify-between items-center !mb-4">
-          <p class="text-gray-500">ລາຍການພັດສະດຸ</p>
+          <p class="text-gray-500">{{ t('cod.parcelList') }}</p>
           <!-- Pagination & Search -->
           <div class="flex items-center gap-4">
             <div>
@@ -48,7 +48,7 @@
                 @click="openAddModal"
               >
                 <PlusOutlined class="!text-white text-l cursor-pointer pr-1" />
-                ເພີມ
+                {{ t('selfDelivery.add') }}
               </a-button>
               <a-button
                 type="primary"
@@ -58,7 +58,7 @@
                 <FileExcelOutlined
                   class="!text-white text-l cursor-pointer pr-1"
                 />
-                ຝາກຫຼາຍພັດສະດຸ
+                {{ t('selfDelivery.multipleParcels') }}
               </a-button>
             </div>
           </div>
@@ -71,7 +71,7 @@
           <div class="flex items-center">
             <div>
               <p class="text-gray-500 !mr-4">
-                ສະແດງ {{ outboundStore.outboundList.length }} ລາຍການ
+                {{ t('selfDelivery.showItemsLabel', { count: outboundStore.outboundList.length }) }}
               </p>
             </div>
             <Pagination
@@ -127,7 +127,7 @@
               @click="openAddModal"
             >
               <PlusOutlined class="!text-red-500 text-l cursor-pointer pr-1" />
-              ເພີມລາຍການ
+              {{ t('selfDelivery.addItem') }}
             </a-button>
           </div>
         </div>
@@ -136,8 +136,8 @@
     <div class="flex justify-between items-center">
       <div class="flex items-center gap-3">
         <p>
-          <span class="text-red-500">ໝາຍເຫດ: </span>
-          ຄ່າບໍລິການແມ່ນຕ້ອງອ້າງອີງຕາມການຄິດໄລ່ຕົວຈິງຂອງພະນັກງານຮຸ່ງອາລຸນ
+          <span class="text-red-500">{{ t('selfDelivery.note') }} </span>
+          {{ t('selfDelivery.feeNotice') }}
         </p>
       </div>
     </div>
@@ -145,7 +145,7 @@
   <a-modal
     v-model:open="isModalOpen"
     :footer="null"
-    title="ທ່ານຕ້ອງການລຶບຂໍ້ມູນບິນບໍ່"
+    :title="t('selfDelivery.confirmDeleteBill')"
     centered
     :maskClosable="false"
     :closable="true"
@@ -162,7 +162,7 @@
           class="!mt-6 !text-white !text-lg w-full !h-10 !mr-3 !bg-red-400"
           @click="isModalOpen = false"
         >
-          ຍົກເລີກ
+          {{ t('common.cancel') }}
         </a-button>
         <a-button
           type="primary"
@@ -171,17 +171,17 @@
           @click="ConfirmDelete"
           :loading="loading"
         >
-          ລຶບ
+          {{ t('common.delete') }}
         </a-button>
       </div>
     </div>
   </a-modal>
   <!-- Use the modal component -->
-  <AddMoreParcel v-model="openDrawer" title="ເພີ່ມລາຍການພັດສະດຸ">
+  <AddMoreParcel v-model="openDrawer" :title="t('selfDelivery.addParcelItem')">
   </AddMoreParcel>
   <ViewTracking
     v-model="openTracking"
-    title="ລາຍລະອຽດພັດສະດຸ"
+    :title="t('cod.parcelDetail')"
     :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents"
   />
@@ -189,6 +189,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import {
   EyeOutlined,
   PlusOutlined,
@@ -206,8 +207,9 @@ import { useTracking } from "@/composables/useTracking";
 import dayjs, { Dayjs } from "dayjs";
 import { useRouter } from "vue-router";
 import { formatDate } from "@/utils/format";
-import { outboundParcelColumns } from "@/utils/tableColumns";
+import { makeOutboundParcelColumns } from "@/utils/tableColumns";
 
+const { t } = useI18n();
 const formRef = ref();
 const isModalOpen = ref(false);
 const openDrawer = ref(false);
@@ -223,7 +225,7 @@ const deleteMore = ref(false);
 const billId = ref("");
 const loading = ref(false);
 const router = useRouter();
-const columns = outboundParcelColumns;
+const columns = computed(() => makeOutboundParcelColumns(t));
 
 const openTrackingEvent = async (trackingNumber: string) => {
   try {
@@ -235,8 +237,8 @@ const openTrackingEvent = async (trackingNumber: string) => {
       openTracking.value = true;
     } else {
       notification.warning({
-        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
-        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        message: t('parcel.dataIncomplete'),
+        description: t('parcel.trackingNotFound'),
         placement: "topRight",
         duration: 3,
       });
@@ -284,7 +286,7 @@ const ConfirmDelete = async () => {
     };
     const response = await manageOrderStore.deleteParcel(data);
     notification.success({
-      message: "ສຳເລັດ!",
+      message: t('common.success'),
       description: response.data.message,
       placement: "topRight",
       duration: 3,
@@ -297,7 +299,7 @@ const ConfirmDelete = async () => {
     isModalOpen.value = false;
   } catch (error) {
     notification.error({
-      message: "ຜິດພາດ!",
+      message: t('common.error'),
       description:
         error.response?.data?.message ||
         "An error occurred while deleting the item.",

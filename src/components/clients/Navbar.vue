@@ -8,8 +8,8 @@
           <router-link to="/" class="flex items-center space-x-2 lg:space-x-3 cursor-pointer">
             <img :src="logo" alt="HAL Logistics" class="w-16 h-16 lg:w-22 lg:h-22 rounded-full p-1" />
             <div class="text-white font-bold text-sm lg:text-lg leading-tight">
-              <span class="hidden md:inline">HAL Logistics</span>
-              <span class="block text-xs font-normal">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span>
+              <span class="hidden md:inline">{{ t('common.brand') }}</span>
+              <span class="block text-xs font-normal">{{ t('common.brandTagline') }}</span>
             </div>
           </router-link>
         </div>
@@ -21,30 +21,31 @@
           <router-link to="/" :class="[
             'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
             route.path === '/' ? 'text-gray-700 !bg-white' : '!text-white'
-          ]">ບໍລິການ</router-link>
+          ]">{{ t('nav.services') }}</router-link>
           <router-link to="/parcel" :class="[
             'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
             route.path === '/parcel' ? 'text-gray-700 !bg-white' : '!text-white'
-          ]">ຕິດຕາມພັດສະດຸ</router-link>
+          ]">{{ t('nav.tracking') }}</router-link>
           <router-link to="/news/promotion" :class="[
             'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
             route.path === '/news/promotion' ? 'text-gray-700 !bg-white' : '!text-white'
-          ]">ໂປຣໂມຊັນ ແລະ ຂ່າວສານ</router-link>
+          ]">{{ t('nav.promotion') }}</router-link>
           <router-link to="/about-us" :class="[
             'text-xs lg:text-base px-2 lg:px-4 py-2 rounded-full hover:bg-[#fbeaec] whitespace-nowrap',
             route.path === '/about-us' ? 'text-gray-700 !bg-white' : '!text-white'
-          ]">ກ່ຽວກັບພວກເຮົາ</router-link>
+          ]">{{ t('nav.about') }}</router-link>
         </div>
         <div class="flex items-center space-x-2 py-2 px-2 lg:px-4">
+          <LanguageSwitcher variant="dark" />
           <!-- Show Logout if logged in -->
           <a v-if="userStore.isAuthenticated" class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap cursor-pointer flex items-center gap-1" @click="Logout">
             <LogoutOutlined />
-            ອອກຈາກລະບົບ
+            {{ t('auth.logout') }}
           </a>
           <!-- Show Login if not logged in -->
           <template v-else>
-            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">ເຂົ້າສູ່ລະບົບ</a>|
-            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full cursor-pointer whitespace-nowrap" @click.prevent="showAlert = true">ລົງທະບຽນ</a>
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">{{ t('auth.login') }}</a>|
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full cursor-pointer whitespace-nowrap" @click.prevent="showAlert = true">{{ t('auth.register') }}</a>
           </template>
         </div>
       </div>
@@ -56,13 +57,13 @@
       <router-link to="/" class="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity">
         <img :src="logo" alt="HAL Logistics" class="w-10 h-10 rounded-full bg-white p-1" />
         <div class="text-white font-bold text-base leading-tight">
-          HAL Logistics
+          {{ t('common.brand') }}
         </div>
       </router-link>
 
       <!-- Right: Hamburger Menu -->
-      <button 
-        @click="toggleMobileMenu" 
+      <button
+        @click="toggleMobileMenu"
         class="text-white p-2 rounded-md hover:bg-[#c2000f] transition-colors"
         aria-label="Toggle mobile menu"
       >
@@ -76,51 +77,54 @@
     </div>
 
     <!-- Mobile Menu Dropdown -->
-    <div 
-      v-if="isMobileMenuOpen" 
+    <div
+      v-if="isMobileMenuOpen"
       class="md:hidden absolute top-full left-0 w-full bg-[#E60012] shadow-lg z-50 border-t border-[#f4f6f6]"
     >
       <div class="flex flex-col py-4 space-y-2">
-        <router-link 
-          to="/" 
+        <router-link
+          to="/"
           :class="[
             'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
             route.path === '/' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
           ]"
           @click="closeMobileMenu"
         >
-          ບໍລິການ
+          {{ t('nav.services') }}
         </router-link>
-        <router-link 
-          to="/about-us" 
+        <router-link
+          to="/about-us"
           :class="[
             'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
             route.path === '/about-us' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
           ]"
           @click="closeMobileMenu"
         >
-          ກ່ຽວກັບພວກເຮົາ
+          {{ t('nav.about') }}
         </router-link>
-        <router-link 
-          to="/parcel" 
+        <router-link
+          to="/parcel"
           :class="[
             'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
             route.path === '/parcel' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
           ]"
           @click="closeMobileMenu"
         >
-          ຕິດຕາມພັດສະດຸ
+          {{ t('nav.tracking') }}
         </router-link>
-        <router-link 
-          to="/news/promotion" 
+        <router-link
+          to="/news/promotion"
           :class="[
             'mx-4 px-6 py-3 transition-colors text-base font-medium rounded-full',
             route.path === '/news/promotion' ? '!bg-white text-gray-700' : '!text-white hover:bg-[#fbeaec]'
           ]"
           @click="closeMobileMenu"
         >
-          ໂປຣໂມຊັນ ແລະ ຂ່າວສານ
+          {{ t('nav.promotion') }}
         </router-link>
+        <div class="flex items-center justify-center px-6 py-3 border-t border-[#f4f6f6] border-opacity-20 mt-2">
+          <LanguageSwitcher variant="dark" />
+        </div>
         <div class="flex items-center justify-center px-6 py-4 space-x-4 border-t border-[#f4f6f6] border-opacity-20 mt-2">
           <!-- Show Logout if logged in -->
           <a
@@ -129,7 +133,7 @@
             @click="Logout(); closeMobileMenu()"
           >
             <LogoutOutlined />
-            ອອກຈາກລະບົບ
+            {{ t('auth.logout') }}
           </a>
           <!-- Show Login/Register if not logged in -->
           <template v-else>
@@ -138,35 +142,39 @@
               href="/login"
               @click="closeMobileMenu"
             >
-              ເຂົ້າສູ່ລະບົບ
+              {{ t('auth.login') }}
             </a>
             <span class="!text-white flex items-center justify-center opacity-50"> | </span>
             <a
               class="!text-white text-base font-medium py-2 px-4 rounded-full hover:bg-[#fbeaec] transition-colors text-center cursor-pointer"
               @click.prevent="showAlert = true; closeMobileMenu()"
             >
-              ລົງທະບຽນ
+              {{ t('auth.register') }}
             </a>
           </template>
         </div>
       </div>
     </div>
   </a-layout-header>
-        <AlertModal 
-      v-model="showAlert" 
-      title="ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ" 
-      message="ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ກາລຸນາລົງທະບຽນຜ່ານແອັບມືຖື" 
-    />
+  <AlertModal
+    v-model="showAlert"
+    :title="t('modal.unavailableTitle')"
+    :message="t('modal.unavailableMessage')"
+  />
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { LogoutOutlined } from "@ant-design/icons-vue";
 import router from "@/router";
 import {useUserStore} from "@/stores/useUserStore";
 import logo from "@/assets/images/logo_hal.png";
 import AlertModal from "@/components/modals/AlertModal.vue";
+import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
+
+const { t } = useI18n();
 const showAlert = ref(false);
 
 const route = useRoute();

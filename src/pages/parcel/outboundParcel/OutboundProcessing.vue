@@ -4,21 +4,16 @@
     <a-card class="!mb-1">
       <div class="flex justify-between items-center">
         <div class="flex">
-          <a-date-picker v-model:value="startDate" placeholder="ມື້ເລີ່ມຕົ້ນ" class="!mr-3" style="width: 200px"
+          <a-date-picker v-model:value="startDate" :placeholder="t('cod.startDate')" class="!mr-3" style="width: 200px"
             format="DD-MM-YYYY" />
-          <a-date-picker v-model:value="endDate" placeholder="ມື້ສິ້ນສຸດ" class="!mr-3" style="width: 200px"
+          <a-date-picker v-model:value="endDate" :placeholder="t('cod.endDate')" class="!mr-3" style="width: 200px"
             format="DD-MM-YYYY" />
-          <!-- <a-select v-model:value="parcelType" placeholder="ປະເພດສິນຄ້າ" class="!mr-3" style="width: 220px">
-            <a-select-option value="all">ທັງໝົດ</a-select-option>
-            <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
-            <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
-          </a-select> -->
           <a-button type="primary" class="search-button !text-white !mr-4 !bg-blue-500" @click="handleSearch">
-            ຄົ້ນຫາ
+            {{ t('common.search') }}
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
             <ClearOutlined class="!mr-1" />
-            ລົບການຄົ້ນຫາ
+            {{ t('cod.clearSearch') }}
           </a-button>
         </div>
 
@@ -33,7 +28,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ຈໍານວນລາຍການ
+            {{ t('cod.parcelList') }}
                   <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
               {{ outboundStore.totalQty?.toLocaleString() || 0 }}
             </a-tag>
@@ -45,13 +40,13 @@
               ພິມບິນ
             </a-button> -->
             <a-button type="primary" :disabled="!hasSelected" :loading="isExporting" @click="handleExportPDF"
-              class="!mr-2 !bg-blue-500 !text-white"> 
+              class="!mr-2 !bg-blue-500 !text-white">
               <FilePdfOutlined class="!mr-1 !ml-1" />
-              Export ບິນ
+              {{ t('selfDelivery.saveBill') }}
             </a-button>
             <span style="margin-left: 8px">
               <template v-if="hasSelected">
-                {{ `ເລືອກ ${state.selectedRowKeys.length} ລາຍການ` }}
+                {{ t('selfDelivery.select') }} {{ state.selectedRowKeys.length }}
               </template>
             </span>
           </div>
@@ -120,12 +115,13 @@
   <SaveBill ref="componentRef" :shipmentInfo="selectedRows" />
 </div>
 
-  <ViewTracking v-model="openTracking" title="ລາຍລະອຽດພັດສະດຸ" :parcel-data="shipmentInfo"
+  <ViewTracking v-model="openTracking" :title="t('cod.parcelDetail')" :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents" />
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed, reactive, watch, nextTick } from "vue";
+import { useI18n } from "vue-i18n";
 import { EyeOutlined, SearchOutlined, FilePdfOutlined, WhatsAppOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import type { Dayjs } from "dayjs";
@@ -137,11 +133,12 @@ import Pagination from "@/components/Pagination.vue";
 import dayjs from "dayjs";
 import { debounce } from "lodash";
 import { formatDate } from "@/utils/format";
-import { outboundProcessingColumns } from "@/utils/tableColumns";
+import { makeOutboundProcessingColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 import SaveBill from "@/components/PrintBill.vue";
 
+const { t } = useI18n();
 const searchQuery = ref("");
 const router = useRouter();
 const billId = ref("");
@@ -153,7 +150,7 @@ const endDate = ref<Dayjs>(dayjs());
 const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
 type Key = string | number;
-const columns = outboundProcessingColumns;
+const columns = computed(() => makeOutboundProcessingColumns(t));
 const parcelType = ref("all");
 const state = reactive<{
   selectedRowKeys: Key[];
@@ -217,8 +214,8 @@ const openTrackingEvent = async (trackingNumber: string) => {
       openTracking.value = true;
     } else {
       notification.warning({
-        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
-        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        message: t('parcel.dataIncomplete'),
+        description: t('parcel.trackingNotFound'),
         placement: "topRight",
         duration: 3,
       });
@@ -257,11 +254,11 @@ const handleExportPDF = async () => {
     (rootEl ? Array.from(rootEl.querySelectorAll(".bill-capture")) as HTMLElement[] : []);
 
   if (!rootEl) {
-    notification.error({ message: "ຜິດພາດ!", description: "ບໍ່ພົບ export root ຈາກ SaveBill." });
+    notification.error({ message: t('common.error'), description: "ບໍ່ພົບ export root ຈາກ SaveBill." });
     return;
   }
   if (!bills.length) {
-    notification.error({ message: "ຜິດພາດ!", description: "ບໍ່ພົບ .bill-capture ພາຍໃນ SaveBill." });
+    notification.error({ message: t('common.error'), description: "ບໍ່ພົບ .bill-capture ພາຍໃນ SaveBill." });
     return;
   }
 

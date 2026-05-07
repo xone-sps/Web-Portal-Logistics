@@ -4,21 +4,21 @@
          <CheckCircleOutlined class="!text-green-600 text-5xl !mb-4"/>
        </div>
       <div class="!text-black flex justify-center text-xl">
-        ອັບໂຫຼດສໍາເລັດ
+        {{ t('selfDelivery.uploadSuccess') }}
                 <span class="!px-2 text-red-500">
             {{ Intl.NumberFormat().format(importExcelStore.groupedRows?.length) }}
           </span>
-        <span class="!ml-2">ລາຍການ</span>
+        <span class="!ml-2">{{ t('cod.listLabel') }}</span>
       </div>
 
     <div class="flex justify-center !border-top-1 pt-1 !mt-8">
       <a-button @click="BackImport"
                 class="base-height !bg-green-500 px-4 py-2 border-none rounded !text-white flex items-center !mr-2"
-                severity="primary">ນໍາເຂົ້າພັດສະດຸ
+                severity="primary">{{ t('selfDelivery.importParcel') }}
       </a-button>
       <a-button @click="listParcel"
                 class="base-height !bg-green-500 px-4 py-2 border-none rounded !text-white flex items-center"
-                severity="primary"> ລາຍການພັດສະດຸ
+                severity="primary"> {{ t('cod.parcelList') }}
       </a-button>
     </div>
   </div>
@@ -27,11 +27,12 @@
 
 <script setup>
 import {onMounted} from "vue";
+import {useI18n} from "vue-i18n";
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
 import {useRouter,useRoute} from 'vue-router';
 import {CheckCircleOutlined,} from "@ant-design/icons-vue";
 
-
+const { t } = useI18n();
 const importExcelStore = useImportExcelStore();
 const router = useRouter();
 const route = useRoute();

@@ -12,38 +12,21 @@
             >
             <!-- Name and Edit Option -->
             <div class="flex items-center gap-2">
-              <p class="text-lg font-semibold">ຂໍ້ມູນຜູ້ຝາກ</p>
-              <!-- <span class="text-blue-500 cursor-pointer flex items-center">
-                <EditOutlined class="!mr-1" /> ແກ້ໄຂຂໍ້ມູນ
-              </span> -->
+              <p class="text-lg font-semibold">{{ t('selfDelivery.senderInfo') }}</p>
             </div>
           </div>
-          <!-- Save Button -->
-          <!-- <a-button
-            type="default"
-            class="!flex !items-center !gap-2 !bg-gray-100"
-          >
-            <SaveOutlined />
-            <span>ບັນທຶກໄວ້</span>
-          </a-button> -->
         </div>
 
         <!-- Sender Details -->
         <div class="mt-4 space-y-2">
           <div class="flex">
-            <p class="text-gray-500 w-24">ຊື່</p>
+            <p class="text-gray-500 w-24">{{ t('common.name') }}</p>
             <p class="font-semibold">{{ profile?.userName || "No Name" }}</p>
           </div>
           <div class="flex">
-            <p class="text-gray-500 w-24">ເບີໂທລະສັບ</p>
+            <p class="text-gray-500 w-24">{{ t('auth.phoneLabel') }}</p>
             <p class="font-semibold">{{ profile?.userTel || "N/A" }}</p>
           </div>
-          <!-- <div class="flex">
-            <p class="text-gray-500 w-24">ທີ່ຢູ່</p>
-            <p class="font-semibold">
-              {{ profile?.userProfile?.addresss || "N/A" }}
-            </p>
-          </div> -->
         </div>
       </a-card>
     </div>
@@ -60,12 +43,12 @@
 
           <!-- Name and Edit Option -->
           <div class="flex items-center gap-2">
-            <h3 class="text-lg font-semibold">ຂໍ້ມູນຜູ້ຮັບ</h3>
+            <h3 class="text-lg font-semibold">{{ t('selfDelivery.receiverInfo') }}</h3>
           </div>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-2 mt-4">
-          <a-form-item label="ເບີໂທ" name="receiverPhone">
+          <a-form-item :label="t('common.phone')" name="receiverPhone">
             <a-input-group compact>
               <!-- Prefix Select -->
               <a-form-item-rest>
@@ -80,7 +63,7 @@
                 v-model:value="form.receiverPhone"
                 :maxlength="8"
                 style="width: calc(100% - 115px)"
-                placeholder="ເບີໂທ"
+                :placeholder="t('common.phone')"
                 type="number"
               />
               
@@ -96,24 +79,24 @@
             </a-input-group>
           </a-form-item>
 
-          <a-form-item label="ຊື່" name="receiverName" class="!mr-2">
+          <a-form-item :label="t('common.name')" name="receiverName" class="!mr-2">
             <a-input
-              placeholder="ຊື່ຜູ້ຮັບ"
+              :placeholder="t('selfDelivery.receiverName')"
               v-model:value="form.receiverName"
             />
           </a-form-item>
 
 
-          <a-form-item label="ທີ່ຢູ່ຜູ້ຮັບ" name="receiverAddress">
+          <a-form-item :label="t('selfDelivery.receiverAddress')" name="receiverAddress">
             <a-input
-              placeholder="ທີ່ຢູ່ຜູ້ຮັບ"
+              :placeholder="t('selfDelivery.receiverAddress')"
               v-model:value="form.receiverAddress"
             />
           </a-form-item>
         </div>
         <div>
           <a-checkbox v-model:checked="isReceiverInfoSaved" name="type"
-            >ບັນທຶກຂໍ້້ມູນຜູ້ຮັບ</a-checkbox
+            >{{ t('selfDelivery.saveReceiverInfo') }}</a-checkbox
           >
         </div>
       </a-card>
@@ -123,7 +106,7 @@
         <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6" />
         <!-- Parcel info -->
         <div class="flex items-center">
-          <h3 class="text-lg font-semibold">ຂໍ້ມູນພັດສະດຸ</h3>
+          <h3 class="text-lg font-semibold">{{ t('selfDelivery.parcelInfo') }}</h3>
         </div>
       </div>
 
@@ -131,13 +114,13 @@
         <div class="w-2/5">
           <a-card class="!mr-2 custom-card !py-1">
             <div>
-              <a-form-item label="ປະເພດພັສະດຸ" name="parcelType">
+              <a-form-item :label="t('selfDelivery.parcelType')" name="parcelType">
                 <a-radio-group
                   v-model:value="form.parcelType"
                   @change="parcelTypeChange"
                 >
-                  <a-radio value="parcel">ພັດສະດຸທົ່ວໄປ</a-radio>
-                  <a-radio value="envelope">ເອກະສານ</a-radio>
+                  <a-radio value="parcel">{{ t('selfDelivery.parcelGeneral') }}</a-radio>
+                  <a-radio value="envelope">{{ t('selfDelivery.parcelDocument') }}</a-radio>
                 </a-radio-group>
               </a-form-item>
             </div>
@@ -145,14 +128,14 @@
         </div>
         <div class="w-3/5">
           <a-card class="custom-card">
-            <a-form-item label="ບໍລິການເສີມ">
+            <a-form-item :label="t('selfDelivery.optionalServices')">
               <div class="flex">
                 <div class="pr-6">
                   <a-checkbox
                     v-model:checked="checkCDC"
                     @change="updateShipmentPayType"
                     >CDC
-                    <p class="text-xs">ເກັບຄ່າຂົນສົ່ງປາຍທາງ</p>
+                    <p class="text-xs">{{ t('selfDelivery.codFee') }}</p>
                   </a-checkbox>
                 </div>
                 <div class="pr-6" v-if="form.parcelType !== 'envelope'">
@@ -161,7 +144,7 @@
                     @change="updateShipmentPayType"
                   >
                     COD
-                    <p class="text-xs">ມູນຄ່າສິນຄ້າປາຍທາງ</p>
+                    <p class="text-xs">{{ t('selfDelivery.codFull') }}</p>
                   </a-checkbox>
                 </div>
                 <div class="pr-6" v-if="form.parcelType !== 'envelope'">
@@ -169,8 +152,8 @@
                     v-model:checked="insuranceValue"
                     @change="insuranceChange"
                   >
-                    ປະກັນໄພ
-                    <p class="text-xs">ຄຸມຄອງພັດສະດຸຂອງທ່ານ</p>
+                    {{ t('selfDelivery.insurance') }}
+                    <p class="text-xs">{{ t('selfDelivery.insuranceDesc') }}</p>
                   </a-checkbox>
                 </div>
               </div>
@@ -182,7 +165,7 @@
       <a-card class="!mb-2 custom-card">
         <a-form-item
           v-if="form.parcelType == 'envelope'"
-          label="ປະເພດເອກະສານ"
+          :label="t('selfDelivery.documentType')"
           class="w-full"
           name="documentSizeValue"
         >
@@ -190,16 +173,16 @@
             v-model:value="form.documentSizeValue"
             :options="documentType"
             :filter-option="filterOptionDocumentSize"
-            placeholder="ເລືອກປະເພດເອກະສານ"
+            :placeholder="t('selfDelivery.selectDocumentType')"
             allow-clear
             tree-default-expand-all
             class="w-full custom-select"
             show-search
           />
         </a-form-item>
-        <a-form-item label="ລາຄາສິນຄ້າ" name="parcelPrice" v-if="checkCOD">
+        <a-form-item :label="t('selfDelivery.productPrice')" name="parcelPrice" v-if="checkCOD">
           <a-input-number
-            placeholder="ລາຄາສິນຄ້າ"
+            :placeholder="t('selfDelivery.productPrice')"
             type="number"
             style="width: 100%"
             :min="0"
@@ -210,13 +193,13 @@
         <div class="flex items-center">
           <!-- Origin Branch Select -->
           <a-form-item
-            label="ສາຂາຕົ້ນທາງ"
+            :label="t('selfDelivery.sourceBranch')"
             class="w-full "
             name="originBranchValue"
           >
             <a-select
               v-model:value="form.originBranchValue"
-              placeholder="ເລືອກສາຂາຕົ້ນທາງ"
+              :placeholder="t('selfDelivery.sourceBranchPlaceholder')"
               show-search
               :options="manageOrderStore.originBranches"
               :filter-option="filterOptionOriginBranch"
@@ -236,13 +219,13 @@
 
           <!-- Destination Branch Select -->
           <a-form-item
-            label="ສາຂາປາຍທາງ"
+            :label="t('selfDelivery.destBranch')"
             class="w-full"
             name="destinationBranchValue"
           >
             <a-select
               v-model:value="form.destinationBranchValue"
-              placeholder="ເລືອກສາຂາປາຍທາງ"
+              :placeholder="t('selfDelivery.destBranchPlaceholder')"
               show-search
               :options="manageOrderStore.destinationBranches"
               :filter-option="filterOptionDestinationBranch"
@@ -256,13 +239,13 @@
           <!-- Origin Branch Select -->
           <div class="w-full">
             <a-form-item
-            label="ເລືອກປະເພດພັດສະດຸ"
+            :label="t('selfDelivery.parcelTypePlaceholder')"
             class="w-"
             name="parcelCategoryValue"
           >
             <a-select
               v-model:value="form.parcelCategoryValue"
-              placeholder="ເລືອກປະເພດພັດສະດຸ"
+              :placeholder="t('selfDelivery.parcelTypePlaceholder')"
               :options="manageOrderStore.parcelCategories"
               :filter-option="filterOptionCategory"
               show-search
@@ -271,9 +254,9 @@
           </a-form-item>
           </div>
           <div class="w-full" v-if="form.parcelType === 'parcel'">
-            <a-form-item label="ກວ້າງ + ສູງ + ຍາວ" name="parcelDimensions">
+            <a-form-item :label="t('selfDelivery.dimensions')" name="parcelDimensions">
             <a-input-number
-              placeholder="ກວ້າງ + ສູງ + ຍາວ"
+              :placeholder="t('selfDelivery.dimensions')"
               :min="0"
               type="number"
               :max="5000"
@@ -284,9 +267,9 @@
           </a-form-item>
           </div>
          <div class="w-full">
-           <a-form-item label="ນໍ້າໜັກ (kg)" name="weight">
+           <a-form-item :label="t('selfDelivery.weightKg')" name="weight">
             <a-input-number
-              placeholder="ນໍ້າໜັກ (kg)"
+              :placeholder="t('selfDelivery.weightKg')"
               type="number"
               :min="0"
               :max="10000"
@@ -301,13 +284,13 @@
             type="primary"
             class="!bg-orange-400 !text-white !mr-4"
             @click="ClearForm"
-            >ເຄຍຂໍ້ມູນ</a-button
+            >{{ t('selfDelivery.clearData') }}</a-button
           >
           <a-button
             type="primary"
             class="!bg-red-600 !text-white"
             @click="submitForm"
-            >ສ້າງບິນ</a-button
+            >{{ t('selfDelivery.createBill') }}</a-button
           >
         </div>
       </a-card>
@@ -316,7 +299,7 @@
 
       <!-- Print Options -->
       <!-- <a-card class="mb-4">
-        <h3 class="text-lg font-semibold">ປິ້ນ</h3>
+        <h3 class="text-lg font-semibold">{{ t('selfDelivery.printSection') }}</h3>
         <div class="flex gap-4 mt-4">
           <a-button>Web View</a-button>
           <a-button>A6 Sticker Label</a-button>
@@ -329,8 +312,8 @@
         <!-- Remark Info -->
         <div class="flex items-center gap-3">
           <p>
-            <span class="text-red-500">ໝາຍເຫດ: </span>
-            ຄ່າບໍລິການແມ່ນຕ້ອງອ້າງອີງຕາມການຄິດໄລ່ຕົວຈິງຂອງພະນັກງານຮຸ່ງອາລຸນ
+            <span class="text-red-500">{{ t('selfDelivery.note') }} </span>
+            {{ t('selfDelivery.feeNotice') }}
           </p>
         </div>
         <!-- Save Button -->
@@ -339,7 +322,7 @@
             type="primary"
             class="!bg-red-600 !text-white"
             @click="submitForm"
-            >ປິ້ນໃບບິນຕິດ</a-button
+            >{{ t('selfDelivery.printStickerBill') }}</a-button
           >
         </div> -->
       </div>
@@ -348,7 +331,7 @@
     <a-modal
       v-model:open="isModalOpen"
       :footer="null"
-      title="ສ້າງບິນຂົນສົ່ງລ່ວງໜ້າ"
+      :title="t('selfDelivery.createBillTitle')"
       centered
       :maskClosable="false"
       :closable="true"
@@ -375,13 +358,13 @@
 
             <!-- Destination Branch Select -->
             <p class="text-gray-500 text-sm">
-              ຝາກເຄື່ອງໄປ  <ArrowRightOutlined class="text-white text-base" /> {{ selectedDestinationBranch?.label || "-" }}
+              {{ t('selfDelivery.sendingTo') }}  <ArrowRightOutlined class="text-white text-base" /> {{ selectedDestinationBranch?.label || "-" }}
             </p>
           </div>
           <div class="text-center">
-            <p class="text-gray-500 text-sm !my-2">ຄ່າຂົນສົ່ງ</p>
+            <p class="text-gray-500 text-sm !my-2">{{ t('selfDelivery.shippingFee') }}</p>
             <p class="text-red-600 font-bold text-2xl">
-              ຄ່າຂົນສົ່ງ: {{ preview.freight.toLocaleString() || "-" }} LAK
+              {{ t('selfDelivery.shippingFeeColon') }} {{ preview.freight.toLocaleString() || "-" }} LAK
             </p>
           </div>
 
@@ -396,8 +379,8 @@
             class="mt-4 space-y-2 flex justify-between rounded-lg bg-gray-100"
           >
             <WarningOutlined class="text-center p-3" />
-            <p class="p-3 text-gray-500 text-center">ທ່ານຈະໄດ້ຮັບເຄື່ອງພາຍໃນ</p>
-            <div class="p-3 font-semibold text-center">2-5 ວັນ</div>
+            <p class="p-3 text-gray-500 text-center">{{ t('selfDelivery.deliveryWindow') }}</p>
+            <div class="p-3 font-semibold text-center">{{ t('selfDelivery.deliveryDays') }}</div>
           </div>
         </div>
         <a-button
@@ -406,7 +389,7 @@
           class="!mt-6 !bg-red-600 !text-white !text-lg w-full !h-10"
           @click="submitOrder"
         >
-          ຢືນຢັນສ້າງບິນ
+          {{ t('selfDelivery.confirmCreateBill') }}
         </a-button>
       </div>
     </a-modal>
@@ -423,6 +406,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 import {
   ArrowRightOutlined,
@@ -437,6 +421,7 @@ import { useUserStore } from "@/stores/useUserStore.js";
 import { validationRules } from "@/utils/validationRules";
 import ModalSearchCustomer from "@/components/modals/ModalSearchCustomer.vue";
 
+const { t } = useI18n();
 const userStore = useUserStore();
 const profile = computed(() => userStore.user);
 const manageOrderStore = useManageOrderStore();
@@ -541,8 +526,8 @@ const searchReceiverByPhone = debounce(async () => {
         }
 
         notification.success({
-          message: "ພົບຂໍ້ມູນ!",
-          description: "ໄດ້ເຕີມຂໍ້ມູນຜູ້ຮັບແລະບໍລິການທີ່ໃຊ້ຄັ້ງລ່າສຸດແລ້ວ",
+          message: t('selfDelivery.foundData'),
+          description: t('selfDelivery.autoFilled'),
           placement: "topRight",
           duration: 2,
         });
@@ -572,8 +557,8 @@ const handleReceiverSelect = (receiverData: any) => {
   isSearchModalOpen.value = false;
   
   notification.success({
-    message: "ສຳເລັດ!",
-    description: "ໄດ້ເລືອກຂໍ້ມູນຜູ້ຮັບແລ້ວ",
+    message: t('common.success'),
+    description: t('selfDelivery.receiverSelected'),
     placement: "topRight",
     duration: 2,
   });
@@ -622,7 +607,7 @@ const submitForm = async () => {
     if (error.response?.data) {
       // Extract message from response
       const errorMessage =
-        error.response.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ";
+        error.response.data.message || t('common.checkInfo');
       // Extract validation errors
       const validationErrors = Object.values(error.response.data.errors || {})
         .flat()
@@ -632,7 +617,7 @@ const submitForm = async () => {
         ? `${errorMessage}: ${validationErrors}`
         : errorMessage;
       notification.error({
-        message: "ຜິດພາດ!",
+        message: t('common.error'),
         description: fullErrorMessage,
         placement: "topRight",
         duration: 5, // Auto close in 5 seconds
@@ -640,8 +625,8 @@ const submitForm = async () => {
     } else {
       // Fallback message if no response is available
       notification.error({
-        message: "ຜິດພາດ!",
-        description: "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+        message: t('common.error'),
+        description: t('common.checkInfo'),
         placement: "topRight",
         duration: 5,
       });
@@ -681,8 +666,8 @@ const submitOrder = async () => {
     };
     const result = await manageOrderStore.createOrder(orderData);
     notification.success({
-      message: "ສ້າງບິນສຳເລັດ!",
-      description: `ບິນ ${result.shipment_number} ສ້າງສຳເລັດ!`,
+      message: t('selfDelivery.billCreated'),
+      description: t('selfDelivery.billCreatedDesc', { number: result.shipment_number }),
       duration: 3,
     });
     isModalOpen.value = false;
@@ -691,7 +676,7 @@ const submitOrder = async () => {
     if (error.response?.data) {
       // Extract message from response
       const errorMessage =
-        error.response.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ";
+        error.response.data.message || t('common.checkInfo');
       // Extract validation errors
       const validationErrors = Object.values(error.response.data.errors || {})
         .flat()
@@ -701,7 +686,7 @@ const submitOrder = async () => {
         ? `${errorMessage}: ${validationErrors}`
         : errorMessage;
       notification.error({
-        message: "ຜິດພາດ!",
+        message: t('common.error'),
         description: fullErrorMessage,
         placement: "topRight",
         duration: 5, // Auto close in 5 seconds
@@ -709,8 +694,8 @@ const submitOrder = async () => {
     } else {
       // Fallback message if no response is available
       notification.error({
-        message: "ຜິດພາດ!",
-        description: "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+        message: t('common.error'),
+        description: t('common.checkInfo'),
         placement: "topRight",
         duration: 5,
       });

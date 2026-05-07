@@ -9,9 +9,11 @@
 </template>
 
 <script setup>
-import {ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 import SelectButton from "primevue/selectbutton";
 
+const { t } = useI18n();
 const props = defineProps({
   modelValue: {
     type: String,
@@ -21,11 +23,11 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-// Define the options with label and value
-const options = [
-  {label: 'ຄົ້ນຫາດ້ວຍເບີໂທ', value: 'phone'},
-  {label: 'ຄົ້ນຫາດ້ວຍຊື່ສາຂາ', value: 'branch'},
-]
+// Define the options with label and value (computed so they react to locale)
+const options = computed(() => [
+  {label: t('selfDelivery.searchByPhone'), value: 'phone'},
+  {label: t('selfDelivery.searchByBranch'), value: 'branch'},
+])
 
 const selectedValue = ref(props.modelValue)
 watch(selectedValue, (newVal) => {

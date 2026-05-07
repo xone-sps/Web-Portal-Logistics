@@ -4,7 +4,7 @@
     <a-card>
       <div class="flex justify-between items-center !mb-4">
         <div class="">
-          <p class="text-gray-500">ສະແດງ ລາຍການ</p>
+          <p class="text-gray-500">{{ t('address.showItems') }}</p>
         </div>
 
         <!-- Pagination & Search -->
@@ -16,7 +16,7 @@
           <div class="relative w-80">
             <a-input-search
                 v-model:value="searchQuery"
-                placeholder="Search"
+                :placeholder="t('common.search')"
                 class="!w-full !pl-10 1text-left"
             />
           </div>
@@ -47,7 +47,7 @@
     <!-- Use the modal component -->
     <AddAddressSenderModal
         v-model="isModalOpen"
-        title="ເພີ່ມທີ່ຢູ່ຜູ້ສົ່ງ"
+        :title="t('address.addSenderTitle')"
         @confirm="onConfirm"
     >
     </AddAddressSenderModal>
@@ -56,28 +56,30 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { DeleteOutlined,EditOutlined,PlusOutlined } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import AddAddressSenderModal from "@/components/modals/AddAddressSenderModal.vue";
 
+const { t } = useI18n();
 const router = useRouter();
 const searchQuery = ref("");
 const isModalOpen = ref(false);
 
-const columns = [
-  { title: "ລໍາດັບ", dataIndex: "key", key: "key" },
-  { title: "ຊື່", dataIndex: "name", key: "name" },
-  { title: "ເບີໂທ", dataIndex: "phone", key: "phone" },
-  { title: "ທີ່ຢູ່", dataIndex: "address", key: "address" },
-  { title: "ສາຂາຈັດສົ່ງ", dataIndex: "receiverBranch", key: "receiverBranch" },
+const columns = computed(() => [
+  { title: t("common.sequence"), dataIndex: "key", key: "key" },
+  { title: t("common.name"), dataIndex: "name", key: "name" },
+  { title: t("common.phone"), dataIndex: "phone", key: "phone" },
+  { title: t("common.address"), dataIndex: "address", key: "address" },
+  { title: t("address.deliveryBranch"), dataIndex: "receiverBranch", key: "receiverBranch" },
   {
-    title: "ຈັດການຂໍ້ມູນ",
+    title: t("common.actions"),
     key: "action",
-    align: "center",
-    dataIndex:"action"
+    align: "center" as const,
+    dataIndex: "action",
   },
-];
+]);
 
 const data = [
   {

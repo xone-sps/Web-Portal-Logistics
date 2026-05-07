@@ -7,16 +7,31 @@
   padding: 0px;
 }
 
-/* Google Fonts Noto Sans Lao Looped is now loaded from index.html */
+/* Fonts (Noto Sans Lao Looped + Noto Sans SC) are loaded from index.html */
+
+/* Locale-driven font stack: html.lang-{lo,en,zh} class is toggled by useLocaleStore */
+html.lang-lo {
+  --ant-font-family: "Noto Sans Lao Looped", system-ui, sans-serif !important;
+  --app-font-family: "Noto Sans Lao Looped", system-ui, sans-serif;
+}
+html.lang-en {
+  --ant-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Lao Looped", sans-serif !important;
+  --app-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Lao Looped", sans-serif;
+}
+html.lang-zh {
+  --ant-font-family: "Noto Sans SC", system-ui, "Noto Sans Lao Looped", sans-serif !important;
+  --app-font-family: "Noto Sans SC", system-ui, "Noto Sans Lao Looped", sans-serif;
+}
+
+/* Default (before hydrate) — Lao */
+:root {
+  --ant-font-family: "Noto Sans Lao Looped", system-ui, sans-serif !important;
+  --app-font-family: "Noto Sans Lao Looped", system-ui, sans-serif;
+}
 
 /* Apply Tailwind class */
 .font-notosan {
-  font-family: "Noto Sans Lao Looped", sans-serif;
-}
-
-/* Override Ant Design's Font */
-:root {
-  --ant-font-family: "Noto Sans Lao Looped", sans-serif !important;
+  font-family: var(--app-font-family);
 }
 
 .ant-typography,
@@ -24,14 +39,14 @@
 .ant-menu-item,
 .ant-layout,
 .ant-input,label,ant-form-item-explain-error,* {
-  font-family: "Noto Sans Lao Looped", sans-serif !important;
+  font-family: var(--app-font-family) !important;
 }
 h1,h2,h3,h4,p {
   margin: 0;
-  font-family: "Noto Sans Lao Looped", sans-serif !important;
+  font-family: var(--app-font-family) !important;
 }
 .ant-modal-title{
-  font-family: "Noto Sans Lao Looped", sans-serif !important;
+  font-family: var(--app-font-family) !important;
 }
 #app {
   margin: 0 auto;
@@ -48,7 +63,7 @@ a:hover{
 }
 h1,h2,h3,h4,p, span,a,.ant-tabs,.ant-table-wrapper .ant-table {
   margin: 0 !important;
-  font-family: "Noto Sans Lao Looped", sans-serif;
+  font-family: var(--app-font-family);
 }
 .ant-layout-sider {
   height: 100vh !important;

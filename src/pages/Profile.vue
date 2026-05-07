@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, nextTick } from "vue";
+import { useI18n } from "vue-i18n";
 import { UserOutlined, LoadingOutlined } from "@ant-design/icons-vue";
 import { validationRules } from "@/utils/validationRules";
 import { notification } from "ant-design-vue";
@@ -10,6 +11,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useUserStore } from "@/stores/useUserStore";
 import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton.vue";
 
+const { t } = useI18n();
 const userStore = useUserStore();
 
 const formRef = ref();
@@ -292,17 +294,17 @@ const submitForm = async () => {
     await formRef.value.validate();
     await updateUserProfile(formattedForm); // Update the user profile
     notification.success({
-      message: "ສຳເລັດ!",
-      description: "ຂໍໍາູນຂອງທ່ານຖືກບັນທຶກສຳເລັດ",
-      placement: "topRight", // Show at top right
-      duration: 5, // Auto close in 5 seconds
+      message: t('common.success'),
+      description: t('common.saveSuccess'),
+      placement: "topRight",
+      duration: 5,
     });
   } catch (error) {
     notification.error({
-      message: "ຜິດພາດ!",
-      description: "ກະລຸນາກວດຄືນຂໍໍາູນຂອງທ່ານ",
-      placement: "topRight", // Show at top right
-      duration: 5, // Auto close in 5 seconds
+      message: t('common.error'),
+      description: t('common.checkInfo'),
+      placement: "topRight",
+      duration: 5,
     });
   }
 };
@@ -329,8 +331,8 @@ const submitForm = async () => {
       <!-- Profile Details -->
       <div>
         <h3 class="text-xl font-bold">{{ form.name }} {{ form.surname }}</h3>
-        <p class="text-gray-500 text-sm">ລະຫັດ: {{ form.customer_id }}</p>
-        <p class="text-gray-500 text-sm">ເບີໂທ: {{ form.tel }}</p>
+        <p class="text-gray-500 text-sm">{{ t('profile.idLabel') }}: {{ form.customer_id }}</p>
+        <p class="text-gray-500 text-sm">{{ t('profile.phoneLabel') }}: {{ form.tel }}</p>
       </div>
 
       <!-- Profile Actions -->
@@ -377,20 +379,18 @@ const submitForm = async () => {
       <a-form layout="vertical" ref="formRef" :model="form" :rules="rules">
         <!-- Form Section -->
         <a-card class="!mt-2">
-          <h3 class="text-lg font-semibold mb-4">ຂໍ້ມູນໂປຣໄຟລ</h3>
+          <h3 class="text-lg font-semibold mb-4">{{ t('profile.title') }}</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Left Column -->
             <div>
-              <!-- Sender Name -->
-              <a-form-item label="ຊື່" name="userName">
-                <a-input v-model:value="form.name" placeholder="ປ້ອນຊື່" />
+              <a-form-item :label="t('profile.firstName')" name="userName">
+                <a-input v-model:value="form.name" :placeholder="t('profile.firstNamePlaceholder')" />
               </a-form-item>
 
-              <!-- Phone Number -->
-              <a-form-item label="ວັນເດືອນປີເກີດ" name="dob">
+              <a-form-item :label="t('profile.dob')" name="dob">
                 <a-date-picker
                   v-model:value="form.dob"
-                  placeholder="ເລືອກວັນເດືອນປີເກີດ"
+                  :placeholder="t('profile.dobPlaceholder')"
                   class="!mr-3"
                   style="width: 100%"
                   format="DD-MM-YYYY"
@@ -399,36 +399,31 @@ const submitForm = async () => {
             </div>
             <!-- Right Column -->
             <div>
-              <!-- Receiver Name -->
-              <a-form-item label="ນາມສະກຸນ" name="surname">
+              <a-form-item :label="t('profile.lastName')" name="surname">
                 <a-input
                   v-model:value="form.surname"
-                  placeholder="ປ້ອນນາມສະກຸນ"
+                  :placeholder="t('profile.lastNamePlaceholder')"
                 />
               </a-form-item>
-              <a-form-item label="ເລືອກເພດ" name="gender">
+              <a-form-item :label="t('profile.gender')" name="gender">
                 <a-radio-group v-model:value="form.gender">
-                  <a-radio value="male">ຊາຍ</a-radio>
-                  <a-radio value="female">ຍິງ</a-radio>
+                  <a-radio value="male">{{ t('profile.male') }}</a-radio>
+                  <a-radio value="female">{{ t('profile.female') }}</a-radio>
                 </a-radio-group>
               </a-form-item>
-              <!-- Receiver Address -->
-              <!-- <a-form-item label="ທີ່ຢູ່ປະຈຸບັນ" name="userAddress">
-                <a-input v-model:value="form.userAddress" placeholder="ປ້ອນທີ່ຢູ່"/>
-              </a-form-item> -->
             </div>
           </div>
         </a-card>
 
         <!-- Address Section -->
         <a-card class="!mt-2">
-          <h3 class="text-lg font-semibold mb-4">ທີ່ຢູ່</h3>
+          <h3 class="text-lg font-semibold mb-4">{{ t('profile.addressTitle') }}</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Province -->
-            <a-form-item label="ແຂວງ" name="province_id">
+            <a-form-item :label="t('profile.province')" name="province_id">
               <a-select
                 v-model:value="form.province_id"
-                placeholder="ເລືອກແຂວງ"
+                :placeholder="t('profile.provincePlaceholder')"
                 class="w-full custom-select"
                 showSearch
                 :options="provinces.map(province => ({
@@ -439,10 +434,10 @@ const submitForm = async () => {
               />
             </a-form-item>
             <!-- City -->
-            <a-form-item label="ເມືອງ" name="district_id">
+            <a-form-item :label="t('profile.district')" name="district_id">
               <a-select
                 v-model:value="form.district_id"
-                placeholder="ເລືອກເມືອງ"
+                :placeholder="t('profile.districtPlaceholder')"
                 class="w-full custom-select"
                 showSearch
                 :options="filteredDistricts.map(district => ({
@@ -454,10 +449,10 @@ const submitForm = async () => {
             </a-form-item>
 
             <!-- Village -->
-            <a-form-item label="ບ້ານ" name="village_id">
+            <a-form-item :label="t('profile.village')" name="village_id">
               <a-select
                 v-model:value="form.village_id"
-                placeholder="ເລືອກບ້ານ"
+                :placeholder="t('profile.villagePlaceholder')"
                 class="w-full custom-select"
                 showSearch
                 :options="filteredVillages.map((village) => ({
@@ -477,7 +472,7 @@ const submitForm = async () => {
             class="!bg-red-500 !text-white"
             @click="submitForm"
           >
-            ບັນທຶກ
+            {{ t('common.save') }}
           </a-button>
         </div>
       </a-form>

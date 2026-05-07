@@ -6,63 +6,43 @@
         <div class="flex">
           <a-date-picker
             v-model:value="startDate"
-            placeholder="ມື້ເລີ່ມຕົ້ນ"
+            :placeholder="t('cod.startDate')"
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
           />
           <a-date-picker
             v-model:value="endDate"
-            placeholder="ມື້ສິ້ນສຸດ"
+            :placeholder="t('cod.endDate')"
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
           />
                                          <a-select
             v-model:value="parcelType"
-            placeholder="ປະເພດສິນຄ້າ"
+            :placeholder="t('selfDelivery.parcelTypeFilter')"
             class="!mr-3"
             style="width: 220px"
           >
-            <a-select-option value="all">ທັງໝົດ</a-select-option>
-            <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
-            <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
+            <a-select-option value="all">{{ t('selfDelivery.allTypes') }}</a-select-option>
+            <a-select-option value="general">{{ t('selfDelivery.parcelGeneral') }}</a-select-option>
+            <a-select-option value="cod">{{ t('selfDelivery.codType') }}</a-select-option>
           </a-select>
           <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
-            ຄົ້ນຫາ
+            {{ t('common.search') }}
           </a-button>
           <a-button
             type="primary"
             class="clear-button !mr-2"
             @click="clearSearch"
           >
-            ລົບຄົ້ນຫາ
+            {{ t('cod.clearSearch') }}
           </a-button>
         </div>
-
-        <!-- <div class="flex">
-          <a-button
-            type="primary"
-            class="export-button !text-white !mr-2 !bg-green-600"
-            @click="gotoImportExcel"
-          >
-            <FileExcelOutlined class="!mr-1" />
-            ຝາກຫຼາຍພັດສະດຸ
-          </a-button>
-          <a-button
-            type="primary"
-            class="export-button !text-white"
-            @click="exportTemplate"
-            :loading="exportStore.isExportTemplate"
-          >
-            <FileExcelOutlined class="!mr-1" />
-            ຟອມສ້າງຂໍ້ມູນ
-          </a-button>
-        </div> -->
       </div>
     </a-card>
 
@@ -71,7 +51,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ
+            {{ t('selfDelivery.billPrePrepared') }}
             <!-- <span class="text-red-500">{{
               outboundStore.outboundList.length
             }}</span> -->
@@ -110,7 +90,7 @@
           class="!mr-2 !bg-red-600 !text-white"
         >
           <DeleteOutlined class="!mr-1" />
-          ລຶບຂໍ້ມູນ
+          {{ t('selfDelivery.deleteData') }}
         </a-button>
         <a-button
           type="primary"
@@ -120,7 +100,7 @@
           class="!mr-2 !bg-green-600 !text-white"
         >
           <PrinterOutlined class="!mr-1" />
-          ພິມບິນ
+          {{ t('selfDelivery.printBill') }}
         </a-button>
         <a-button
           type="primary"
@@ -130,11 +110,11 @@
           class="!mr-2 !bg-blue-500 !text-white"
         >
           <FilePdfOutlined class="!mr-1" />
-         ບັນທຶກບິນ
+         {{ t('selfDelivery.saveBill') }}
         </a-button>
         <span style="margin-left: 8px">
           <template v-if="hasSelected">
-            {{ `ເລືອກ ${state.selectedRowKeys.length} ລາຍການ` }}
+            {{ t('selfDelivery.select') }} {{ state.selectedRowKeys.length }}
           </template>
         </span>
       </div>
@@ -183,7 +163,7 @@
     <a-modal
       v-model:open="isModalOpen"
       :footer="null"
-      title="ທ່ານຕ້ອງການລຶບຂໍ້ມູນບິນບໍ່"
+      :title="t('selfDelivery.confirmDeleteBill')"
       centered
       :maskClosable="false"
       :closable="true"
@@ -200,7 +180,7 @@
             class="!mt-6 !text-white !text-lg w-full !h-10 !mr-3 !bg-red-400"
             @click="Cancel"
           >
-            ຍົກເລີກ
+            {{ t('common.cancel') }}
           </a-button>
           <a-button
             type="primary"
@@ -209,20 +189,20 @@
             @click="deleteItemOption"
             :loading="loading"
           >
-            ລຶບ
+            {{ t('common.delete') }}
           </a-button>
         </div>
       </div>
     </a-modal>
 
-      <EditParcel 
-        v-model="openDrawer" 
+      <EditParcel
+        v-model="openDrawer"
         :editData="selectedParcel"
-        title="ແກ້ໄຂລາຍການພັດສະດຸ"
+        :title="t('selfDelivery.editParcelItem')"
       />
   <PreorderBillModal
     v-model="openTracking"
-    title="ບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ"
+    :title="t('selfDelivery.billPrePrepared')"
     :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents"
   />
@@ -231,6 +211,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, reactive, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useOutboundParcelStore } from "@/stores/parcel/outboundStore";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 import { notification, message } from "ant-design-vue";
@@ -257,8 +238,9 @@ import { formatDate } from "@/utils/format";
 import EditParcel from "@/components/modals/EditParcelModal.vue";
 import PreorderBillModal from "@/components/modals/PreorderBillModal.vue";
 import { useTracking } from "@/composables/useTracking";
-import { myParcelColumns } from "@/utils/tableColumns";
+import { makeMyParcelColumns } from "@/utils/tableColumns";
 
+const { t } = useI18n();
 const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
@@ -334,7 +316,7 @@ const onSelectChange = (selectedRowKeys: Key[]) => {
 
 const hasSelected = computed(() => state.selectedRowKeys.length > 0);
 
-const columns = myParcelColumns;
+const columns = computed(() => makeMyParcelColumns(t));
 
 const Edit = async (shipmentNumber: string): Promise<void> => {
   try {
@@ -361,8 +343,8 @@ const Edit = async (shipmentNumber: string): Promise<void> => {
     
   } catch (error) {
     notification.error({
-      message: "ຜິດພາດ!",
-      description: typeof error === 'string' ? error : "ບໍ່ສາມາດດຶງຂໍ້ມູນໄດ້",
+      message: t('common.error'),
+      description: typeof error === 'string' ? error : t('selfDelivery.fetchFailed'),
       placement: "topRight",
       duration: 3,
     });
@@ -382,8 +364,8 @@ const openTrackingEvent = async (trackingNumber: string) => {
       openTracking.value = true;
     } else {
       notification.warning({
-        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
-        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        message: t('parcel.dataIncomplete'),
+        description: t('parcel.trackingNotFound'),
         placement: "topRight",
         duration: 3,
       });
@@ -417,8 +399,8 @@ const ImportExcel = async (): Promise<void> => {
     const response = res as unknown as ApiResponse;
     if (response?.data?.message) {
       notification.success({
-        message: "ສຳເລັດ!",
-        description: response.data.message || "ດາວໂຫຼດສສໍາເລັດ",
+        message: t('common.success'),
+        description: response.data.message || t('selfDelivery.downloadSuccess'),
         placement: "topRight",
         duration: 3,
       });
@@ -426,8 +408,8 @@ const ImportExcel = async (): Promise<void> => {
   } catch (e: any) {
     console.error("Error importing Excel file:", e);
     notification.error({
-      message: "ຜິດພາດ!",
-      description: "ເກີດຂໍ້ຜິດພາດໃນການນໍາເຂົ້າໄຟລ໌",
+      message: t('common.error'),
+      description: t('selfDelivery.templateDownloadError'),
       placement: "topRight",
       duration: 3,
     });
@@ -439,8 +421,8 @@ const exportTemplate = async (): Promise<void> => {
     const response = res as unknown as ApiResponse;
     if (response?.data?.message) {
       notification.success({
-        message: "ສຳເລັດ!",
-        description: response.data.message || "ດາວໂຫຼດສສໍາເລັດ",
+        message: t('common.success'),
+        description: response.data.message || t('selfDelivery.downloadSuccess'),
         placement: "topRight",
         duration: 3,
       });
@@ -448,8 +430,8 @@ const exportTemplate = async (): Promise<void> => {
   } catch (e) {
     console.error("Error downloading the Excel template:", e);
     notification.error({
-      message: "ຜິດພາດ!",
-      description: "ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template",
+      message: t('common.error'),
+      description: t('selfDelivery.templateDownloadError'),
       placement: "topRight",
       duration: 3,
     });
@@ -575,7 +557,7 @@ const deleteItem = async (): Promise<void> => {
     const apiResponse = response as unknown as ApiResponse;
     if (apiResponse?.data?.message) {
       notification.success({
-        message: "ສຳເລັດ!",
+        message: t('common.success'),
         description: apiResponse.data.message,
         placement: "topRight",
         duration: 3,
@@ -591,7 +573,7 @@ const deleteItem = async (): Promise<void> => {
   } catch (error: unknown) {
     const errorResponse = error as ErrorResponse;
     notification.error({
-      message: "ຜິດພາດ!",
+      message: t('common.error'),
       description:
         errorResponse.response?.data?.message ||
         "An error occurred while deleting the item.",
@@ -614,8 +596,8 @@ const deleteItems = async (): Promise<void> => {
     const apiResponse = response as unknown as ApiResponse;
     if (apiResponse?.data?.message) {
       notification.success({
-        message: "ສຳເລັດ!",
-        description: apiResponse.data.message || "ລຶບລາຍການສຳເລັດ",
+        message: t('common.success'),
+        description: apiResponse.data.message || t('selfDelivery.deleteSuccess'),
         placement: "topRight",
         duration: 3,
       });
@@ -634,7 +616,7 @@ const deleteItems = async (): Promise<void> => {
   } catch (error: unknown) {
     const errorResponse = error as ErrorResponse;
     notification.error({
-      message: "ຜິດພາດ!",
+      message: t('common.error'),
       description:
         errorResponse.response?.data?.message ||
         "An error occurred while deleting items.",

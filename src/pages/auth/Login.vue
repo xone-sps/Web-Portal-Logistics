@@ -15,7 +15,7 @@
         </div>
 
         <!-- Title -->
-        <h2 class="text-2xl font-semibold text-center mb-6">ເຂົ້າສູ່ລະບົບ</h2>
+        <h2 class="text-2xl font-semibold text-center mb-6">{{ t('auth.login') }}</h2>
 
         <!-- Login Form -->
         <a-form
@@ -28,20 +28,20 @@
 
         >
           <!-- Phone Number -->
-          <a-form-item name="phone" label="ເບີໂທລະສັບ">
+          <a-form-item name="phone" :label="t('auth.phoneLabel')">
             <a-input
                 v-model:value="form.phone"
-                placeholder="ປ້ອນເບີໂທລະສັບ ບໍ່ໃສ່(020)"
+                :placeholder="t('auth.phonePlaceholder')"
             >
               <template #prefix>
                 <PhoneOutlined class="!mr-2"/>
               </template>
             </a-input>
           </a-form-item>
-          <a-form-item name="password" label="ລະຫັດຜ່ານ">
+          <a-form-item name="password" :label="t('auth.passwordLabel')">
             <a-input-password
                 v-model:value="form.password"
-                placeholder="ປ້ອນລະຫັດ"
+                :placeholder="t('auth.passwordPlaceholder')"
             >
               <template #prefix>
                 <LockOutlined class="!mr-2"/>
@@ -58,7 +58,7 @@
                 html-type="submit"
                 :loading="loading"
             >
-              ເຂົ້າສູ່ລະບົບ
+              {{ t('auth.login') }}
             </a-button>
           </a-form-item>
         </a-form>
@@ -76,6 +76,7 @@
 
 <script setup lang="ts">
 import {ref, inject, onMounted} from "vue";
+import {useI18n} from "vue-i18n";
 import {LockOutlined, PhoneOutlined} from "@ant-design/icons-vue";
 import brandImage from "@/assets/images/brandImage.jpg";
 // import brandImage from "@/assets/images/banner.jpg";
@@ -86,6 +87,7 @@ import {useRouter, useRoute} from "vue-router";
 import {Form} from 'ant-design-vue';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 
+const { t } = useI18n();
 const notification = inject('notification') as ReturnType<typeof useNotificationStore>;
 const userStore = useUserStore();
 const loading = ref(false);
@@ -104,8 +106,8 @@ const onSubmit = async () => {
     await userStore.signIn(form.value);
 
     notification.success(
-        "ສຳເລັດ!",
-        "ເຂົ້າສູ່ລະບົບສຳເລັດ"
+        t('common.success'),
+        t('auth.loginSuccess')
     );
 
     // ✅ Check for redirect URL from query params
@@ -122,8 +124,8 @@ const onSubmit = async () => {
     if (error.response && error.response.data.errors) {
       const backendErrors = error.response.data.errors;
       notification.error(
-          "ຜິດພາດ!",
-          backendErrors || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ"
+          t('common.error'),
+          backendErrors || t('common.checkInfo')
       );
     }
   } finally {

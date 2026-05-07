@@ -2,12 +2,12 @@
   <!-- Tracking Parcel -->
   <section class="w-full py-10 bg-white my-2">
     <div class="text-center mb-6 mx-8">
-      <h2 class="lg:text-2xl md:text-xl sm:text-base">ບໍລິການຂອງພວກເຮົາ</h2>
+      <h2 class="lg:text-2xl md:text-xl sm:text-base">{{ t('home.services.title') }}</h2>
     </div>
    <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-6 px-4">
        <component
         v-for="service in services"
-        :key="service.label"
+        :key="service.icon"
         :is="getComponentType(service)"
         :to="getRoutePath(service)"
         :href="getHrefPath(service)"
@@ -20,20 +20,22 @@
         <span class="text-sm text-gray-700 text-center">{{ service.label }}</span>
       </component>
     </div>
-    <AlertModal 
-      v-model="showAlert" 
-      title="ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ" 
-      message="ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ພວກເຮົາຈະເປີດໃຊ້ງານໃນໄວໆນີ້" 
+    <AlertModal
+      v-model="showAlert"
+      :title="t('modal.unavailableTitle')"
+      :message="t('home.services.alertMessage')"
     />
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useUserStore } from "@/stores/useUserStore";
 import AlertModal from "@/components/modals/AlertModal.vue";
 
+const { t } = useI18n();
 const router = useRouter();
 const userStore = useUserStore();
 const showAlert = ref(false);
@@ -102,51 +104,48 @@ const handleServiceClick = (service: any, event: Event) => {
   // No additional action needed as router-link will handle navigation
 };
 
-const services = [
+const services = computed(() => [
   {
     icon: "/icons/form.svg",
-    label: "ກອກຂໍ້ມູນລ່ວງໜ້າ",
+    label: t("home.services.preFillForm"),
     link: "/self-service/one-parcel",
-    auth: true, // Requires authentication
+    auth: true,
   },
   {
     icon: "/icons/parcel.svg",
-    label: "ສະຖານະພັດສະດຸ",
+    label: t("home.services.parcelStatus"),
     link: "/parcel/outbound",
-    auth: true, // Requires authentication
+    auth: true,
   },
   {
     icon: "/icons/cod.svg",
-    label: "COD",
+    label: t("home.services.cod"),
     link: "/cod/summary",
-    auth: true, // Requires authentication
+    auth: true,
   },
   {
     icon: "/icons/location.svg",
-    label: "ຈຸດບໍລິການ",
+    label: t("home.services.servicePoints"),
     link: "/branch",
-    // No auth property = no authentication required
   },
   {
     icon: "/icons/call_delivery.svg",
-    label: "ເອິ້ນຮັບເຄື່ອງ",
+    label: t("home.services.callPickup"),
     link: "",
-    // No auth property = no authentication required (but no link either)
   },
   {
     icon: "/icons/feedback.svg",
-    label: "ແຈ້ງເຄື່ອງເສຍຫາຍ",
+    label: t("home.services.reportDamage"),
     link: "/report/parcel",
-    auth: true, // Requires authentication
+    auth: true,
   },
   {
     icon: "/icons/calculator.svg",
-    label: "ຄຳນວນຄ່າຂົນສົ່ງ",
+    label: t("home.services.calcFreight"),
     link: "/calculate-freight",
     external: false,
-    // No auth property = no authentication required (external link)
   },
-];
+]);
 </script>
 
 <style scoped>

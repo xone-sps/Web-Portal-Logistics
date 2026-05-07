@@ -8,7 +8,7 @@
         :loading="exportStore.isExportTemplate"
       >
             <FileExcelOutlined class="!mr-1" />
-            ຟອມສ້າງຂໍ້ມູນ
+            {{ t('selfDelivery.excelTemplate') }}
           </a-button>
         </div>
     <a-steps :current="importExcelStore.current">
@@ -43,7 +43,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-import {watch} from 'vue';
+import {computed, watch} from 'vue';
+import {useI18n} from "vue-i18n";
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
 import { useExportStore } from "@/stores/useExportStore";
 import UploadExcel from "@/pages/selfDelivery/UploadExcel.vue";
@@ -53,17 +54,16 @@ import {useRouter, useRoute} from 'vue-router';
 import { notification } from "ant-design-vue";
 import {FileExcelOutlined} from "@ant-design/icons-vue";
 
-
-
+const { t } = useI18n();
 const exportStore = useExportStore();
 const route = useRoute();
 const importExcelStore = useImportExcelStore();
 const router = useRouter();
-const stepRoutes = [
-  {title: 'ອັບໂຫຼດໄຟ', component: UploadExcel, name: 'import-excel'},
-  {title: 'ກວດສອບຂໍ້ມູນ', component: UploadPreview, name: 'import-excel-preview'},
-  {title: 'ສໍາເລັດ', component: Success, name: 'import-excel-success'}
-];
+const stepRoutes = computed(() => [
+  {title: t('selfDelivery.stepUpload'), component: UploadExcel, name: 'import-excel'},
+  {title: t('selfDelivery.stepReview'), component: UploadPreview, name: 'import-excel-preview'},
+  {title: t('selfDelivery.stepDone'), component: Success, name: 'import-excel-success'}
+]);
 
 
 interface ApiResponse {
@@ -79,8 +79,8 @@ const exportTemplate = async (): Promise<void> => {
     const response = res as unknown as ApiResponse;
     if (response?.data?.message) {
       notification.success({
-        message: "ສຳເລັດ!",
-        description: response.data.message || "ດາວໂຫຼດສສໍາເລັດ",
+        message: t('common.success'),
+        description: response.data.message || t('selfDelivery.downloadSuccess'),
         placement: "topRight",
         duration: 3,
       });
@@ -88,8 +88,8 @@ const exportTemplate = async (): Promise<void> => {
   } catch (e) {
     console.error("Error downloading the Excel template:", e);
     notification.error({
-      message: "ຜິດພາດ!",
-      description: "ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ template",
+      message: t('common.error'),
+      description: t('selfDelivery.templateDownloadError'),
       placement: "topRight",
       duration: 3,
     });
@@ -100,45 +100,29 @@ const handleStepClick = (index: number, name: string) => {
   router.push({ name });
 };
 const next = () => {
-  if (importExcelStore.current < stepRoutes.length - 1) {
+  if (importExcelStore.current < stepRoutes.value.length - 1) {
     importExcelStore.current++;
-    router.push({ name: stepRoutes[importExcelStore.current].name });
+    router.push({ name: stepRoutes.value[importExcelStore.current].name });
   }
 };
 
 const prev = () => {
   if (importExcelStore.current > 0) {
     importExcelStore.current--;
-    router.push({ name: stepRoutes[importExcelStore.current].name });
+    router.push({ name: stepRoutes.value[importExcelStore.current].name });
   }
 };
 
 watch(
     () => route.name,
     (newName) => {
-      const index = stepRoutes.findIndex(step => step.name === newName);
+      const index = stepRoutes.value.findIndex(step => step.name === newName);
       if (index !== -1) {
         importExcelStore.current = index;
       }
     },
     { immediate: true }
 );
-
-const items = stepRoutes.map((step, index) => ({
-  key: step.title,
-  title: () =>
-      h(
-          'a',
-          {
-            class: 'text-blue-500 hover:underline',
-            onClick: () => {
-              importExcelStore.current = index;
-              router.push(step.path);
-            }
-          },
-          step.title
-      )
-}));
 
 </script>
 <style scoped>

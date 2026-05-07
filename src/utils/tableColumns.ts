@@ -1,17 +1,19 @@
 // Table column definitions for various components
 import dayjs from "dayjs";
 
-// Index column - used as first column in all tables
-const indexColumn = {
-  title: "ລຳດັບ",
+type TFn = (key: string, named?: Record<string, unknown>) => string;
+
+// Index column factory - used as first column in all tables
+export const makeIndexColumn = (t: TFn) => ({
+  title: t("common.sequence"),
   key: "index",
   width: "70px",
   align: "center" as const,
-};
+});
 
-// Arrival date column with days calculation from today
-const arrivalDateColumn = {
-  title: "ຮອດປາຍທາງ",
+// Arrival date column factory
+const makeArrivalDateColumn = (t: TFn) => ({
+  title: t("parcel.columnArrivedDate"),
   dataIndex: "end_date_actual",
   key: "end_date_actual",
   customRender: ({ text }: { text: string }) => {
@@ -22,21 +24,21 @@ const arrivalDateColumn = {
     const formattedDate = arrivalDate.format("DD-MM-YYYY");
 
     if (diffDays === 0) {
-      return `${formattedDate} (ມື້ນີ້)`;
+      return `${formattedDate} (${t("parcel.today")})`;
     } else if (diffDays > 0) {
-      return `${formattedDate} (${diffDays} ມື້)`;
+      return `${formattedDate} (${diffDays} ${t("parcel.daysUnit")})`;
     } else {
-      return `${formattedDate} (${Math.abs(diffDays)} ມື້)`;
+      return `${formattedDate} (${Math.abs(diffDays)} ${t("parcel.daysUnit")})`;
     }
   },
-};
+});
 
-// Base columns for outbound parcels
-const baseOutboundColumns = [
-  indexColumn,
-  { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
+// Base columns for outbound parcels (factory)
+const makeBaseOutboundColumns = (t: TFn) => [
+  makeIndexColumn(t),
+  { title: t("cod.columnShipmentNumber"), dataIndex: "shipment_number", key: "shipment_number" },
   {
-    title: "ປະເພດພັດສະດຸ",
+    title: t("cod.columnParcelType"),
     key: "parcel_name",
     customRender: ({ record }: any) => {
       const parcelName = record.parcel?.name;
@@ -45,21 +47,21 @@ const baseOutboundColumns = [
     },
   },
   {
-    title: "ຄ່າຂົນສົ່ງ",
+    title: t("parcel.columnFreight"),
     dataIndex: "total_freight",
     key: "total_freight",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
     title: "COD",
     dataIndex: "total_price",
     key: "cod",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
-    title: "ສາຂາຕົ້ນທາງ",
+    title: t("parcel.columnSourceBranch"),
     key: "start_branch",
     customRender: ({ record }: any) => {
       return `${record.start_branch?.name || ""} (${
@@ -68,7 +70,7 @@ const baseOutboundColumns = [
     },
   },
   {
-    title: "ສາຂາປາຍທາງ",
+    title: t("cod.columnDestinationBranch"),
     key: "end_branch",
     customRender: ({ record }: any) => {
       return `${record.end_branch?.name || ""} (${
@@ -76,15 +78,15 @@ const baseOutboundColumns = [
       })`;
     },
   },
-    {
-    title: "ເລກບິນຈາກລະບົບລູກຄ້າ",
+  {
+    title: t("parcel.columnVendorTracking"),
     key: "vendor_tracking_number",
     customRender: ({ record }: any) => {
       return `${record.vendor_tracking_number || ""}`;
     },
   },
   {
-    title: "ຜູ້ຮັບ",
+    title: t("parcel.columnReceiver"),
     key: "receiver_customer",
     customRender: ({ record }: any) => {
       const name = record.receiver_customer?.name || "";
@@ -95,7 +97,7 @@ const baseOutboundColumns = [
     },
   },
   {
-    title: "ມື້ສ້າງບິນ",
+    title: t("parcel.columnCreatedDate"),
     dataIndex: "start_date_actual",
     key: "start_date_actual",
     sorter: (a: any, b: any) =>
@@ -105,10 +107,10 @@ const baseOutboundColumns = [
 ];
 
 // Columns for DeliveryMoreParcel component
-export const outboundParcelColumns = [
-  ...baseOutboundColumns,
+export const makeOutboundParcelColumns = (t: TFn) => [
+  ...makeBaseOutboundColumns(t),
   {
-    title: "ຈັດການຂໍ້ມູນ",
+    title: t("common.actions"),
     key: "action",
     width: "140px",
     align: "center" as const,
@@ -116,15 +118,15 @@ export const outboundParcelColumns = [
 ];
 
 // Columns for MyParcel component (different action column)
-export const myParcelColumns = [
-  ...baseOutboundColumns.filter(col => col.key !== "start_date_actual"), // Remove sorter for MyParcel
+export const makeMyParcelColumns = (t: TFn) => [
+  ...makeBaseOutboundColumns(t).filter((col) => col.key !== "start_date_actual"),
   {
-    title: "ວັນທີສົ່ງບິນ",
+    title: t("cod.columnShipmentDate"),
     dataIndex: "start_date_actual",
     key: "start_date_actual",
   },
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     width: "170px",
     key: "action",
     align: "center" as const,
@@ -132,11 +134,11 @@ export const myParcelColumns = [
 ];
 
 // Columns for return parcel components
-export const returnParcelColumns = [
-  indexColumn,
-  { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
+export const makeReturnParcelColumns = (t: TFn) => [
+  makeIndexColumn(t),
+  { title: t("cod.columnShipmentNumber"), dataIndex: "shipment_number", key: "shipment_number" },
   {
-    title: "ປະເພດພັດສະດຸ",
+    title: t("cod.columnParcelType"),
     key: "parcel_name",
     customRender: ({ record }: any) => {
       const parcelName = record.parcel?.name;
@@ -145,21 +147,21 @@ export const returnParcelColumns = [
     },
   },
   {
-    title: "ຄ່າຂົນສົ່ງ",
+    title: t("parcel.columnFreight"),
     dataIndex: "total_freight",
     key: "total_freight",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
     title: "COD",
     dataIndex: "total_price",
     key: "cod",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
-    title: "ສາຂາຕົ້ນທາງ",
+    title: t("parcel.columnSourceBranch"),
     key: "start_branch",
     customRender: ({ record }: any) => {
       return `${record.start_branch?.name || ""} (${
@@ -168,7 +170,7 @@ export const returnParcelColumns = [
     },
   },
   {
-    title: "ສາຂາປາຍທາງ",
+    title: t("cod.columnDestinationBranch"),
     key: "end_branch",
     customRender: ({ record }: any) => {
       return `${record.end_branch?.name || ""} (${
@@ -177,14 +179,14 @@ export const returnParcelColumns = [
     },
   },
   {
-    title: "ເລກບິນຈາກລະບົບລູກຄ້າ",
+    title: t("parcel.columnVendorTracking"),
     key: "vendor_tracking_number",
     customRender: ({ record }: any) => {
       return `${record.vendor_tracking_number || ""}`;
     },
   },
   {
-    title: "ຜູ້ຮັບ",
+    title: t("parcel.columnReceiver"),
     key: "receiver_customer",
     customRender: ({ record }: any) => {
       const name = record.receiver_customer?.name || "";
@@ -195,7 +197,7 @@ export const returnParcelColumns = [
     },
   },
   {
-    title: "ມື້ສ້າງບິນ",
+    title: t("parcel.columnCreatedDate"),
     dataIndex: "created_at",
     key: "created_at",
     customRender: ({ text }: { text: string }) => {
@@ -207,53 +209,40 @@ export const returnParcelColumns = [
       return `${day}-${month}-${year}`;
     },
   },
-  // {
-  //   title: "ວັນທີຕີກັບສຳເລັດ",
-  //   dataIndex: "updated_at",
-  //   key: "returned_success_date",
-  //   customRender: ({ text }: { text: string }) => {
-  //     if (!text) return "-";
-  //     const date = new Date(text);
-  //     const day = String(date.getDate()).padStart(2, "0");
-  //     const month = String(date.getMonth() + 1).padStart(2, "0");
-  //     const year = date.getFullYear();
-  //     return `${day}-${month}-${year}`;
-  //   },
-  // },
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     key: "details",
     align: "center" as const,
   },
 ];
 
-// Columns for outbound parcel processing (without arrival date)
-export const outboundProcessingColumns = [
-  ...baseOutboundColumns,
+// Outbound processing (no arrival date)
+export const makeOutboundProcessingColumns = (t: TFn) => [
+  ...makeBaseOutboundColumns(t),
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     key: "details",
     align: "center" as const,
   },
 ];
 
-// Columns for outbound parcel status pages (Arrived, Delivered - with arrival date)
-export const outboundStatusColumns = [
-  ...baseOutboundColumns,
-  arrivalDateColumn,
+// Outbound status pages (Arrived, Delivered - with arrival date)
+export const makeOutboundStatusColumns = (t: TFn) => [
+  ...makeBaseOutboundColumns(t),
+  makeArrivalDateColumn(t),
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     key: "details",
     align: "center" as const,
   },
 ];
 
-// Base columns for inbound parcels
-const baseInboundColumns = [
-  indexColumn,
-  { title: "ເລກພັດສະດຸ", dataIndex: "shipment_number", key: "shipment_number" },
+// Base columns for inbound parcels (factory)
+const makeBaseInboundColumns = (t: TFn) => [
+  makeIndexColumn(t),
+  { title: t("cod.columnShipmentNumber"), dataIndex: "shipment_number", key: "shipment_number" },
   {
-    title: "ປະເພດພັດສະດຸ",
+    title: t("cod.columnParcelType"),
     key: "parcel_name",
     customRender: ({ record }: any) => {
       const parcelName = record.parcel?.name;
@@ -262,21 +251,21 @@ const baseInboundColumns = [
     },
   },
   {
-    title: "ຄ່າຂົນສົ່ງ",
+    title: t("parcel.columnFreight"),
     dataIndex: "total_freight",
     key: "total_freight",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
     title: "COD",
     dataIndex: "total_price",
     key: "cod",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
-    title: "ສາຂາຕົ້ນທາງ",
+    title: t("parcel.columnSourceBranch"),
     key: "start_branch",
     customRender: ({ record }: any) => {
       return `${record.start_branch?.name || ""} (${
@@ -285,7 +274,7 @@ const baseInboundColumns = [
     },
   },
   {
-    title: "ສາຂາປາຍທາງ",
+    title: t("cod.columnDestinationBranch"),
     key: "end_branch",
     customRender: ({ record }: any) => {
       return `${record.end_branch?.name || ""} (${
@@ -294,7 +283,7 @@ const baseInboundColumns = [
     },
   },
   {
-    title: "ຜູ້ຮັບ",
+    title: t("parcel.columnReceiver"),
     key: "receiver_customer",
     customRender: ({ record }: any) => {
       const name = record.receiver_customer?.name || "";
@@ -307,76 +296,71 @@ const baseInboundColumns = [
 ];
 
 // Columns for inbound parcel processing (includes shipping date)
-export const inboundProcessingColumns = [
-  ...baseInboundColumns,
+export const makeInboundProcessingColumns = (t: TFn) => [
+  ...makeBaseInboundColumns(t),
   {
-    title: "ວັນທີສົ່ງບິນ",
+    title: t("cod.columnShipmentDate"),
     dataIndex: "start_date_actual",
     key: "start_date_actual",
   },
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     key: "details",
     align: "center" as const,
   },
 ];
 
 // Columns for inbound parcel status pages (Arrived, Delivered - with arrival date)
-export const inboundStatusColumns = [
-  ...baseInboundColumns,
-  arrivalDateColumn,
+export const makeInboundStatusColumns = (t: TFn) => [
+  ...makeBaseInboundColumns(t),
+  makeArrivalDateColumn(t),
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     key: "details",
     align: "center" as const,
   },
 ];
 
-// You can add more column definitions here for other tables
-export const inboundParcelColumns = [
-  // Add inbound parcel columns if needed
-];
-
-// COD table columns for pending status
-export const pendingCodColumns = [
-  indexColumn,
+// COD table columns for pending status (factory: re-runs on locale change)
+export const makePendingCodColumns = (t: TFn) => [
+  makeIndexColumn(t),
   {
-    title: "ເລກບິນ",
+    title: t("cod.columnInvoice"),
     dataIndex: ["invoice_number"],
     key: "invoice_number",
   },
-    {
-    title: "ຈໍານວນລາຍການ COD",
+  {
+    title: t("cod.columnCodCount"),
     dataIndex: "qty",
     key: "qty",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
-      }).format(text)} ລາຍການ`,
+      }).format(text)} ${t("cod.items")}`,
   },
   {
-    title: "ຍອດສຸດທິ",
+    title: t("cod.columnNetAmount"),
     dataIndex: "sub_total_price",
     key: "sub_total_price",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
-    {
-    title: "ຍອດ COD",
+  {
+    title: t("cod.columnCodAmount"),
     dataIndex: "total_price",
     key: "total_price",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
   {
-    title: "ບໍລິການ COD",
+    title: t("cod.columnCodFee"),
     dataIndex: "cod_fee",
     key: "cod_fee",
     customRender: ({ text }: { text: number }) =>
@@ -386,22 +370,22 @@ export const pendingCodColumns = [
       }).format(text)} %`,
   },
   {
-    title: "ທໍານຽມການໂອນ",
+    title: t("cod.columnTransferFeeAlt"),
     dataIndex: "transfer_fee",
     key: "transfer_fee",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
   {
-    title: "ວັນທີຈະໄດ້ຮັບເງິນ",
+    title: t("cod.columnReceiveDate"),
     dataIndex: "estimate_receive_date",
     key: "estimate_receive_date",
   },
   {
-    title: "ລາຍລະອຽດ",
+    title: t("cod.columnDetails"),
     key: "details",
     align: "center" as const,
     dataIndex: "details",
@@ -409,42 +393,42 @@ export const pendingCodColumns = [
 ];
 
 // COD table columns for complete/success status
-export const completeCodColumns = [
-  indexColumn,
+export const makeCompleteCodColumns = (t: TFn) => [
+  makeIndexColumn(t),
   {
-    title: "ເລກບິນໂອນ",
+    title: t("cod.columnTransferInvoice"),
     dataIndex: ["invoice_number"],
     key: "invoice_number",
   },
   {
-    title: "ຈໍານວນລາຍການ COD",
+    title: t("cod.columnCodCount"),
     dataIndex: "qty",
     key: "qty",
     customRender: ({ text }: { text: number }) =>
-      `${new Intl.NumberFormat("en-US").format(text || 0)} ລາຍການ`,
+      `${new Intl.NumberFormat("en-US").format(text || 0)} ${t("cod.items")}`,
   },
-   {
-    title: "ຍອດສຸດທິ",
+  {
+    title: t("cod.columnNetAmount"),
     dataIndex: "sub_total_price",
     key: "sub_total_price",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
-    {
-    title: "ຍອດ COD",
+  {
+    title: t("cod.columnCodAmount"),
     dataIndex: "total_price",
     key: "total_price",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
   {
-    title: "ບໍລິການ COD",
+    title: t("cod.columnCodFee"),
     dataIndex: "cod_fee",
     key: "cod_fee",
     customRender: ({ text }: { text: number }) =>
@@ -454,22 +438,22 @@ export const completeCodColumns = [
       }).format(text)} %`,
   },
   {
-    title: "ທໍານຽມໂອນ",
+    title: t("cod.columnTransferFee"),
     dataIndex: "transfer_fee",
     key: "transfer_fee",
     customRender: ({ text }: { text: number }) =>
       `${new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(text)} ກີບ`,
+      }).format(text)} ${t("cod.kip")}`,
   },
   {
-    title: "ວັນທີຊໍາລະ",
+    title: t("cod.columnPaidDate"),
     dataIndex: "paid_at",
     key: "paid_at",
   },
   {
-    title: "ຈັດການ",
+    title: t("common.actions"),
     key: "details",
     align: "center" as const,
     dataIndex: "details",
@@ -477,45 +461,47 @@ export const completeCodColumns = [
 ];
 
 // COD summary table columns
-export const codSummaryColumns = [
-  indexColumn,
+export const makeCodSummaryColumns = (t: TFn) => [
+  makeIndexColumn(t),
   {
-    title: "ເລກພັດສະດຸ",
+    title: t("cod.columnShipmentNumber"),
     dataIndex: ["shipment", "shipment_number"],
     key: "shipment_number",
   },
   {
-    title: "ປະເພດພັດສະດຸ",
+    title: t("cod.columnParcelType"),
     key: "parcel_name",
     customRender: ({ record }: any) => {
       const parcelName = record.shipment?.parcel_in_shipment?.parcel?.name;
-      const categoryName = record.shipment?.parcel_in_shipment?.parcel?.parcel_category?.name;
+      const categoryName =
+        record.shipment?.parcel_in_shipment?.parcel?.parcel_category?.name;
       return parcelName || categoryName || "-";
     },
   },
   {
-    title: "ຍອດ COD",
+    title: t("cod.columnCodAmount"),
     key: "paid",
     dataIndex: "paid",
     customRender: ({ text }: { text: number }) =>
-      `${text.toLocaleString()} ກີບ`,
+      `${text.toLocaleString()} ${t("cod.kip")}`,
   },
   {
-    title: "ສາຂາປາຍທາງ",
+    title: t("cod.columnDestinationBranch"),
     dataIndex: ["shipment", "end_branch", "name"],
     key: "end_branch",
   },
   {
-    title: "ຜູ້ຝາກ",
+    title: t("cod.columnSender"),
     dataIndex: ["shipment", "sender_customer", "account_name"],
     key: "sender",
   },
   {
-    title: "ວັນທີສົ່ງບິນ",
+    title: t("cod.columnShipmentDate"),
     dataIndex: ["shipment", "start_date_actual"],
     key: "date",
   },
 ];
+
 
 // Legacy codColumns (keeping for backward compatibility)
 export const codColumns = [

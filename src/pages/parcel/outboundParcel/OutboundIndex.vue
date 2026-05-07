@@ -1,9 +1,9 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange" class="custom-tab">
-      <a-tab-pane key="" tab="ກໍາລັງຈັດສົ່ງ"/>
-      <a-tab-pane key="arrived" tab="ຮອດສາຂາປາຍທາງ"/>
-      <a-tab-pane key="delivered" tab="ຈັດສົ່ງສໍາເລັດ"/>
+      <a-tab-pane key="" :tab="t('parcel.shippingTab')"/>
+      <a-tab-pane key="arrived" :tab="t('parcel.arrivedDestTab')"/>
+      <a-tab-pane key="delivered" :tab="t('parcel.deliveredTab')"/>
     </a-tabs>
     <!-- Dynamic Content Based on Router -->
     <router-view :key="route.fullPath"/>
@@ -12,8 +12,10 @@
 
 <script setup lang="ts">
 import {ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const tabMapping = [ "arrived", "delivered"];

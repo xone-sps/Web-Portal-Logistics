@@ -12,24 +12,24 @@
       <div class="flex flex-wrap items-center !mt-4 p-4 rounded-lg justify-end">
         <!-- Buttons and Date Picker aligned to the end -->
         <div class="flex gap-2 ml-auto">
-          <p class="text-gray-600 !my-auto text-lg mr-4">ສະຖິຕິພາບລວມ</p>
+          <p class="text-gray-600 !my-auto text-lg mr-4">{{ t('dashboard.statisticsSummary') }}</p>
           <a-button
             type="default"
             :class="activeButton === 'month' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
             @click="setLastMonth()">
-            1 ເດືອນ
+            {{ t('dashboard.monthBtn') }}
           </a-button>
           <a-button
             type="default"
             :class="activeButton === '7days' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
             @click="setDateRange(7)">
-            7 ມື້
+            {{ t('dashboard.weekBtn') }}
           </a-button>
           <a-button
             type="default"
             :class="activeButton === 'latest' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
             @click="setLatest()">
-            ລ່າສຸດ
+            {{ t('dashboard.latestBtn') }}
           </a-button>
           <a-range-picker v-model:value="date" format="DD-MM-YYYY" class="w-72"/>
               <a-button
@@ -37,7 +37,7 @@
             class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handdleSearch"
           >
-            ຄົ້ນຫາ
+            {{ t('common.search') }}
           </a-button>
         </div>
       </div>
@@ -47,7 +47,7 @@
         <a-card class="p-4" :loading="shippingLoading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸເຂົ້າ <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalInbound) || 0}}) </span></span>
+              <span class="font-semibold text-lg">{{ t('sidebar.inbound') }} <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalInbound) || 0}}) </span></span>
               <a @click="inboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
               </a>
@@ -55,17 +55,17 @@
           </template>
           <div class="flex justify-between text-md">
             <div>
-              <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
+              <p class="text-gray-600">{{ t('dashboard.statShipping') }}</p>
               <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.processing.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
+              <p class="text-gray-600">{{ t('dashboard.statArrivedDest') }}</p>
               <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.arrived_destination.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.arrived_destination.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
+              <p class="text-gray-600">{{ t('dashboard.statDelivered') }}</p>
               <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.success.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.success.total_freight || 0) }}</p>
             </div>
@@ -75,26 +75,26 @@
         <a-card class="p-4" :loading="shippingLoading">
           <template #title>
             <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">ພັດສະດຸອອກ <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalOutbound) || 0}}) </span></span>
+              <span class="font-semibold text-lg">{{ t('sidebar.outbound') }} <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalOutbound) || 0}}) </span></span>
               <a @click="outboundParcel" class="text-red-500 text-sm">
                  <EyeOutlined />
               </a>
-              
+
             </div>
           </template>
           <div class="flex justify-between text-md">
             <div>
-              <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
+              <p class="text-gray-600">{{ t('dashboard.statShipping') }}</p>
               <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.processing.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຮອດສາຂາປາຍທາງ</p>
+              <p class="text-gray-600">{{ t('dashboard.statArrivedDest') }}</p>
               <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.arrived_destination.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.arrived_destination.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຈັດສົ່ງສຳເລັດ</p>
+              <p class="text-gray-600">{{ t('dashboard.statDelivered') }}</p>
               <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.success.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.success.total_freight || 0) }}</p>
             </div>
@@ -104,8 +104,7 @@
           <template #title>
             <div class="flex justify-between items-center">
                    <div>
-                     <!-- <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/> -->
-              <span class="font-semibold text-lg">ພັດສະດຸຕີກັບ <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{formatNumber(totalReject) || 0}}) </span></span>
+              <span class="font-semibold text-lg">{{ t('sidebar.returns') }} <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{formatNumber(totalReject) || 0}}) </span></span>
                    </div>
               <a @click="returnParcel" class="text-red-500 text-lg flex items-center gap-1">
                 <EyeOutlined />
@@ -114,17 +113,17 @@
           </template>
           <div class="flex justify-between text-md">
             <div>
-              <p class="text-gray-600">ກຳລັງຈັດສົ່ງ</p>
+              <p class="text-gray-600">{{ t('dashboard.statShipping') }}</p>
               <p class="text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.processing.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຮອດຕົ້ນທາງ</p>
+              <p class="text-gray-600">{{ t('dashboard.statArrivedOrigin') }}</p>
               <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.arrived_origin.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.arrived_origin.total_freight || 0) }}</p>
             </div>
             <div>
-              <p class="text-gray-600">ຕີກັບສໍາເລັດ</p>
+              <p class="text-gray-600">{{ t('dashboard.statReturnedSuccess') }}</p>
               <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.success.qty) || 0 }}</p>
               <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.success.total_freight || 0) }}</p>
             </div>
@@ -135,22 +134,21 @@
 
       <!-- COD Section -->
       <a-card class="!mt-2 p-6" :loading="codLoading">
-        <span class="font-semibold text-lg">ສະຫຼຸບຍອດເກັບເງິນຄ່າສິນຄ້າປາຍທາງ</span>
+        <span class="font-semibold text-lg">{{ t('dashboard.codSummaryTitle') }}</span>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
           <div>
-            <p class="text-gray-600">ມູນຄ່າສິນຄ້າລໍຖ້າຢືນຢັນການໂອນ</p>
+            <p class="text-gray-600">{{ t('dashboard.codPendingConfirmation') }}</p>
             <p class="text-red-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(codStore.codSummary) || 0}}</p>
-            <!-- <p class="text-gray-600 pt-6 pb-4">ຄ່າທຳນຽມ {{codStore.cod_fee_percent.toLocaleString()}} % <span class="pl-4">ຄ່າທຳນຽມໂອນ {{codStore.transferFee.toLocaleString()}} LAK</span></p> -->
           </div>
           <div>
-            <p class="text-gray-600">ລໍຖ້າການໂອນ</p>
+            <p class="text-gray-600">{{ t('dashboard.codPendingTransfer') }}</p>
             <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(sumPendingCodData) || 0}}</p>
-            <p class="text-xs text-gray-500">{{pendingCodCount}} ໃບຮຽກເກັບເງິນ</p>
+            <p class="text-xs text-gray-500">{{pendingCodCount}} {{ t('dashboard.invoices') }}</p>
           </div>
           <div>
-            <p class="text-green-600">ໂອນສຳເລັດ</p>
+            <p class="text-green-600">{{ t('dashboard.codTransferred') }}</p>
             <p class="text-green-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(successCodData) || 0}}</p>
-            <p class="text-xs text-gray-500">{{successCodCount}} ໃບຮຽກເກັບເງິນ</p>
+            <p class="text-xs text-gray-500">{{successCodCount}} {{ t('dashboard.invoices') }}</p>
           </div>
         </div>
         <!-- <div class="divider !mt-2"></div>
@@ -162,17 +160,19 @@
 
 <script setup lang="ts">
 import {onMounted, ref, watch, computed} from 'vue';
+import { useI18n } from "vue-i18n";
 import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
 import { EyeOutlined } from '@ant-design/icons-vue';
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 type RangeValue = [Dayjs, Dayjs];
 import cover from "@/assets/images/dashboard-cover.png";
-// import cover from '@/assets/images/census-cover.jpg';
 import {useRouter} from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
 import box_fill from "@/assets/icons/box-fill.svg";
+
+const { t } = useI18n();
 
 // SEO Configuration for Dashboard page
 useSeo(pageSeoConfig.dashboard);

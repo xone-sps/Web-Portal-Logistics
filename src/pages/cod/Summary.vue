@@ -4,7 +4,7 @@
     <a-card class="!mb-4">
       <div class="flex justify-between items-center">
         <div>
-          <p class="text-gray-500">ຍອດ COD ທັງໝົດ</p>
+          <p class="text-gray-500">{{ t('cod.totalCodAmount') }}</p>
           <p
             class="text-red-600 text-base sm:text-lg md:text-lg lg:text-xl font-bold"
           >
@@ -12,13 +12,13 @@
           </p>
         </div>
         <div>
-          <p class="text-gray-500">ຄ່າທໍານຽມ COD</p>
+          <p class="text-gray-500">{{ t('cod.codFee') }}</p>
           <p class="text-base sm:text-lg md:text-lg lg:text-xl font-bold">
             {{ codStore.cod_fee_percent }} %
           </p>
         </div>
         <div>
-          <p class="text-gray-500">ຄ່າທໍານຽມໂອນ</p>
+          <p class="text-gray-500">{{ t('cod.transferFee') }}</p>
           <p class="text-base sm:text-lg md:text-xl lg:text-xl font-bold">
             {{ codStore.transferFee.toLocaleString() || "-" }} LAK
           </p>
@@ -30,7 +30,7 @@
           @click="openCODModal"
           :disabled="codStore.codSummary <= 0"
         >
-          ຢືນຢັນຮັບຍອດ COD
+          {{ t('cod.confirmReceive') }}
         </a-button>
       </div>
     </a-card>
@@ -39,7 +39,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການ 
+            {{ t('cod.listLabel') }}
                 <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
               {{ codStore.totalQty?.toLocaleString() || 0 }}
             </a-tag>
@@ -70,7 +70,7 @@
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
-              placeholder="ຄົ້ນຫາເລກພັດສະດຸ"
+              :placeholder="t('cod.searchTrackingNumber')"
               class="!w-full !pl-10 text-left"
               @search="handleSearch"
               @pressEnter="handleSearch"
@@ -123,7 +123,7 @@
 
           <!-- Paid -->
           <template v-if="column.key === 'paid'">
-            {{ record.paid ? `${record.paid.toLocaleString()} ກີບ` : "-" }}
+            {{ record.paid ? `${record.paid.toLocaleString()} ${t('cod.kip')}` : "-" }}
           </template>
 
           <!--          &lt;!&ndash; Status &ndash;&gt;-->
@@ -146,14 +146,16 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import Pagination from "@/components/Pagination.vue";
 import { useModalStore } from "@/stores/useModalStore";
 import { useCodStore } from "@/stores/cod/codStore";
 import { useExportStore } from "@/stores/useExportStore";
-import { codSummaryColumns } from "@/utils/tableColumns";
+import { makeCodSummaryColumns } from "@/utils/tableColumns";
 import { formatDate } from "@/utils/format";
 import { SearchOutlined } from "@ant-design/icons-vue";
 
+const { t } = useI18n();
 const searchQuery = ref("");
 const modalStore = useModalStore();
 const codStore = useCodStore();
@@ -171,7 +173,7 @@ const openCODModal = () => {
   });
 };
 
-const columns = codSummaryColumns;
+const columns = computed(() => makeCodSummaryColumns(t));
 
 // Filter data based on search query
 const filteredData = computed(() => {

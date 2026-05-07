@@ -12,7 +12,7 @@
         <!-- Search Icon -->
                     <a-input-search
               v-model:value="trackingNumber"
-              placeholder="ຄົ້ນຫາເລກພັດສະດຸ, ເບີໂທ"
+              :placeholder="t('common.searchPlaceholder')"
               class="!w-full !pl-10 text-left"
               @search="onSearch"
               @pressEnter="onSearch"
@@ -26,12 +26,11 @@
       </div>
     </div>
 
-    <div class="flex items-center">
-          <!-- <img :src="logo" class="w-22 h-22 rounded-full object-contain px-2" alt="Logo" href="/" target="_blank">
-         <span class="!mr-12">ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ</span> -->
-         <div class="!ml-8">
+    <div class="flex items-center gap-3">
+         <LanguageSwitcher variant="light" />
+         <div>
                 <a-button class="cursor-pointer !bg-red-500 !text-white" @click="Logout">
-                            ອອກຈາກລະບົບ
+                            {{ t('auth.logout') }}
         <LogoutOutlined class="!ml-2"/>
       </a-button>
          </div>
@@ -43,13 +42,15 @@
 <script setup lang="ts">
 import { computed,ref } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { LogoutOutlined, SearchOutlined, CloseCircleFilled } from "@ant-design/icons-vue";
 import router from "@/router";
 import {useUserStore} from "@/stores/useUserStore";
 import logo from "@/assets/images/logo_hal.png";
 import { useTracking } from "@/composables/useTracking";
+import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 
-
+const { t } = useI18n();
 const trackingNumber = ref("");
 
 // Use the tracking composable
@@ -70,7 +71,7 @@ const Logout = () =>{
 async function onSearch() {
   try {
     const result = await fetchTracking(trackingNumber.value);
-    
+
     if (result) {
       // Open Parcel page in new tab with tracking data and search query
       const routeUrl = router.resolve({

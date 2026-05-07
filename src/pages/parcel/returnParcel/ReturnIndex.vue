@@ -1,10 +1,8 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange" class="custom-tab">
-      <a-tab-pane key="pending" tab="ຕີກັບ"/>
-      <!-- <a-tab-pane key="returning" tab="ກໍາລັງຕີກັບ"/>
-      <a-tab-pane key="arrived-origin" tab="ຕີກັບຮອດຕົ້ນທາງ"/> -->
-      <a-tab-pane key="returned" tab="ພັດສະດຸຕີກັບສໍາເລັດ"/>
+      <a-tab-pane key="pending" :tab="t('parcel.returnTab')"/>
+      <a-tab-pane key="returned" :tab="t('parcel.returnSuccessTab')"/>
     </a-tabs>
     <!-- Dynamic Content Based on Router -->
     <router-view :key="route.fullPath"/>
@@ -13,8 +11,10 @@
 
 <script setup lang="ts">
 import {ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const tabMapping = ["pending","returned"];

@@ -1,8 +1,8 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" class="mb-4" @change="handleTabChange">
-      <!-- <a-tab-pane key="sender" tab="ທີ່ຢູ່ຜູ້ສົ່ງ" /> -->
-      <a-tab-pane key="receiver" tab="ທີ່ຢູ່ຜູ້ຮັບ" />
+      <!-- <a-tab-pane key="sender" :tab="t('address.senderTab')" /> -->
+      <a-tab-pane key="receiver" :tab="t('address.receiverTab')" />
     </a-tabs>
 
     <!-- Dynamic Content Based on Router -->
@@ -12,8 +12,10 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 

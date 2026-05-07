@@ -10,8 +10,8 @@
       <div class="flex mb-4">
         <img :src="logo" class="w-16 h-16 rounded-full object-contain" alt="Logo">
         <div v-if="!collapsed" class="!ml-2 !mt-2">
-          <h2 class="text-lg font-bold">HAL Logistics</h2>
-          <p class="text-sm text-gray-500">ຮັບສົ່ງສິນຄ້າ ທົ່ວປະເທດ</p>
+          <h2 class="text-lg font-bold">{{ t('common.brand') }}</h2>
+          <p class="text-sm text-gray-500">{{ t('sidebar.tagline') }}</p>
         </div>
       </div>
 
@@ -35,32 +35,32 @@
       <div v-if="!collapsed" class="px-4 !mb-4">
         <a-button block type="primary" @click="selfDelivery"
                   class="!bg-red-600 hover:bg-red-700 text-white font-bold py-2 !text-2l text-menu !h-10">
-          ຝາກເຄື່ອງເອງ
+          {{ t('sidebar.selfDeposit') }}
         </a-button>
       </div>
 
       <!-- Menu Sections -->
       <div class="!mb-4 !mt-6">
-        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ເມນູ</p>
+        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">{{ t('sidebar.menu') }}</p>
         <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
           <a-menu-item key="/dashboard">
             <router-link to="/dashboard" class="flex items-center gap-2">
               <img :src="dashboard_data" alt="Dashboard" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ແດຊບອດ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.dashboard') }}</span>
             </router-link>
           </a-menu-item>
 
           <a-menu-item key="/cod">
             <router-link to="/cod/summary" class="flex items-center gap-2">
               <img :src="cod" alt="COD" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ລາຍການ COD</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.cod') }}</span>
             </router-link>
           </a-menu-item>
 
           <a-menu-item key="/search/branch">
             <router-link to="/search/branch" class="flex items-center gap-2">
               <SearchOutlined class="text-xl text-gray-600"/>
-              <span v-if="!collapsed" class="text-menu">ຄົ້ນຫາຂໍ້ມູນສາຂາ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.searchBranch') }}</span>
             </router-link>
           </a-menu-item>
 
@@ -73,7 +73,7 @@
                     <a-menu-item key="/self-service/my-parcel">
             <router-link to="/self-service/my-parcel" class="flex items-center gap-2">
                 <OrderedListOutlined class="text-xl text-gray-600"/>
-              <span v-if="!collapsed" class="text-menu">ລາຍການສ້າງບິນ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.billList') }}</span>
             </router-link>
           </a-menu-item>
         </a-menu>
@@ -81,30 +81,30 @@
 
       <!-- Tracking Section -->
       <div class="!mt-4 mb-6">
-        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຕິດຕາມພັດສະດຸ</p>
+        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">{{ t('sidebar.tracking') }}</p>
         <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
                     <a-menu-item key="/parcel/inbound">
             <router-link to="/parcel/inbound" class="flex items-center gap-2">
               <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ພັດສະດຸເຂົ້າ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.inbound') }}</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="/parcel/outbound">
             <router-link to="/parcel/outbound" class="flex items-center gap-2">
               <img :src="box_fill" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ພັດສະດຸອອກ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.outbound') }}</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="/parcel/return">
             <router-link to="/parcel/return/pending" class="flex items-center gap-2">
               <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ພັດສະດຸຕີກັບ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.returns') }}</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="/report/parcel">
             <router-link to="/report/parcel" class="flex items-center gap-2">
               <img :src="issue" alt="Open Box Icon" class="w-12 h-12"/>
-              <span v-if="!collapsed" class="text-menu">ແຈ້ງເຄື່ອງເສຍຫາຍ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.reportDamage') }}</span>
             </router-link>
           </a-menu-item>
         </a-menu>
@@ -112,24 +112,24 @@
 
       <!-- Settings Section -->
       <div class="!mt-4 mb-6">
-        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">ຂໍ້ມູນສ່ວນຕົວ</p>
+        <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">{{ t('sidebar.account') }}</p>
         <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
           <a-menu-item key="profile">
             <router-link to="/profile" class="flex items-center gap-2">
               <img :src="user" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ຂໍ້ມູນທົ່ວໄປ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.profile') }}</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="address">
             <router-link to="/address" class="flex items-center gap-2">
               <img :src="location" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ທີ່ຢູ່</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.address') }}</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="change-password">
             <router-link to="/change-password" class="flex items-center gap-2">
               <img :src="change_password" alt="Open Box Icon" class="w-6 h-6"/>
-              <span v-if="!collapsed" class="text-menu">ປ່ຽນລະຫັດຜ່ານ</span>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.changePassword') }}</span>
             </router-link>
           </a-menu-item>
         </a-menu>
@@ -141,6 +141,7 @@
 <script setup lang="ts">
 import { ref,computed,watchEffect } from "vue";
 import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useUserStore } from '@/stores/useUserStore';
 import {
   UserOutlined,
@@ -148,6 +149,8 @@ import {
   SearchOutlined,
   OrderedListOutlined
 } from "@ant-design/icons-vue";
+
+const { t } = useI18n();
 
 
 import box_fill from "@/assets/icons/box-fill.svg";

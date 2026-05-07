@@ -4,15 +4,15 @@
   >
     <div class="text-center mb-6 mt-2">
       <h2 class="lg:text-3xl md:text-2xl sm:text-xl font-bold text-[#E60012] mb-2">
-        ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ
+        {{ t('home.hero.title') }}
       </h2>
-      <p class="lg:text-lg md:text-2xl sm:text-xl text-gray-700 py-2">ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ</p>
+      <p class="lg:text-lg md:text-2xl sm:text-xl text-gray-700 py-2">{{ t('home.hero.subtitle') }}</p>
     </div>
     <div class="w-full max-w-xl relative">
       <input
         v-model="trackingNumber"
         type="text"
-        placeholder="ປ້ອນເລກພັດສະດຸ ຫຼື ເບີໂທ"
+        :placeholder="t('home.search.placeholder')"
         class="w-full h-14 px-6 pr-36 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E60012] text-base bg-white shadow"
         @keyup.enter="onSearch"
       />
@@ -26,9 +26,9 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          ກຳລັງຄົ້ນຫາ...
+          {{ t('home.search.loading') }}
         </span>
-        <span v-else>ຄົ້ນຫາພັດສະດຸ</span>
+        <span v-else>{{ t('home.search.button') }}</span>
       </button>
     </div>
   </section>
@@ -37,10 +37,12 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useTracking } from "@/composables/useTracking";
 import { debounce } from "lodash";
 import Breadcrumb from "@/components/breadcrumb.vue";
 
+const { t } = useI18n();
 const router = useRouter();
 const trackingNumber = ref("");
 

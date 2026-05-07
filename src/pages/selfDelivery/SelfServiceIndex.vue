@@ -1,9 +1,8 @@
 <template>
   <div>
     <a-tabs v-model:activeKey="activeTab" @change="handleTabChange">
-            <a-tab-pane key="one-parcel" tab="ສ້າງບິນ"/>
-      <!-- <a-tab-pane key="my-parcel" tab="ລາຍການສ້າງບິນ"/> -->
-      <a-tab-pane key="import-excel" tab="ສ້າງບິນຫຼາຍບິນ (ອັບໂຫຼດໄຟລ)"/>
+            <a-tab-pane key="one-parcel" :tab="t('selfDelivery.createOne')"/>
+      <a-tab-pane key="import-excel" :tab="t('selfDelivery.createBulk')"/>
     </a-tabs>
 
     <!-- Dynamic Content Based on Router -->
@@ -13,8 +12,10 @@
 
 <script setup lang="ts">
 import {ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 

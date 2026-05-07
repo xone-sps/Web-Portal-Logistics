@@ -6,7 +6,7 @@
         <div class="flex">
           <a-date-picker
             v-model:value="startDate"
-            placeholder="ມື້ເລີ່ມຕົ້ນ"
+            :placeholder="t('cod.startDate')"
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
@@ -14,7 +14,7 @@
           />
           <a-date-picker
             v-model:value="endDate"
-            placeholder="ມື້ສິ້ນສຸດ"
+            :placeholder="t('cod.endDate')"
             class="!mr-3"
             style="width: 200px"
             format="DD-MM-YYYY"
@@ -22,24 +22,24 @@
           />
                                <a-select
             v-model:value="parcelType"
-            placeholder="ປະເພດສິນຄ້າ"
+            :placeholder="t('selfDelivery.parcelTypeFilter')"
             class="!mr-3"
             style="width: 220px"
           >
-            <a-select-option value="all">ທັງໝົດ</a-select-option>
-            <a-select-option value="general">ພັດສະດຸທົ່ວໄປ</a-select-option>
-            <a-select-option value="cod">ເກັບຄ່າສິນຄ້າປາຍທາງ (COD)</a-select-option>
+            <a-select-option value="all">{{ t('selfDelivery.allTypes') }}</a-select-option>
+            <a-select-option value="general">{{ t('selfDelivery.parcelGeneral') }}</a-select-option>
+            <a-select-option value="cod">{{ t('selfDelivery.codType') }}</a-select-option>
           </a-select>
           <a-button
             type="primary"
             class="search-button !text-white !mr-4 !bg-blue-500"
             @click="handleSearch"
           >
-            ຄົ້ນຫາ
+            {{ t('common.search') }}
           </a-button>
           <a-button type="primary" class="clear-button" @click="clearSearch">
             <ClearOutlined class="!mr-1" />
-            ລົບການຄົ້ນຫາ
+            {{ t('cod.clearSearch') }}
           </a-button>
         </div>
 
@@ -58,7 +58,7 @@
       <div class="flex justify-between items-center !mb-4">
         <div>
           <p class="text-lg font-semibold">
-            ລາຍການພັດສະດຸ
+            {{ t('cod.parcelList') }}
             <span class="text-red-500">{{
               inboundStore.inboundList.length
             }}</span>
@@ -75,7 +75,7 @@
             <a-input-search
               v-model:value="searchQuery"
               @keydown.enter="debouncedSearch"
-              placeholder="ປ້ອນເລກບິນ"
+              :placeholder="t('parcel.invoicePlaceholder')"
               class="!w-full !pl-10 1text-left"
             >
               <template #enterButton>
@@ -106,14 +106,15 @@
   </div>
   <ViewTracking
     v-model="openTracking"
-    title="ລາຍລະອຽດພັດສະດຸ"
+    :title="t('cod.parcelDetail')"
     :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents"
   />
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { EyeOutlined, SearchOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import Pagination from "@/components/Pagination.vue";
 import ViewTracking from "@/components/modals/TrackingView.vue";
@@ -123,7 +124,7 @@ import { useRouter } from "vue-router";
 import dayjs, { Dayjs } from "dayjs";
 import { debounce } from "lodash";
 import { formatDate } from "@/utils/format";
-import { returnParcelColumns } from "@/utils/tableColumns";
+import { makeReturnParcelColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 
@@ -135,7 +136,8 @@ const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
 
-const columns = returnParcelColumns;
+const { t } = useI18n();
+const columns = computed(() => makeReturnParcelColumns(t));
 const parcelType = ref("all");
 
 // Disable dates for the Start Date picker
@@ -169,8 +171,8 @@ const openTrackingEvent = async (trackingNumber: string) => {
       openTracking.value = true;
     } else {
       notification.warning({
-        message: "ຂໍ້ມູນບໍ່ຄົບຖ້ວນ",
-        description: "ບໍ່ພົບເລກພັດສະດຸ",
+        message: t('parcel.dataIncomplete'),
+        description: t('parcel.trackingNotFound'),
         placement: "topRight",
         duration: 3,
       });

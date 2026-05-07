@@ -4,7 +4,7 @@
     <a-card>
       <div class="flex justify-between items-center !mb-4">
        <div class="">
-         <p class="text-gray-500">ສະແດງ ລາຍການ {{ receiverStore.pagination.totalItems }} ລາຍການ</p>
+         <p class="text-gray-500">{{ t('address.showItemsCount', { count: receiverStore.pagination.totalItems }) }}</p>
        </div>
 
         <!-- Pagination & Search -->
@@ -18,7 +18,7 @@
           <div class="relative w-80">
             <a-input-search
                 v-model:value="searchQuery"
-                placeholder="ຄົ້ນຫາຜູ້ຮັບ..."
+                :placeholder="t('address.searchReceiver')"
                 class="!w-full !pl-10 text-left"
                 @search="onSearch"
             />
@@ -74,9 +74,9 @@
               <EditOutlined class="text-[#16A34A] text-xl cursor-pointer" />
             </a-button>
             <a-popconfirm
-              title="ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບ?"
-              ok-text="ແມ່ນ"
-              cancel-text="ບໍ່"
+              :title="t('common.confirmDelete')"
+              :ok-text="t('common.yes')"
+              :cancel-text="t('common.no')"
               @confirm="deleteReceiver(record.id)"
             >
               <a-button type="link" :loading="receiverStore.loading">
@@ -92,8 +92,8 @@
     <!-- Add/Edit Modal -->
     <AddAddressModal
         v-model="isModalOpen"
-        :title="editingReceiver ? 'ແກ້ໄຂທີ່ຢູ່ຜູ້ຮັບ' : 'ເພີ່ມທີ່ຢູ່ຜູ້ຮັບ'"
-        :button="editingReceiver ? 'ແກ້ໄຂ' : 'ບັນທຶກ'"
+        :title="editingReceiver ? t('address.editReceiverTitle') : t('address.addReceiverTitle')"
+        :button="editingReceiver ? t('common.edit') : t('common.save')"
         :editing-data="editingReceiver || undefined"
         @confirm="onConfirm"
         @close="closeModal"
@@ -103,31 +103,32 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons-vue";
 import { useReceiverStore, type ReceiverAddress } from "@/stores/address/receiverStore";
 import AddAddressModal from "@/components/modals/AddAddressReceiverModal.vue";
 import Pagination from "@/components/Pagination.vue";
 import { debounce } from "lodash";
 
+const { t } = useI18n();
 const receiverStore = useReceiverStore();
 const searchQuery = ref("");
 const isModalOpen = ref(false);
 const editingReceiver = ref<ReceiverAddress | null>(null);
 
-const columns = [
-  // { title: "ລໍາດັບ", dataIndex: "id", key: "id", width: 80 },
+const columns = computed(() => [
   { title: "User ID", dataIndex: "user_id", key: "user_id" },
-  { title: "ເບີໂທ", dataIndex: "customer_phone", key: "phone" },
-  { title: "ສາຂາຈັດສົ່ງ", dataIndex: "branch.name", key: "branch" },
-    { title: "ທີ່ຢູ່", dataIndex: "address", key: "address" },
+  { title: t("common.phone"), dataIndex: "customer_phone", key: "phone" },
+  { title: t("address.deliveryBranch"), dataIndex: "branch.name", key: "branch" },
+  { title: t("common.address"), dataIndex: "address", key: "address" },
   {
-    title: "ຈັດການຂໍ້ມູນ",
+    title: t("common.actions"),
     key: "action",
     align: "center" as const,
     width: 150,
   },
-];
+]);
 
 // Debounced search function
 const debouncedSearch = debounce(async (query: string) => {
