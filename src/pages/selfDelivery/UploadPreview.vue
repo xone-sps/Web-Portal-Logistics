@@ -6,27 +6,27 @@
                     Intl.NumberFormat().format(validFormCount)
                   }}/{{ Intl.NumberFormat().format(importExcelStore.groupedRows?.length) }}
           </span>
-        <span class="!ml-2">ລາຍການ</span>
+        <span class="!ml-2">{{ t('cod.listLabel') }}</span>
       </div>
-    
+
     <!-- Bulk Action Buttons -->
     <div v-if="importExcelStore.selectedRows?.size > 0" class="!mt-2 !ml-2 flex items-center gap-2 p-3 bg-blue-50 rounded border border-blue-200">
-      <span class="text-blue-700 font-medium">{{ importExcelStore.selectedRows?.size || 0 }} ລາຍການຖືກເລືອກ</span>
-      <a-button 
-        type="primary" 
-        danger 
+      <span class="text-blue-700 font-medium">{{ t('selfDelivery.itemsSelected', { count: importExcelStore.selectedRows?.size || 0 }) }}</span>
+      <a-button
+        type="primary"
+        danger
         size="small"
         @click="confirmBulkDelete"
         class="ml-auto"
       >
         <DeleteOutlined />
-        ລຶບທີ່ເລືອກ
+        {{ t('selfDelivery.deleteSelected') }}
       </a-button>
-      <a-button 
+      <a-button
         size="small"
         @click="clearSelection"
       >
-        ຍົກເລີກການເລືອກ
+        {{ t('selfDelivery.deselectAll') }}
       </a-button>
     </div>
 
@@ -59,20 +59,20 @@
               :indeterminate="(importExcelStore.selectedRows?.size || 0) > 0 && !importExcelStore.isSelectAll"
             />
           </th>
-          <th>ລໍາດັບ</th>
-          <th>ເລກບິນຈາກລະບົບລູກຄ້າ</th>
-          <th >ຊື່ຜູ້ຮັບ*</th>
-          <th>ເບີຜູ້ຮັບ*</th>
-          <th>ທີ່ຢູ່ຜູ້ຮັບ</th>
-          <th>ສາຂາປາຍທາງ*</th>
-          <th>ປະເພດພັດສະດຸ*</th>
-          <th>ຊື່/ຫມວດຫມູ່ພັດສະດຸ*</th>
-          <th>ຂະໜາດ(CM)*</th>
-          <th>ນ້ຳໜັກ(KG)*</th>
-          <th>ບໍລິການເສີມ</th>
-          <th>ຄ່າສິນຄ້າ(COD)</th>
-          <th>ໝາຍເຫດ</th>
-          <th>ຄໍາສັ່ງ</th>
+          <th>{{ t('common.sequence') }}</th>
+          <th>{{ t('parcel.columnVendorTracking') }}</th>
+          <th>{{ t('uploadPreview.colReceiverName') }}*</th>
+          <th>{{ t('uploadPreview.colReceiverPhone') }}*</th>
+          <th>{{ t('uploadPreview.colReceiverAddress') }}</th>
+          <th>{{ t('uploadPreview.colDestBranch') }}*</th>
+          <th>{{ t('uploadPreview.colParcelType') }}*</th>
+          <th>{{ t('uploadPreview.colParcelName') }}*</th>
+          <th>{{ t('uploadPreview.colSize') }}*</th>
+          <th>{{ t('uploadPreview.colWeight') }}*</th>
+          <th>{{ t('uploadPreview.colExtraServices') }}</th>
+          <th>{{ t('uploadPreview.colCodPrice') }}</th>
+          <th>{{ t('uploadPreview.colRemark') }}</th>
+          <th>{{ t('uploadPreview.colAction') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -151,7 +151,7 @@
                 :field-names="{ label: 'name', value: 'code' }"
                 class="w-full w-7rem custom-select"
                 :options="documentTypeOptions"
-                placeholder="ເລືອກ"
+                :placeholder="t('selfDelivery.selectPlaceholder')"
             />
             <div v-if="groupItem.colErrors[6]" class="text-red-600 text-xs">
               {{ groupItem.colErrors[6] }}
@@ -163,7 +163,7 @@
                 :field-names="{ label: 'name', value: 'code' }"
                 class="w-full custom-select"
                 :options="parcelCategoryOptions"
-                placeholder="ເລືອກຫມວດຫມູ່"
+                :placeholder="t('selfDelivery.selectCategory')"
                 show-search
                 :filter-option="(input, option) => option.name.toLowerCase().includes(input.toLowerCase())"
             />
@@ -189,7 +189,7 @@
                 class="w-full w-9rem custom-select"
                 :options="paymentTypeOptions"
                 :field-names="{ label: 'name', value: 'code' }"
-                placeholder="ເລືອກ"
+                :placeholder="t('selfDelivery.selectPlaceholder')"
             />
             <div v-if="groupItem.colErrors[10]" class="text-red-600 text-xs">
               {{ groupItem.colErrors[10] }}
@@ -213,8 +213,8 @@
               <a-button
                   class=" p-button-rounded p-button-danger p-button-sm delete-button"
                   @click="confirmDelete(groupItem.rowIndex, $event)"
-                  aria-label="ລຶບ"
-                  tooltip="ລຶບຂໍ້ມູນ"
+                  :aria-label="t('common.delete')"
+                  :tooltip="t('selfDelivery.deleteData')"
               >
                 <DeleteOutlined class="!text-red-600"/>
               </a-button>
@@ -234,9 +234,9 @@
         <template #default>
           <template v-if="importExcelStore.isLoading">
             <a-spin size="small" class="!mr-2" />
-            <span>{{ importExcelStore.isInitialImportProgress ? 'ກວດສອບຂັ້ນສຸດທ້າຍ' : 'ບັນທຶກຂໍ້ມູນ' }}...</span>
+            <span>{{ importExcelStore.isInitialImportProgress ? t('selfDelivery.confirmFinal') : t('selfDelivery.saveDataLabel') }}...</span>
           </template>
-          <span v-else>ບັນທຶກຂໍ້ມູນ</span>
+          <span v-else>{{ t('selfDelivery.saveDataLabel') }}</span>
         </template>
       </a-button>
     </div>
@@ -253,6 +253,7 @@
 
 <script setup>
 import {computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch} from "vue";
+import {useI18n} from 'vue-i18n';
 import {useImportExcelStore} from "@/stores/parcel/useImportExcelStore";
 import {useManageOrderStore} from "@/stores/parcel/manageOrderStore";
 import {Modal, notification, message} from 'ant-design-vue';
@@ -261,6 +262,8 @@ import ModalSelectedBranchWithPhoneAndBranchName
   from "@/components/modals/ModalSelectedBranchWithPhoneAndBranchName.vue"
 
 import {useRouter,useRoute} from 'vue-router';
+
+const {t} = useI18n();
 
 const importExcelStore = useImportExcelStore();
 const manageOrderStore = useManageOrderStore();
@@ -284,20 +287,21 @@ const isVisibleSelectedBranchWithPhoneAndName = ref(false)
 const modalImportExcel = ref(false);
 
 
-// Define document type options
-const documentTypeOptions = ref([
-  {name: 'ພັດສະດຸທົ່ວໄປ', code: 'ພັດສະດຸທົ່ວໄປ'},
-  {name: 'ເອກະສານ', code: 'ເອກະສານ'},
+// Document type options — `code` is the value sent to backend (kept in Lao for
+// API compatibility); `name` is the localized display label.
+const documentTypeOptions = computed(() => [
+  {name: t('selfDelivery.parcelGeneral'), code: 'ພັດສະດຸທົ່ວໄປ'},
+  {name: t('selfDelivery.parcelDocument'), code: 'ເອກະສານ'},
 ]);
 
-// Define payment type options
-const paymentTypeOptions = ref([
-  {name: 'ບໍ່ມີ', code: 'ບໍ່ມີ'},
+// Payment type options — same convention as above.
+const paymentTypeOptions = computed(() => [
+  {name: t('selfDelivery.none'), code: 'ບໍ່ມີ'},
   {name: 'CDC', code: 'CDC'},
   {name: 'COD', code: 'COD'},
   {name: 'CDC-COD', code: 'CDC-COD'},
-  {name: 'ປະກັນໄພ', code: 'ປະກັນໄພ'},
-  {name: 'COD-ປະກັນໄພ', code: 'COD-ປະກັນໄພ'}
+  {name: t('selfDelivery.insurance'), code: 'ປະກັນໄພ'},
+  {name: `COD-${t('selfDelivery.insurance')}`, code: 'COD-ປະກັນໄພ'},
 ]);
 
 // Get all parcel categories from API
@@ -315,14 +319,14 @@ function handleBeforeUnload(event) {
     return;
   }
   event.preventDefault();
-  event.returnValue = "ທ່ານຍັງບໍ່ໄດ້ບັນທຶກການປ່ຽນແປງ. ທ່ານແນ່ໃຈບໍທີ່ຈະອອກຈາກໜ້ານີ້?";
+  event.returnValue = t('uploadPreview.confirmLeave');
 }
 
 // Using navigation guards
 const unregisterGuard = router.beforeEach((_, from, next) => {
   if (from.path === '/self-service/import-excel/upload-preview' && importExcelStore.isDirty) {
     // Handle navigation away from this route
-    const confirmNavigation = confirm('ທ່ານຍັງບໍ່ໄດ້ບັນທຶກການປ່ຽນແປງ. ທ່ານແນ່ໃຈບໍທີ່ຈະອອກຈາກໜ້ານີ້?');
+    const confirmNavigation = confirm(t('uploadPreview.confirmLeave'));
     if (confirmNavigation) {
       next();
     } else {
@@ -351,7 +355,7 @@ const copyToClipboard = (ms) => {
   if (ms) {
     navigator.clipboard.writeText(ms)
         .then(() => {
-          message.success("ຄັດລອກຂໍ້ມູນສຳເລັດ, ການຄັດລອກຂໍ້ມູນ ສຳເລັດ.")
+          message.success(t('branch.copySuccess'))
         })
         .catch((err) => {
           console.error('Failed to copy text: ', err)
@@ -369,16 +373,13 @@ function setNewBranch(branch) {
 
 const clearDestinationBranch = (rowIndex) => {
   Modal.confirm({
-    title: 'ຢືນຢັນການລຶບ',
-    content: 'ທ່ານຕ້ອງການລຶບຂໍ້ມູນນີ້ແທ້ບໍ?',
-    okText: 'ຢືນຢັນ',
-    cancelText: 'ຍົກເລີກ',
+    title: t('uploadPreview.confirmDeleteTitle'),
+    content: t('uploadPreview.confirmDeleteGeneric'),
+    okText: t('uploadPreview.confirm'),
+    cancelText: t('common.cancel'),
     okType: 'danger',
     onOk() {
       updateData(rowIndex, 5, '');
-    },
-    onCancel() {
-      // optional: handle cancel
     },
   });
 };
@@ -389,16 +390,13 @@ const clearDestinationBranch = (rowIndex) => {
 // Function to confirm deletion of a row
 const confirmDelete = (rowIndex) => {
   Modal.confirm({
-    title: 'ຢືນຢັນການລຶບ',
-    content: 'ທ່ານຕ້ອງການລຶບຂໍ້ມູນແຖວນີ້ແທ້ບໍ?',
-    okText: 'ຢືນຢັນ',
-    cancelText: 'ຍົກເລີກ',
+    title: t('uploadPreview.confirmDeleteTitle'),
+    content: t('uploadPreview.confirmDeleteRow'),
+    okText: t('uploadPreview.confirm'),
+    cancelText: t('common.cancel'),
     okType: 'danger',
     onOk() {
       deleteRow(rowIndex);
-    },
-    onCancel() {
-      // Optional cancel logic
     },
   });
 };
@@ -414,10 +412,10 @@ const deleteRow = (rowIndex) => {
   if (indexToRemove !== -1) {
     importExcelStore.groupedRows.splice(indexToRemove, 1);
     notification.success({
-      message: "ສຳເລັດ!",
-      description: `ທ່ານໄດ້ລຶບຂໍ້ມູນແຖວທີ ${rowIndex + 1} ສໍາເລັດແລ້ວ` || "ດາວໂຫຼດສສໍາເລັດ",
-      placement: "topRight", // Show at top right
-      duration: 3, // Auto close in 5 seconds
+      message: t('common.success'),
+      description: t('uploadPreview.deleteRowSuccess', { row: rowIndex + 1 }),
+      placement: "topRight",
+      duration: 3,
     });
   }
 };
@@ -472,13 +470,12 @@ const confirmBulkDelete = () => {
   const selectedCount = importExcelStore.selectedRows?.size || 0;
   if (selectedCount === 0) return;
   Modal.confirm({
-    title: 'ຢືນຢັນການລຶບ',
-    content: `ທ່ານຕ້ອງການລຶບຂໍ້ມູນ ${selectedCount} ແຖວທີ່ເລືອກແທ້ບໍ?`,
-    okText: 'ຢືນຢັນ',
-    cancelText: 'ຍົກເລີກ',
+    title: t('uploadPreview.confirmDeleteTitle'),
+    content: t('uploadPreview.confirmDeleteMany', { count: selectedCount }),
+    okText: t('uploadPreview.confirm'),
+    cancelText: t('common.cancel'),
     okType: 'danger',
     onOk() {
-      // Manually implement bulk delete logic here
       if (!importExcelStore.selectedRows || importExcelStore.selectedRows.size === 0) return;
 
       const rowIndicesToDelete = Array.from(importExcelStore.selectedRows).sort((a, b) => b - a);
@@ -494,16 +491,13 @@ const confirmBulkDelete = () => {
 
       importExcelStore.selectedRows.clear();
       importExcelStore.isSelectAll = false;
-      
+
       notification.success({
-        message: "ສຳເລັດ!",
-        description: `ທ່ານໄດ້ລຶບຂໍ້ມູນ ${deletedCount} ແຖວສໍາເລັດແລ້ວ`,
+        message: t('common.success'),
+        description: t('uploadPreview.deleteManySuccess', { count: deletedCount }),
         placement: "topRight",
         duration: 3,
       });
-    },
-    onCancel() {
-      // Optional cancel logic
     },
   });
 };

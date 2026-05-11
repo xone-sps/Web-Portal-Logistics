@@ -86,7 +86,7 @@ onMounted(async () => {
                 :loading="exportStore.codExportLoading.pending"
               >
                 <FileExcelOutlined v-if="!exportStore.codExportLoading.pending" class="!mr-1" />
-                {{ exportStore.codExportLoading.pending ? `${exportStore.codExportProgress.pending || 0}% Export Excel ...` : 'Export Excel' }}
+                {{ exportStore.codExportLoading.pending ? `${exportStore.codExportProgress.pending || 0}% ${t('common.exportExcel')} ...` : t('common.exportExcel') }}
               </a-button>
             </div>
           </div>

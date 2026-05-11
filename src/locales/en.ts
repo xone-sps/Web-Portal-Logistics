@@ -20,6 +20,7 @@ export default {
     phone: "Phone",
     address: "Address",
     search: "Search",
+    exportExcel: "Export Excel",
   },
   nav: {
     services: "Services",
@@ -48,6 +49,122 @@ export default {
     newPasswordPlaceholder: "Enter new password",
     confirmPasswordLabel: "Confirm password",
     confirmPasswordPlaceholder: "Confirm new password",
+  },
+  signup: {
+    appName: "HAL Express",
+    title: "Register",
+    subtitle: "Enter your details to continue",
+    name: "Name",
+    namePlaceholder: "Name",
+    surname: "Surname",
+    surnamePlaceholder: "Surname",
+    mobile: "Mobile Number",
+    mobilePlaceholder: "Enter phone number",
+    referral: "Referral code (Optional)",
+    referralPlaceholder: "HAL-XXXXXXX",
+    acceptPolicy: "Accept Privacy Policy & Condition",
+    readMore: "Read More",
+    register: "Register",
+    haveAccount: "Already have an account?",
+    signIn: "Sign in",
+    countryLaos: "Laos",
+    countryChina: "China",
+    countryThailand: "Thailand",
+    countryVietnam: "Vietnam",
+    pleaseEnterName: "Please enter your name",
+    pleaseEnterSurname: "Please enter your surname",
+    pleaseEnterPhone: "Please enter your phone number",
+    phoneInvalid: "Phone must be 6-12 digits",
+    pleaseEnterPassword: "Please enter a password",
+    passwordTooShort: "Password must be at least 6 characters",
+    pleaseSelectGender: "Please select gender",
+    pleaseAcceptPolicy: "Please accept the privacy policy",
+    sendOtpFailed: "Failed to send OTP",
+    otpInvalid: "Invalid OTP code",
+    registerFailed: "Registration failed",
+    registerSuccess: "Account created. Please sign in.",
+    otpSent: "OTP sent",
+    otpTitle: "Please input OTP sent to your phone",
+    otpNotReceived: "If you do not receive message",
+    otpResend: "Click to send",
+  },
+  uploadPreview: {
+    colReceiverName: "Receiver name",
+    colReceiverPhone: "Receiver phone",
+    colReceiverAddress: "Receiver address",
+    colDestBranch: "Destination branch",
+    colParcelType: "Parcel type",
+    colParcelName: "Parcel name / category",
+    colSize: "Size (CM)",
+    colWeight: "Weight (KG)",
+    colExtraServices: "Optional services",
+    colCodPrice: "Goods value (COD)",
+    colRemark: "Remark",
+    colAction: "Action",
+    confirmLeave: "You have unsaved changes. Are you sure you want to leave this page?",
+    confirmDeleteTitle: "Confirm delete",
+    confirmDeleteGeneric: "Are you sure you want to delete this item?",
+    confirmDeleteRow: "Are you sure you want to delete this row?",
+    confirmDeleteMany: "Are you sure you want to delete {count} selected rows?",
+    deleteRowSuccess: "Row {row} deleted successfully",
+    deleteManySuccess: "Deleted {count} rows successfully",
+    confirm: "Confirm",
+  },
+  terms: {
+    title: "Terms and Conditions of Use - HAL Portal Website",
+    close: "Close",
+    lastUpdated: "Last updated: 8 May 2026",
+    copyright: "© HAL Portal. All rights reserved.",
+    body: `Welcome to the HAL Portal website. Before using our services through this site, please read the following terms and conditions carefully. By accessing and using the HAL Portal website, you are deemed to have read, understood, and agreed to all the terms and conditions set out below.
+
+These Terms and Conditions have been updated to reflect current operations and standards. Details are as follows:
+
+1. Service conditions for parcel receiving, deposit, and storage
+Use of the HAL Portal website to manage parcel receiving and deposit is subject to the following conditions:
+• Once a parcel sent from the origin branch arrives at the destination branch, the receiving customer must collect the parcel at the branch within 10 days from the date of arrival, based on notifications sent through the HAL Portal system, email, and SMS to the customer's mobile number. If the customer does not collect the parcel or notify a late pickup within 10 days, the parcel will be returned to the provincial fulfilment centre;
+• Parcels remaining at the destination branch that are not collected within the period specified in clause 1 will be returned to the origin branch or the sender immediately;
+• Once returned to the origin branch, the origin branch will keep the parcel for up to 10 days from the date it is received back at the branch;
+• If either party does not collect the parcel within the period specified in clause 3, it will be returned to the parcel-movement audit centre. The audit centre will keep the parcel for up to 10 days from the date it is received;
+• Parcels returned to the audit centre that the customer wishes to retrieve are subject to a storage fee of 5,000 LAK per day;
+• Customers can check parcel movement status and manage parcel deposit/receipt through the HAL Portal website 24 hours a day.
+
+2. Bill data retention in the website system
+To ensure data security and effective system usage, customer data is managed under the following conditions:
+• For each deposit, the bill data in the HAL Portal system will be displayed and stored on the customer's most recent data page for 30 days. After that, the data will be backed up to a backup database immediately;
+• Sending and receiving customers using the HAL Portal website must check the movement status of their parcels every 3-7 days after successful deposit;
+• If a customer needs data that has already been backed up, they may contact the HAL support team to request data recovery;
+• The Company reserves the right to retain website usage data such as login logs and user activity for security and audit purposes.
+
+3. Registration and user account conditions
+Use of the HAL Portal website requires user account registration in accordance with the following conditions:
+• Users must register with correct, true, and current information such as: first and last name, mobile number, email, and necessary identity verification information;
+• Users are responsible for keeping their login credentials (username and password) confidential and must not allow others to use their account;
+• If unauthorised access to an account is detected, the user must notify the Company immediately so that the account can be suspended or further damage prevented;
+• The Company reserves the right to suspend or cancel a user account if the account is used improperly or in violation of these Terms and Conditions;
+• Users must be at least 18 years old or have legal-guardian permission to use the services through the website.
+
+4. Rights and responsibilities of users
+• Users must use the HAL Portal website for its intended purpose, not for any illegal purpose or in a way that causes harm to the Company or others;
+• Users must not modify, hack, or attempt to access the system by unauthorised means;
+• Users are responsible for the accuracy of information entered into the system such as: recipient information, destination address, and parcel details;
+• Users must comply with the laws and regulations of the Lao PDR regarding parcel deposit and shipping, in particular the prohibition on depositing prohibited items.
+
+5. Privacy policy and data management
+The Company values the protection of customer personal data and follows these principles:
+• Personal data collected includes: first and last name, mobile number, email, address, and information necessary for service delivery;
+• Customer data will only be used for the purpose of providing services, communication, notifications, and improving service quality;
+• The Company will not disclose customer personal data to third parties without permission, except where required by law;
+• Data is stored in systems with security measures and encryption to prevent unauthorised access;
+• Customers have the right to request inspection, correction, or deletion of their personal data through the Company's designated channels;
+• The website may use cookies to improve the user experience and analyse website usage. Users can disable cookies through their browser settings.
+
+6. General terms
+• The Company reserves the right to modify, update, or cancel these Terms and Conditions without prior notice. Changes take effect immediately upon publication on the website;
+• These Terms and Conditions are governed by the laws of the Lao PDR;
+• In the event of any dispute or complaint, both parties shall first attempt to resolve the matter through negotiation. If a resolution cannot be reached, the matter will proceed under legal procedures;
+• For questions or suggestions, users can contact the HAL Portal team through the channels published on the website.
+
+Note: Accessing and using the HAL Portal website means you have read, understood, and agreed to all of the Terms and Conditions set out above.`,
   },
   modal: {
     unavailableTitle: "Sorry for the inconvenience",

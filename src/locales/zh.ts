@@ -20,6 +20,7 @@ export default {
     phone: "电话",
     address: "地址",
     search: "搜索",
+    exportExcel: "导出 Excel",
   },
   nav: {
     services: "服务",
@@ -48,6 +49,122 @@ export default {
     newPasswordPlaceholder: "输入新密码",
     confirmPasswordLabel: "确认密码",
     confirmPasswordPlaceholder: "确认新密码",
+  },
+  signup: {
+    appName: "HAL Express",
+    title: "注册",
+    subtitle: "请输入您的详细信息以继续",
+    name: "名字",
+    namePlaceholder: "名字",
+    surname: "姓氏",
+    surnamePlaceholder: "姓氏",
+    mobile: "手机号码",
+    mobilePlaceholder: "请输入手机号码",
+    referral: "推荐码（选填）",
+    referralPlaceholder: "HAL-XXXXXXX",
+    acceptPolicy: "我同意《隐私政策与条款》",
+    readMore: "查看更多",
+    register: "注册",
+    haveAccount: "已有账号？",
+    signIn: "登录",
+    countryLaos: "老挝",
+    countryChina: "中国",
+    countryThailand: "泰国",
+    countryVietnam: "越南",
+    pleaseEnterName: "请输入名字",
+    pleaseEnterSurname: "请输入姓氏",
+    pleaseEnterPhone: "请输入手机号码",
+    phoneInvalid: "手机号码必须为 6-12 位数字",
+    pleaseEnterPassword: "请输入密码",
+    passwordTooShort: "密码至少需要 6 位字符",
+    pleaseSelectGender: "请选择性别",
+    pleaseAcceptPolicy: "请同意隐私政策",
+    sendOtpFailed: "无法发送验证码",
+    otpInvalid: "验证码错误",
+    registerFailed: "注册失败",
+    registerSuccess: "账号创建成功，请登录。",
+    otpSent: "已发送验证码",
+    otpTitle: "请输入发送至您手机的验证码",
+    otpNotReceived: "未收到短信？",
+    otpResend: "点击重新发送",
+  },
+  uploadPreview: {
+    colReceiverName: "收件人",
+    colReceiverPhone: "收件人电话",
+    colReceiverAddress: "地址",
+    colDestBranch: "网点编码",
+    colParcelType: "物品类型",
+    colParcelName: "包裹品名",
+    colSize: "尺寸(CM)",
+    colWeight: "体重(KG)",
+    colExtraServices: "其他服务",
+    colCodPrice: "到付(COD)",
+    colRemark: "备注",
+    colAction: "操作",
+    confirmLeave: "您尚未保存更改，确定要离开此页面吗？",
+    confirmDeleteTitle: "确认删除",
+    confirmDeleteGeneric: "您确定要删除此项数据吗？",
+    confirmDeleteRow: "您确定要删除此行数据吗？",
+    confirmDeleteMany: "您确定要删除所选的 {count} 行数据吗？",
+    deleteRowSuccess: "已成功删除第 {row} 行数据",
+    deleteManySuccess: "已成功删除 {count} 行数据",
+    confirm: "确认",
+  },
+  terms: {
+    title: "HAL Portal 网站使用条款与条件",
+    close: "关闭",
+    lastUpdated: "最后更新：2026 年 5 月 8 日",
+    copyright: "© HAL Portal 版权所有。",
+    body: `欢迎使用 HAL Portal 网站。在通过本网站使用服务之前，请仔细阅读以下条款与条件。访问并使用 HAL Portal 网站，即视为您已阅读、理解并同意以下所有条款与条件。
+
+本 HAL Portal 网站使用条款与条件已根据当前业务实践与标准更新，详情如下：
+
+1. 包裹接收、寄存与保管的服务条款
+使用 HAL Portal 网站管理包裹收发须遵守以下条件：
+• 从始发网点寄出的包裹到达目的地网点后，收件人须自包裹到达之日起 10 天内到网点领取，并以 HAL Portal 系统、电子邮件及短信（SMS）发送至客户手机的通知为准。如客户在 10 天内未前来领取或未告知延迟原因，该包裹将被退回省级处理中心；
+• 留存于目的地网点且未按第 1 条所述期限领取的包裹，将立即退回始发网点或寄件人；
+• 退回至始发网点后，始发网点将自包裹退回到达之日起保管 10 天；
+• 如任一方未按第 3 条所述期限领取包裹，该包裹将退回包裹流转审核中心。审核中心将自包裹到达之日起保管 10 天；
+• 已退回至包裹流转审核中心的包裹，客户若需取回，将收取每天 5,000 基普的保管费；
+• 客户可全天 24 小时通过 HAL Portal 网站查询包裹流转状态并管理包裹寄/收。
+
+2. 网站系统中运单数据的保存条件
+为确保数据安全和系统的有效使用，客户数据将按以下条件管理：
+• 每次寄件后，HAL Portal 系统中的运单数据将在客户的最新数据页面上显示并保存 30 天，其后数据将立即备份到备用数据库；
+• 使用 HAL Portal 网站的寄件人和收件人须在寄件成功后每 3-7 天检查一次包裹流转状态；
+• 如客户需要已备份的数据，可联系 HAL 支持团队请求恢复；
+• 公司保留出于安全与审计目的保存网站使用数据（如登录日志、用户操作记录）的权利。
+
+3. 注册与用户账号条款
+使用 HAL Portal 网站须按以下条件注册用户账号：
+• 用户须使用正确、真实且最新的信息进行注册，例如：姓名、手机号、电子邮箱以及必要的身份验证资料；
+• 用户须妥善保管登录凭据（用户名和密码），不得让他人使用您的账号；
+• 如发现未经授权的账号访问，用户须立即通知公司以暂停账号或防止进一步损失；
+• 如发现账号被滥用或违反本条款，公司保留暂停或注销该账号的权利；
+• 用户须年满 18 周岁，或经法定监护人同意方可通过本网站使用服务。
+
+4. 用户的权利与责任
+• 用户须按预期目的使用 HAL Portal 网站，不得将其用于任何违法目的或对公司或他人造成损害；
+• 用户不得修改、入侵或试图以未经授权的方式访问系统；
+• 用户对所录入系统的信息（如收件人信息、目的地地址、包裹详情）的准确性负责；
+• 用户在寄送包裹时须遵守老挝人民民主共和国的相关法律法规，尤其是禁止寄送违禁品的规定。
+
+5. 隐私政策与数据管理
+公司高度重视客户个人数据保护，并遵循以下原则：
+• 收集的个人数据包括：姓名、手机号、电子邮箱、地址以及提供服务所必需的信息；
+• 客户数据仅用于提供服务、沟通、通知以及改进服务质量；
+• 未经客户授权，公司不会向第三方披露客户的个人数据，法律规定的情形除外；
+• 数据将保存在具有安全措施和加密保护的系统中，以防止未经授权的访问；
+• 客户有权通过公司指定的渠道要求查阅、更正或删除其个人数据；
+• 网站可能使用 Cookie 以提升用户体验并分析网站使用情况。用户可通过浏览器设置禁用 Cookie。
+
+6. 一般条款
+• 公司保留在不另行通知的情况下修改、更新或取消本条款与条件的权利。变更自网站发布之时立即生效；
+• 本条款与条件受老挝人民民主共和国法律管辖；
+• 如发生争议或投诉，双方应首先通过协商解决。如无法达成一致，将依照法律程序处理；
+• 如有任何问题或建议，用户可通过网站公布的渠道联系 HAL Portal 团队。
+
+注意：访问并使用 HAL Portal 网站，即视为您已阅读、理解并同意上述所有条款与条件。`,
   },
   modal: {
     unavailableTitle: "给您带来的不便我们深表歉意",
@@ -146,7 +263,7 @@ export default {
     transferFee: "转账手续费",
     items: "项",
     kip: "基普",
-    listLabel: "项目",
+    listLabel: "事项",
     columnInvoice: "账单号",
     columnTransferInvoice: "转账单号",
     columnCodCount: "COD 项数",
@@ -176,7 +293,7 @@ export default {
     trackingNotFound: "未找到运单号",
     columnFreight: "运费",
     columnSourceBranch: "起始分行",
-    columnVendorTracking: "客户系统单号",
+    columnVendorTracking: "原单号",
     columnReceiver: "收件人",
     columnCreatedDate: "创建日期",
     columnArrivedDate: "到达",
