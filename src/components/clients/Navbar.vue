@@ -44,8 +44,10 @@
           </a>
           <!-- Show Login if not logged in -->
           <template v-else>
-            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">{{ t('auth.login') }}</a>|
-            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full cursor-pointer whitespace-nowrap" @click.prevent="showAlert = true">{{ t('auth.register') }}</a>
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">{{ t('auth.login') }}</a>
+            <!-- Register temporarily disabled until backend API is ready -->
+            <!-- |
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full whitespace-nowrap" href="/register">{{ t('auth.register') }}</a> -->
           </template>
         </div>
       </div>
@@ -134,7 +136,8 @@
           >
             {{ t('nav.signIn') }}
           </a>
-          <a-button
+          <!-- Get started (register) temporarily disabled until backend API is ready -->
+          <!-- <a-button
             type="primary"
             block
             size="large"
@@ -142,7 +145,7 @@
             @click="onGetStartedClick"
           >
             {{ t('nav.getStarted') }}
-          </a-button>
+          </a-button> -->
         </div>
 
         <!-- Language section -->
@@ -244,15 +247,10 @@ const Logout = () => {
   router.push({ path: "/" });
 };
 
-// Get-started CTA: registered users go to dashboard; otherwise show the
-// "registration unavailable" alert (matches the desktop register behavior).
+// Get-started CTA: authenticated users go to dashboard; guests go to /register.
 const onGetStartedClick = () => {
   closeMobileMenu();
-  if (userStore.isAuthenticated) {
-    router.push({ path: "/dashboard" });
-  } else {
-    showAlert.value = true;
-  }
+  router.push({ path: userStore.isAuthenticated ? "/dashboard" : "/register" });
 };
 </script>
 
