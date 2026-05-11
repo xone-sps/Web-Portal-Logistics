@@ -39,7 +39,7 @@
           :loading="exportStore.isExportLoading"
           @click="handleExport"
         >
-          {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% Export Excel` : 'Export Excel' }}
+          {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% ${t('common.exportExcel')}` : t('common.exportExcel') }}
         </a-button>
       </div>
     </a-card>

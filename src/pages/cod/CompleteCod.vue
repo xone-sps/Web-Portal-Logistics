@@ -70,7 +70,7 @@
                 :loading="exportStore.isExportLoading"
               >
                 <FileExcelOutlined v-if="!exportStore.isExportLoading" class="!mr-1" />
-                {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% Export Excel ...` : 'Export Excel' }}
+                {{ exportStore.isExportLoading ? `${exportStore.exportProgress || 0}% ${t('common.exportExcel')} ...` : t('common.exportExcel') }}
               </a-button>
             </div>
           </div>

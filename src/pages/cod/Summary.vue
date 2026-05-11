@@ -90,7 +90,7 @@
           :disabled="codStore.codSummary <= 0 || exportStore.codExportLoading.summary"
           :loading="exportStore.codExportLoading.summary"
         >
-          {{ exportStore.codExportLoading.summary ? `${exportStore.codExportProgress.summary || 0}% Export Excel ...` : 'Export Excel' }}
+          {{ exportStore.codExportLoading.summary ? `${exportStore.codExportProgress.summary || 0}% ${t('common.exportExcel')} ...` : t('common.exportExcel') }}
         </a-button>
         </div>
       </div>
