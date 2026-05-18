@@ -1,7 +1,7 @@
 export default {
   common: {
     brand: "HAL Logistics",
-    brandTagline: "Houng Ah loun Express",
+    brandTagline: "Houng Ah Loun Express",
     searchPlaceholder: "Search tracking number or phone",
     success: "Success!",
     error: "Error!",
