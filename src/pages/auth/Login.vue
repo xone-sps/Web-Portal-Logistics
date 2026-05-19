@@ -1,5 +1,16 @@
 <template>
-  <div class="login-page flex min-h-screen">
+  <div class="login-page flex min-h-screen relative">
+    <!-- Back to home -->
+    <button
+      type="button"
+      class="back-btn"
+      @click="goBack"
+      :aria-label="t('common.back')"
+    >
+      <ArrowLeftOutlined />
+      <span class="hidden sm:inline">{{ t('common.back') }}</span>
+    </button>
+
     <!-- Left brand panel (lg+ only) -->
     <div class="brand-panel hidden lg:flex flex-col justify-between w-1/2 relative overflow-hidden">
       <div class="brand-orb brand-orb-1"></div>
@@ -111,7 +122,7 @@
 <script setup lang="ts">
 import { ref, inject, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
-import { LockOutlined, PhoneOutlined } from "@ant-design/icons-vue";
+import { LockOutlined, PhoneOutlined, ArrowLeftOutlined } from "@ant-design/icons-vue";
 import logo from "@/assets/images/logo_hal.png";
 import { validationRules } from "@/utils/validationRules";
 import { useUserStore } from '@/stores/useUserStore';
@@ -162,6 +173,10 @@ const onSubmit = async () => {
   }
 };
 
+const goBack = () => {
+  router.push('/');
+};
+
 onMounted(() => {
   console.log('✅ BASE API URL:', import.meta.env.VITE_BASE_API_URL);
 });
@@ -170,6 +185,35 @@ onMounted(() => {
 <style scoped>
 .login-page {
   background: #f5f7fa;
+}
+
+/* === Back button === */
+.back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #374151;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.back-btn:hover {
+  color: #c2000f;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+.back-btn:active {
+  transform: translateY(0);
 }
 
 /* === Brand panel === */

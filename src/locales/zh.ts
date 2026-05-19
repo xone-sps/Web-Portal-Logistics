@@ -23,6 +23,7 @@ export default {
     exportExcel: "导出 Excel",
     viewDetails: "查看详情",
     viewAll: "查看全部",
+    back: "返回",
   },
   nav: {
     services: "服务",

@@ -23,6 +23,7 @@ export default {
     exportExcel: 'ສົ່ງອອກ Excel',
     viewDetails: 'ເບິ່ງລາຍລະອຽດ',
     viewAll: 'ເບິ່ງທັງໝົດ',
+    back: 'ກັບຄືນ',
   },
   nav: {
     services: 'ບໍລິການ',

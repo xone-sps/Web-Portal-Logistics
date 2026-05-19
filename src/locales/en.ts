@@ -23,6 +23,7 @@ export default {
     exportExcel: "Export Excel",
     viewDetails: "View details",
     viewAll: "View all",
+    back: "Back",
   },
   nav: {
     services: "Services",
