@@ -12,19 +12,13 @@
     </button>
 
     <!-- Left brand panel (lg+ only) -->
-    <div class="brand-panel hidden lg:flex flex-col justify-between w-1/2 relative overflow-hidden">
+    <div class="brand-panel hidden lg:flex flex-col justify-center w-1/2 relative overflow-hidden">
       <div class="brand-orb brand-orb-1"></div>
       <div class="brand-orb brand-orb-2"></div>
       <div class="brand-orb brand-orb-3"></div>
 
-      <!-- Top: small logo + brand mark -->
-      <div class="relative z-10 p-10 flex items-center gap-3">
-        <img :src="logo" alt="HAL Logistics" class="w-10 h-10 rounded-full bg-white p-1" />
-        <div class="text-white font-semibold tracking-wide">{{ t('common.brand') }}</div>
-      </div>
-
-      <!-- Middle: big brand identity -->
-      <div class="relative z-10 px-12 pb-10">
+      <!-- Big brand identity -->
+      <div class="relative z-10 px-12">
         <div class="big-logo mb-8">
           <img :src="logo" alt="" class="w-full h-full object-contain" />
         </div>
@@ -36,7 +30,7 @@
       </div>
 
       <!-- Bottom: contact strip -->
-      <div class="relative z-10 px-12 pb-10 text-white/80 text-sm flex items-center gap-6">
+      <div class="contact-strip">
         <span>{{ t('nav.hotline') }}: 1419</span>
         <span class="opacity-50">·</span>
         <a href="mailto:info@halexpress.la" class="text-white/90 hover:!text-white">info@halexpress.la</a>
@@ -249,6 +243,19 @@ onMounted(() => {
   top: 40%;
   left: 30%;
   background: rgba(255, 255, 255, 0.05);
+}
+
+.contact-strip {
+  position: absolute;
+  bottom: 32px;
+  left: 48px;
+  right: 48px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
 }
 
 .big-logo {
