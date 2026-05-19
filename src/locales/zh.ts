@@ -635,4 +635,17 @@ export default {
       subtitle: "扫描二维码下载 HAL Super App，方便地通过手机追踪您的包裹并使用我们的服务。",
     },
   },
+  footer: {
+    tagline: "我们提供的不只是运输。",
+    servicesTitle: "服务",
+    companyTitle: "公司",
+    getAppTitle: "下载应用",
+    followUs: "关注我们",
+    address: "凯山·丰威汉路, 钟马尼村, 赛塔尼县",
+    branches: "网点",
+    parcelInsurance: "包裹保险",
+    privacyPolicy: "隐私政策",
+    scanToDownload: "扫码下载 HAL Super App",
+    allRightsReserved: "版权所有",
+  },
 }

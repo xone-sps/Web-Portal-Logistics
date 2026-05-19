@@ -52,7 +52,7 @@ export default {
     newPasswordPlaceholder: 'ລະຫັດຜ່ານໃໝ່',
     confirmPasswordLabel: 'ຢືນຢັນລະຫັດຜ່ານ',
     confirmPasswordPlaceholder: 'ຢືນຢັນລະຫັດຜ່ານ',
-    welcomeBack: 'ຍິນດີຕ້ອນຮັບກັບມາ',
+    welcomeBack: 'ຍິນດີຕ້ອນຮັບ',
     signInSubtitle: 'ເຂົ້າສູ່ບັນຊີ HAL Logistics ຂອງທ່ານ',
     needHelp: 'ຕ້ອງການຄວາມຊ່ວຍເຫຼືອ?',
   },
@@ -178,7 +178,7 @@ export default {
       'ບໍລິການນີ້ຍັງບໍ່ສາມາດໃຊ້ງານໄດ້ໃນຂະນະນີ້ ກາລຸນາລົງທະບຽນຜ່ານແອັບມືຖື',
   },
   sidebar: {
-    tagline: 'ຮັບສົ່ງສິນຄ້າ ທົ່ວປະເທດ',
+    tagline: 'ໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ',
     selfDeposit: 'ຝາກເຄື່ອງເອງ',
     menu: 'ເມນູ',
     dashboard: 'ແດຊບອດ',
@@ -637,5 +637,18 @@ export default {
       subtitle:
         'ສະແກນ QR Code ເພື່ອດາວໂຫຼດແອັບພິເຄຊັ່ນ HAL Super App ເພື່ອຕິດຕາມພັດສະດຸຂອງທ່ານ ແລະ ໃຊ້ບໍລິການຂອງພວກເຮົາຜ່ານມືຖືໄດ້ຢ່າງສະດວກ',
     },
+  },
+  footer: {
+    tagline: 'ພວກເຮົາໃຫ້ຫຼາຍກວ່າການຂົນສົ່ງ',
+    servicesTitle: 'ບໍລິການ',
+    companyTitle: 'ກ່ຽວກັບເຮົາ',
+    getAppTitle: 'ດາວໂຫຼດແອັບ',
+    followUs: 'ຕິດຕາມພວກເຮົາ',
+    address: 'ກະຍະສອນພົມວິຫານ, ບ້ານໂຄມມະນີ, ເມືອງໄຊເສດຖາ',
+    branches: 'ສາຂາ',
+    parcelInsurance: 'ບໍລິການປະກັນໄພສິນຄ້າ',
+    privacyPolicy: 'ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ',
+    scanToDownload: 'ສະແກນເພື່ອດາວໂຫຼດ HAL Super App',
+    allRightsReserved: 'ສະຫງວນລິຂະສິດ',
   },
 }

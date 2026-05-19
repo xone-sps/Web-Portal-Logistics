@@ -635,4 +635,17 @@ Note: Accessing and using the HAL Portal website means you have read, understood
       subtitle: "Scan the QR code to download the HAL Super App so you can track your parcels and use our services from your phone.",
     },
   },
+  footer: {
+    tagline: "We deliver more than just shipping.",
+    servicesTitle: "Services",
+    companyTitle: "Company",
+    getAppTitle: "Get the app",
+    followUs: "Follow us",
+    address: "Kayson Phomvihan, Chommany Village, Saysettha District",
+    branches: "Branches",
+    parcelInsurance: "Parcel insurance",
+    privacyPolicy: "Privacy policy",
+    scanToDownload: "Scan to download HAL Super App",
+    allRightsReserved: "All rights reserved",
+  },
 }
