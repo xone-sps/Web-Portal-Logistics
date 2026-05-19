@@ -67,9 +67,7 @@ const pageTitle = computed(() => resolveMeta(route.meta.title) || "HAL Logistics
 const pageDescription = computed(() => resolveMeta(route.meta.description));
 const Logout = () =>{
   userStore.logout();
-  router.push({
-    name: "login",
-  });
+  router.push({ path: "/" });
 }
 
 async function onSearch() {
