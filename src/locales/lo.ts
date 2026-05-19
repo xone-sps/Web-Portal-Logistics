@@ -644,7 +644,7 @@ export default {
     companyTitle: 'ກ່ຽວກັບເຮົາ',
     getAppTitle: 'ດາວໂຫຼດແອັບ',
     followUs: 'ຕິດຕາມພວກເຮົາ',
-    address: 'ກະຍະສອນພົມວິຫານ, ບ້ານໂຄມມະນີ, ເມືອງໄຊເສດຖາ',
+    address: 'ຖະໜົນໄກສອນພົມວິຫານ, ບ້ານ ຈອມມະນີ, ເມືອງໄຊເສດຖາ',
     branches: 'ສາຂາ',
     parcelInsurance: 'ບໍລິການປະກັນໄພສິນຄ້າ',
     privacyPolicy: 'ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ',
