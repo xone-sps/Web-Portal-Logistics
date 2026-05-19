@@ -46,7 +46,7 @@
         <p class="text-white/85 text-sm">{{ t('common.brandTagline') }}</p>
       </div>
 
-      <div class="login-card w-full max-w-md bg-white rounded-2xl shadow-xl p-8 lg:p-10">
+      <div class="login-card w-full max-w-md bg-white rounded-2xl p-8 lg:p-10">
         <!-- Heading -->
         <div class="mb-8">
           <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
@@ -278,6 +278,7 @@ onMounted(() => {
 /* === Card + form === */
 .login-card {
   border: 1px solid #eef0f3;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .login-form :deep(.ant-input-affix-wrapper),
