@@ -21,6 +21,7 @@ export default {
     address: 'ທີ່ຢູ່',
     search: 'ຄົ້ນຫາ',
     exportExcel: 'ສົ່ງອອກ Excel',
+    viewDetails: 'ເບິ່ງລາຍລະອຽດ',
   },
   nav: {
     services: 'ບໍລິການ',

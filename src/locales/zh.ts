@@ -21,6 +21,7 @@ export default {
     address: "地址",
     search: "搜索",
     exportExcel: "导出 Excel",
+    viewDetails: "查看详情",
   },
   nav: {
     services: "服务",

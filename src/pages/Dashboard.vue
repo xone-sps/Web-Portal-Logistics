@@ -1,180 +1,336 @@
 <template>
-  
-      <!-- Hero Section -->
-      <div class="relative w-full overflow-hidden">
-      <div class="w-full h-32 md:h-36 lg:h-66 xl:h-72 !bg-gray-500">
-     <img :src="cover" alt="Dashboard Banner" class="w-full h-full object-cover object-center"/>
+  <div class="dashboard-page bg-gray-50 min-h-full">
+    <!-- Page header -->
+    <div
+      class="dashboard-header flex flex-wrap items-end justify-between gap-4 px-4 md:px-6 pt-6 pb-4"
+    >
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 mb-1 leading-tight">
+          {{ t('sidebar.dashboard') }}
+        </h1>
+        <p class="text-gray-500 text-sm">{{ t('dashboard.statisticsSummary') }}</p>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a-button
+          :class="activeButton === 'latest' ? '!bg-red-500 !text-white !border-red-500' : ''"
+          @click="setLatest()"
+        >
+          {{ t('dashboard.latestBtn') }}
+        </a-button>
+        <a-button
+          :class="activeButton === '7days' ? '!bg-red-500 !text-white !border-red-500' : ''"
+          @click="setDateRange(7)"
+        >
+          {{ t('dashboard.weekBtn') }}
+        </a-button>
+        <a-button
+          :class="activeButton === 'month' ? '!bg-red-500 !text-white !border-red-500' : ''"
+          @click="setLastMonth()"
+        >
+          {{ t('dashboard.monthBtn') }}
+        </a-button>
+        <a-range-picker v-model:value="date" format="DD-MM-YYYY" class="!w-72" />
+        <a-button
+          type="primary"
+          class="!bg-blue-500 !border-blue-500 !text-white"
+          @click="handdleSearch"
+        >
+          {{ t('common.search') }}
+        </a-button>
       </div>
+    </div>
 
-    <div class="bg-gray-100 dashboard-container">
-      <!-- Filters & Date Range -->
-      <div class="flex flex-wrap items-center !mt-4 p-4 rounded-lg justify-end">
-        <!-- Buttons and Date Picker aligned to the end -->
-        <div class="flex gap-2 ml-auto">
-          <p class="text-gray-600 !my-auto text-lg mr-4">{{ t('dashboard.statisticsSummary') }}</p>
-          <a-button
-            type="default"
-            :class="activeButton === 'month' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
-            @click="setLastMonth()">
-            {{ t('dashboard.monthBtn') }}
-          </a-button>
-          <a-button
-            type="default"
-            :class="activeButton === '7days' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
-            @click="setDateRange(7)">
-            {{ t('dashboard.weekBtn') }}
-          </a-button>
-          <a-button
-            type="default"
-            :class="activeButton === 'latest' ? '!bg-red-500 !text-white rounded-md px-4 py-2' : '!bg-gray-200 !text-black rounded-md px-4 py-2'"
-            @click="setLatest()">
-            {{ t('dashboard.latestBtn') }}
-          </a-button>
-          <a-range-picker v-model:value="date" format="DD-MM-YYYY" class="w-72"/>
-              <a-button
-            type="primary"
-            class="search-button !text-white !mr-4 !bg-blue-500"
-            @click="handdleSearch"
-          >
-            {{ t('common.search') }}
-          </a-button>
-        </div>
-      </div>
-
-      <!-- Summary Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 !mt-2">
-        <a-card class="p-4" :loading="shippingLoading">
-          <template #title>
-            <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">{{ t('sidebar.inbound') }} <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalInbound) || 0}}) </span></span>
-              <a @click="inboundParcel" class="text-red-500 text-sm">
-                 <EyeOutlined />
-              </a>
-            </div>
-          </template>
-          <div class="flex justify-between text-md">
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statShipping') }}</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.processing.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}</p>
-            </div>
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statArrivedDest') }}</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.arrived_destination.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.arrived_destination.total_freight || 0) }}</p>
-            </div>
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statDelivered') }}</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.in_bound.success.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.in_bound.success.total_freight || 0) }}</p>
-            </div>
-          </div>
-        </a-card>
-
-        <a-card class="p-4" :loading="shippingLoading">
-          <template #title>
-            <div class="flex justify-between items-center">
-              <span class="font-semibold text-lg">{{ t('sidebar.outbound') }} <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{ formatNumber(totalOutbound) || 0}}) </span></span>
-              <a @click="outboundParcel" class="text-red-500 text-sm">
-                 <EyeOutlined />
-              </a>
-
-            </div>
-          </template>
-          <div class="flex justify-between text-md">
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statShipping') }}</p>
-              <p class=" font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.processing.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}</p>
-            </div>
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statArrivedDest') }}</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.arrived_destination.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.arrived_destination.total_freight || 0) }}</p>
-            </div>
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statDelivered') }}</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.out_bound.success.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.out_bound.success.total_freight || 0) }}</p>
-            </div>
-          </div>
-        </a-card>
-         <a-card class="p-4" :loading="shippingLoading">
-          <template #title>
-            <div class="flex justify-between items-center">
-                   <div>
-              <span class="font-semibold text-lg">{{ t('sidebar.returns') }} <a-spin v-if="shippingLoading" size="small" /><span v-else class="text-red-600">({{formatNumber(totalReject) || 0}}) </span></span>
-                   </div>
-              <a @click="returnParcel" class="text-red-500 text-lg flex items-center gap-1">
-                <EyeOutlined />
-              </a>
-            </div>
-          </template>
-          <div class="flex justify-between text-md">
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statShipping') }}</p>
-              <p class="text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.processing.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}</p>
-            </div>
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statArrivedOrigin') }}</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.arrived_origin.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.arrived_origin.total_freight || 0) }}</p>
-            </div>
-            <div>
-              <p class="text-gray-600">{{ t('dashboard.statReturnedSuccess') }}</p>
-              <p class="font-bold text-base sm:text-small md:text-small lg:text-lg">{{ formatNumber(shippingData?.reject.success.qty) || 0 }}</p>
-              <p class="text-xs text-red-600 pt-1">{{ formatCurrency(shippingData?.reject.success.total_freight || 0) }}</p>
-            </div>
-          </div>
-        </a-card>
-
-      </div>
-
-      <!-- COD Section -->
-      <a-card class="!mt-2 p-6" :loading="codLoading">
-        <span class="font-semibold text-lg">{{ t('dashboard.codSummaryTitle') }}</span>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          <div>
-            <p class="text-gray-600">{{ t('dashboard.codPendingConfirmation') }}</p>
-            <p class="text-red-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(codStore.codSummary) || 0}}</p>
-          </div>
-          <div>
-            <p class="text-gray-600">{{ t('dashboard.codPendingTransfer') }}</p>
-            <p class="text-black text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(sumPendingCodData) || 0}}</p>
-            <p class="text-xs text-gray-500">{{pendingCodCount}} {{ t('dashboard.invoices') }}</p>
-          </div>
-          <div>
-            <p class="text-green-600">{{ t('dashboard.codTransferred') }}</p>
-            <p class="text-green-600 text-base sm:text-lg md:text-xl lg:text-xl font-bold py-2">{{formatCurrency(successCodData) || 0}}</p>
-            <p class="text-xs text-gray-500">{{successCodCount}} {{ t('dashboard.invoices') }}</p>
+    <!-- COD strip -->
+    <div class="px-4 md:px-6 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <!-- Pending Confirmation -->
+      <a-card :loading="codLoading" :body-style="{ padding: '20px' }" class="cod-tile">
+        <div class="flex items-start justify-between mb-2">
+          <p class="text-gray-600 text-sm">{{ t('dashboard.codPendingConfirmation') }}</p>
+          <div class="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center">
+            <DollarOutlined class="!text-red-500 text-lg" />
           </div>
         </div>
-        <!-- <div class="divider !mt-2"></div>
-        <a-button type="primary" class="primary-button !mt-6 px-6 py-3 text-lg rounded-md !h-10 " :class="{ 'btn-disabled': codStore.codSummary <= 0 }" @click="openCODModal" :disabled="codStore.codSummary <= 0">ຢືນຢັນຮັບຍອດເງິນ COD</a-button> -->
+        <p class="text-red-600 text-2xl font-bold leading-tight">
+          {{ formatCurrency(codStore.codSummary || 0) }}
+        </p>
+      </a-card>
+
+      <!-- Pending Transfer -->
+      <a-card :loading="codLoading" :body-style="{ padding: '20px' }" class="cod-tile">
+        <div class="flex items-start justify-between mb-2">
+          <p class="text-gray-600 text-sm">{{ t('dashboard.codPendingTransfer') }}</p>
+          <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center">
+            <ClockCircleOutlined class="!text-amber-500 text-lg" />
+          </div>
+        </div>
+        <p class="text-gray-900 text-2xl font-bold leading-tight">
+          {{ formatCurrency(sumPendingCodData || 0) }}
+        </p>
+        <p class="text-xs text-gray-500 mt-2">
+          {{ pendingCodCount }} {{ t('dashboard.invoices') }}
+        </p>
+      </a-card>
+
+      <!-- Transferred -->
+      <a-card :loading="codLoading" :body-style="{ padding: '20px' }" class="cod-tile">
+        <div class="flex items-start justify-between mb-2">
+          <p class="text-gray-600 text-sm">{{ t('dashboard.codTransferred') }}</p>
+          <div class="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
+            <CheckCircleOutlined class="!text-green-500 text-lg" />
+          </div>
+        </div>
+        <p class="text-green-600 text-2xl font-bold leading-tight">
+          {{ formatCurrency(successCodData || 0) }}
+        </p>
+        <p class="text-xs text-gray-500 mt-2">
+          {{ successCodCount }} {{ t('dashboard.invoices') }}
+        </p>
       </a-card>
     </div>
 
+    <!-- Parcel cards -->
+    <div class="px-4 md:px-6 pb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Inbound -->
+      <a-card :loading="shippingLoading" :body-style="{ padding: '20px' }">
+        <div
+          class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+              <InboxOutlined class="!text-red-500 text-lg" />
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">
+                {{ t('sidebar.inbound') }}
+              </p>
+              <p class="text-gray-900 text-xl font-bold leading-tight">
+                {{ formatNumber(totalInbound) }}
+              </p>
+            </div>
+          </div>
+          <a
+            @click="inboundParcel"
+            class="text-blue-500 text-sm flex items-center gap-1 hover:underline whitespace-nowrap"
+          >
+            {{ t('common.viewDetails') }}
+            <ArrowRightOutlined class="text-xs" />
+          </a>
+        </div>
+        <ul class="space-y-3">
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statShipping') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.in_bound.processing.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statArrivedDest') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.in_bound.arrived_destination.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.in_bound.arrived_destination.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statDelivered') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.in_bound.success.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.in_bound.success.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+        </ul>
+      </a-card>
+
+      <!-- Outbound -->
+      <a-card :loading="shippingLoading" :body-style="{ padding: '20px' }">
+        <div
+          class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+              <SendOutlined class="!text-blue-500 text-lg" />
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">
+                {{ t('sidebar.outbound') }}
+              </p>
+              <p class="text-gray-900 text-xl font-bold leading-tight">
+                {{ formatNumber(totalOutbound) }}
+              </p>
+            </div>
+          </div>
+          <a
+            @click="outboundParcel"
+            class="text-blue-500 text-sm flex items-center gap-1 hover:underline whitespace-nowrap"
+          >
+            {{ t('common.viewDetails') }}
+            <ArrowRightOutlined class="text-xs" />
+          </a>
+        </div>
+        <ul class="space-y-3">
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statShipping') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.out_bound.processing.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statArrivedDest') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.out_bound.arrived_destination.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.out_bound.arrived_destination.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statDelivered') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.out_bound.success.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.out_bound.success.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+        </ul>
+      </a-card>
+
+      <!-- Returns -->
+      <a-card :loading="shippingLoading" :body-style="{ padding: '20px' }">
+        <div
+          class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
+              <RollbackOutlined class="!text-gray-600 text-lg" />
+            </div>
+            <div>
+              <p class="text-gray-500 text-xs uppercase tracking-wide">
+                {{ t('sidebar.returns') }}
+              </p>
+              <p class="text-gray-900 text-xl font-bold leading-tight">
+                {{ formatNumber(totalReject) }}
+              </p>
+            </div>
+          </div>
+          <a
+            @click="returnParcel"
+            class="text-blue-500 text-sm flex items-center gap-1 hover:underline whitespace-nowrap"
+          >
+            {{ t('common.viewDetails') }}
+            <ArrowRightOutlined class="text-xs" />
+          </a>
+        </div>
+        <ul class="space-y-3">
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statShipping') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.reject.processing.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statArrivedOrigin') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.reject.arrived_origin.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.reject.arrived_origin.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+          <li class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-green-500"></span>
+              <span class="text-gray-700 text-sm">{{ t('dashboard.statReturnedSuccess') }}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-gray-900 font-semibold leading-tight">
+                {{ formatNumber(shippingData?.reject.success.qty) }}
+              </p>
+              <p class="text-xs text-red-600">
+                {{ formatCurrency(shippingData?.reject.success.total_freight || 0) }}
+              </p>
+            </div>
+          </li>
+        </ul>
+      </a-card>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref, watch, computed} from 'vue';
+import { onMounted, ref, watch, computed } from 'vue';
 import { useI18n } from "vue-i18n";
 import dayjs, { type Dayjs } from 'dayjs';
 import { useModalStore } from "@/stores/useModalStore";
-import { EyeOutlined } from '@ant-design/icons-vue';
+import {
+  InboxOutlined,
+  SendOutlined,
+  RollbackOutlined,
+  DollarOutlined,
+  ClockCircleOutlined,
+  CheckCircleOutlined,
+  ArrowRightOutlined,
+} from '@ant-design/icons-vue';
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 type RangeValue = [Dayjs, Dayjs];
-import cover from "@/assets/images/dashboard-cover.png";
-import {useRouter} from "vue-router";
+import { useRouter } from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
-import box_fill from "@/assets/icons/box-fill.svg";
 
 const { t } = useI18n();
 
-// SEO Configuration for Dashboard page
 useSeo(pageSeoConfig.dashboard);
 
 const date = ref<RangeValue>([dayjs().subtract(1, 'day'), dayjs()]);
@@ -190,7 +346,6 @@ const successCodCount = ref(0);
 const shippingLoading = ref(false);
 const codLoading = ref(false);
 
-// Format currency helper function
 const formatCurrency = (amount: number): string => {
   return `${amount.toLocaleString()} LAK`;
 };
@@ -198,11 +353,9 @@ const formatNumber = (amount: number | null | undefined): string => {
   return `${amount?.toLocaleString() || 0}`;
 };
 
-// Computed formatted dates
 const formattedStartDate = computed(() => date.value[0]?.format('YYYY-MM-DD'));
 const formattedEndDate = computed(() => date.value[1]?.format('YYYY-MM-DD'));
 
-// Fetch shipping demand data
 const fetchShippingData = async () => {
   if (!formattedStartDate.value || !formattedEndDate.value) return;
 
@@ -231,7 +384,6 @@ const fetchCodPendingData = async () => {
       end_date: formattedEndDate.value
     });
 
-    // Calculate sum of total_price and count invoices from data array
     const dataArray = response?.data?.data?.data || [];
     const totalPriceSum = dataArray.reduce((sum: number, item: any) => {
       return sum + parseFloat(item.total_price || 0);
@@ -256,7 +408,6 @@ const fetchCodSuccessData = async () => {
       end_date: formattedEndDate.value
     });
 
-    // Calculate sum of total_price and count invoices from data array
     const dataArray = response?.data?.data?.data || [];
     const totalPriceSum = dataArray.reduce((sum: number, item: any) => {
       return sum + parseFloat(item.total_price || 0);
@@ -269,7 +420,6 @@ const fetchCodSuccessData = async () => {
   }
 };
 
-// Quick date range setters
 const setDateRange = (days: number) => {
   date.value = [dayjs().subtract(7, 'day'), dayjs()];
   activeButton.value = '7days';
@@ -292,9 +442,7 @@ const handdleSearch = () => {
   codStore.fetchCodData();
 };
 
-// Watch for manual date picker changes to clear active button
 watch(date, () => {
-  // Check if the current date matches any preset range
   const now = dayjs();
   const start = date.value[0];
   const end = date.value[1];
@@ -304,28 +452,24 @@ watch(date, () => {
     return;
   }
 
-  // Check if it matches 7 days
   const sevenDaysAgo = now.subtract(7, 'day');
   if (start.isSame(sevenDaysAgo, 'day') && end.isSame(now, 'day')) {
     activeButton.value = '7days';
     return;
   }
 
-  // Check if it matches 1 month
   const oneMonthAgo = now.subtract(1, 'month');
   if (start.isSame(oneMonthAgo, 'day') && end.isSame(now, 'day')) {
     activeButton.value = 'month';
     return;
   }
 
-  // Check if it matches latest (1 day)
   const oneDayAgo = now.subtract(1, 'day');
   if (start.isSame(oneDayAgo, 'day') && end.isSame(now, 'day')) {
     activeButton.value = 'latest';
     return;
   }
 
-  // Custom range - no button should be active
   activeButton.value = null;
 }, { deep: true });
 
@@ -341,19 +485,13 @@ const openCODModal = () => {
   });
 };
 const inboundParcel = () => {
-  router.push({
-    name: "inbound-processing",
-  });
+  router.push({ name: "inbound-processing" });
 };
 const outboundParcel = () => {
-  router.push({
-    name: "outbound-processing",
-  });
+  router.push({ name: "outbound-processing" });
 };
 const returnParcel = () => {
-  router.push({
-    name: "pending-return",
-  });
+  router.push({ name: "pending-return" });
 };
 
 const totalInbound = computed(() => {
@@ -395,15 +533,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.divider {
-  width: 100%;
-  height: 1px;
-  background-color:#EFEFEF;
-}
-.a-btn[disabled] {
-  background-color: #ccc !important; /* Gray background */
-  color: #666 !important; /* Gray text */
-  cursor: not-allowed !important; /* Not-allowed cursor */
-  border-color: #ccc !important; /* Gray border */
+.dashboard-page {
+  min-height: 100%;
 }
 </style>

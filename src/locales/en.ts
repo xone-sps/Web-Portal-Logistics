@@ -21,6 +21,7 @@ export default {
     address: "Address",
     search: "Search",
     exportExcel: "Export Excel",
+    viewDetails: "View details",
   },
   nav: {
     services: "Services",
