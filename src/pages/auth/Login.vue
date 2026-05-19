@@ -1,90 +1,122 @@
 <template>
-  <div class="flex h-screen">
-    <!-- Left Section - Logo & Branding -->
-    <div class="hidden lg:flex flex-col justify-center items-center w-1/2 bg-gray-100">
-      <div class="w-full h-full">
-        <img :src="brandImage" alt="HAL Logistics" class="w-full h-full object-cover"/>
+  <div class="login-page flex min-h-screen">
+    <!-- Left brand panel (lg+ only) -->
+    <div class="brand-panel hidden lg:flex flex-col justify-between w-1/2 relative overflow-hidden">
+      <div class="brand-orb brand-orb-1"></div>
+      <div class="brand-orb brand-orb-2"></div>
+      <div class="brand-orb brand-orb-3"></div>
+
+      <!-- Top: small logo + brand mark -->
+      <div class="relative z-10 p-10 flex items-center gap-3">
+        <img :src="logo" alt="HAL Logistics" class="w-10 h-10 rounded-full bg-white p-1" />
+        <div class="text-white font-semibold tracking-wide">{{ t('common.brand') }}</div>
+      </div>
+
+      <!-- Middle: big brand identity -->
+      <div class="relative z-10 px-12 pb-10">
+        <div class="big-logo mb-8">
+          <img :src="logo" alt="" class="w-full h-full object-contain" />
+        </div>
+        <h1 class="text-white text-4xl xl:text-5xl font-bold leading-tight mb-3">
+          {{ t('common.brand') }}
+        </h1>
+        <p class="text-white/85 text-xl mb-1">{{ t('common.brandTagline') }}</p>
+        <p class="text-white/70 text-base">{{ t('sidebar.tagline') }}</p>
+      </div>
+
+      <!-- Bottom: contact strip -->
+      <div class="relative z-10 px-12 pb-10 text-white/80 text-sm flex items-center gap-6">
+        <span>{{ t('nav.hotline') }}: 1419</span>
+        <span class="opacity-50">·</span>
+        <a href="mailto:info@halexpress.la" class="text-white/90 hover:!text-white">info@halexpress.la</a>
       </div>
     </div>
-    <!-- Right Section - Login Form -->
-    <div class="flex flex-col justify-center items-center w-full lg:w-1/2 p-6">
-      <div class="!w-full max-w-md">
-        <!-- Logo -->
-        <div class="flex justify-center mb-6">
-          <img :src="logo" alt="Logo" class="w-36 h-36"/>
+
+    <!-- Right form panel -->
+    <div class="form-panel flex flex-col justify-center items-center w-full lg:w-1/2 p-6 lg:p-10">
+      <!-- Mobile brand band (only < lg) -->
+      <div class="lg:hidden w-full max-w-md mb-6 mobile-brand-band rounded-2xl p-6 text-center">
+        <img :src="logo" alt="HAL Logistics" class="w-16 h-16 rounded-full bg-white p-1 mx-auto mb-3" />
+        <p class="text-white font-bold text-lg leading-tight">{{ t('common.brand') }}</p>
+        <p class="text-white/85 text-sm">{{ t('common.brandTagline') }}</p>
+      </div>
+
+      <div class="login-card w-full max-w-md bg-white rounded-2xl shadow-xl p-8 lg:p-10">
+        <!-- Heading -->
+        <div class="mb-8">
+          <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+            {{ t('auth.welcomeBack') }}
+          </h2>
+          <p class="text-gray-500 text-sm">{{ t('auth.signInSubtitle') }}</p>
         </div>
 
-        <!-- Title -->
-        <h2 class="text-2xl font-semibold text-center mb-6">{{ t('auth.login') }}</h2>
-
-        <!-- Login Form -->
+        <!-- Form -->
         <a-form
-            :model="form"
-            layout="vertical"
-            @finish="onSubmit"
-            class="space-y-4"
-            ref="formRef"
-            :rules="rules"
-
+          :model="form"
+          layout="vertical"
+          @finish="onSubmit"
+          ref="formRef"
+          :rules="rules"
+          class="login-form"
         >
-          <!-- Phone Number -->
           <a-form-item name="phone" :label="t('auth.phoneLabel')">
             <a-input
-                v-model:value="form.phone"
-                :placeholder="t('auth.phonePlaceholder')"
+              v-model:value="form.phone"
+              :placeholder="t('auth.phonePlaceholder')"
+              size="large"
+              class="!rounded-lg"
             >
               <template #prefix>
-                <PhoneOutlined class="!mr-2"/>
+                <PhoneOutlined class="!text-gray-400 !mr-2" />
               </template>
             </a-input>
           </a-form-item>
+
           <a-form-item name="password" :label="t('auth.passwordLabel')">
             <a-input-password
-                v-model:value="form.password"
-                :placeholder="t('auth.passwordPlaceholder')"
+              v-model:value="form.password"
+              :placeholder="t('auth.passwordPlaceholder')"
+              size="large"
+              class="!rounded-lg"
             >
               <template #prefix>
-                <LockOutlined class="!mr-2"/>
+                <LockOutlined class="!text-gray-400 !mr-2" />
               </template>
             </a-input-password>
           </a-form-item>
 
-          <!-- Submit Button -->
-          <a-form-item>
+          <a-form-item class="!mb-0 !mt-2">
             <a-button
-                type="primary"
-                block
-                class="!bg-red-600 hover:bg-red-700 h-12 font-semibold"
-                html-type="submit"
-                :loading="loading"
+              type="primary"
+              block
+              class="login-submit !h-12 !rounded-lg !font-semibold !text-base"
+              html-type="submit"
+              :loading="loading"
             >
               {{ t('auth.login') }}
             </a-button>
           </a-form-item>
         </a-form>
 
-        <!-- Forgot Password & Register -->
-        <!-- <div class="text-center mt-4">
-          <span class="text-gray-600">ຍັງບໍ່ທັນມີບັນຊີ ?</span>
-          <span class="!mx-2 text-gray-400">|</span>
-          <a class="!text-red-600 cursor-pointer" href="/register">ສະໝັກສະມາຊິກ</a>
-        </div> -->
+        <!-- Footer help -->
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center text-sm text-gray-500">
+          {{ t('auth.needHelp') }}
+          <a href="tel:1419" class="text-red-600 hover:!text-red-700 font-medium ml-1">{{ t('nav.hotline') }} 1419</a>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import {ref, inject, onMounted} from "vue";
-import {useI18n} from "vue-i18n";
-import {LockOutlined, PhoneOutlined} from "@ant-design/icons-vue";
-import brandImage from "@/assets/images/brandImage.jpg";
-// import brandImage from "@/assets/images/banner.jpg";
+import { ref, inject, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { LockOutlined, PhoneOutlined } from "@ant-design/icons-vue";
 import logo from "@/assets/images/logo_hal.png";
-import {validationRules} from "@/utils/validationRules";
-import {useUserStore} from '@/stores/useUserStore';
-import {useRouter, useRoute} from "vue-router";
-import {Form} from 'ant-design-vue';
+import { validationRules } from "@/utils/validationRules";
+import { useUserStore } from '@/stores/useUserStore';
+import { useRouter, useRoute } from "vue-router";
+import { Form } from 'ant-design-vue';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 
 const { t } = useI18n();
@@ -106,52 +138,120 @@ const onSubmit = async () => {
     await userStore.signIn(form.value);
 
     notification.success(
-        t('common.success'),
-        t('auth.loginSuccess')
+      t('common.success'),
+      t('auth.loginSuccess')
     );
 
-    // ✅ Check for redirect URL from query params
     const redirectTo = route.query.redirect as string;
-    
+
     if (redirectTo) {
-      // Redirect to the original path the user wanted to access
       await router.push(redirectTo);
     } else {
-      // Default redirect to dashboard
       await router.push('/dashboard');
     }
   } catch (error: any) {
     if (error.response && error.response.data.errors) {
       const backendErrors = error.response.data.errors;
       notification.error(
-          t('common.error'),
-          backendErrors || t('common.checkInfo')
+        t('common.error'),
+        backendErrors || t('common.checkInfo')
       );
     }
   } finally {
     loading.value = false;
   }
 };
-onMounted(()=>{
-  console.log('✅ BASE API URL:', import.meta.env.VITE_BASE_API_URL);
-})
 
+onMounted(() => {
+  console.log('✅ BASE API URL:', import.meta.env.VITE_BASE_API_URL);
+});
 </script>
 
 <style scoped>
-a {
-  transition: color 0.2s ease-in-out;
+.login-page {
+  background: #f5f7fa;
 }
 
-a:hover {
-  color: #e00c16;
+/* === Brand panel === */
+.brand-panel {
+  background: linear-gradient(135deg, #c2000f 0%, #7a0009 100%);
+  color: #fff;
 }
 
-.login-container {
-  max-width: 400px;
-  margin: 0 auto;
+.brand-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  filter: blur(2px);
+  pointer-events: none;
 }
-.login{
-  background: url('@/assets/images/banner.jpg') no-repeat center center fixed;
+.brand-orb-1 {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  right: -120px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.brand-orb-2 {
+  width: 320px;
+  height: 320px;
+  bottom: -80px;
+  left: -100px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.brand-orb-3 {
+  width: 180px;
+  height: 180px;
+  top: 40%;
+  left: 30%;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.big-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+/* === Mobile band === */
+.mobile-brand-band {
+  background: linear-gradient(135deg, #c2000f 0%, #8b0009 100%);
+}
+
+/* === Card + form === */
+.login-card {
+  border: 1px solid #eef0f3;
+}
+
+.login-form :deep(.ant-input-affix-wrapper),
+.login-form :deep(.ant-input) {
+  border-radius: 8px;
+}
+.login-form :deep(.ant-input-affix-wrapper) {
+  padding: 6px 12px;
+}
+.login-form :deep(.ant-form-item-label > label) {
+  color: #374151;
+  font-weight: 500;
+}
+
+.login-submit {
+  background: linear-gradient(135deg, #e00c16 0%, #c2000f 100%) !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(224, 12, 22, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.login-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(224, 12, 22, 0.34);
+}
+.login-submit:active {
+  transform: translateY(0);
 }
 </style>

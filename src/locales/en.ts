@@ -51,6 +51,9 @@ export default {
     newPasswordPlaceholder: "Enter new password",
     confirmPasswordLabel: "Confirm password",
     confirmPasswordPlaceholder: "Confirm new password",
+    welcomeBack: "Welcome back",
+    signInSubtitle: "Sign in to your HAL Logistics account",
+    needHelp: "Need help?",
   },
   signup: {
     appName: "HAL Express",

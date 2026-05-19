@@ -51,6 +51,9 @@ export default {
     newPasswordPlaceholder: 'ລະຫັດຜ່ານໃໝ່',
     confirmPasswordLabel: 'ຢືນຢັນລະຫັດຜ່ານ',
     confirmPasswordPlaceholder: 'ຢືນຢັນລະຫັດຜ່ານ',
+    welcomeBack: 'ຍິນດີຕ້ອນຮັບກັບມາ',
+    signInSubtitle: 'ເຂົ້າສູ່ບັນຊີ HAL Logistics ຂອງທ່ານ',
+    needHelp: 'ຕ້ອງການຄວາມຊ່ວຍເຫຼືອ?',
   },
   signup: {
     appName: 'ຮຸ່ງອາລຸນ ຂົນສົ່ງດ່ວນ',
