@@ -22,6 +22,7 @@ export default {
     search: "Search",
     exportExcel: "Export Excel",
     viewDetails: "View details",
+    viewAll: "View all",
   },
   nav: {
     services: "Services",
@@ -244,6 +245,9 @@ Note: Accessing and using the HAL Portal website means you have read, understood
     codPendingTransfer: "Pending transfer",
     codTransferred: "Transferred",
     invoices: "invoices",
+    pendingInvoicesTitle: "Pending COD invoices",
+    recentShipmentsTitle: "Recent shipments",
+    noData: "No data",
   },
   cod: {
     summaryTab: "COD summary",

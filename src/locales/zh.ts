@@ -22,6 +22,7 @@ export default {
     search: "搜索",
     exportExcel: "导出 Excel",
     viewDetails: "查看详情",
+    viewAll: "查看全部",
   },
   nav: {
     services: "服务",
@@ -244,6 +245,9 @@ export default {
     codPendingTransfer: "等待转账",
     codTransferred: "转账完成",
     invoices: "账单",
+    pendingInvoicesTitle: "待转账 COD 账单",
+    recentShipmentsTitle: "最近运单",
+    noData: "暂无数据",
   },
   cod: {
     summaryTab: "COD 汇总",

@@ -306,6 +306,77 @@
         </ul>
       </a-card>
     </div>
+
+    <!-- Preview tables: Pending COD + Recent shipments -->
+    <div class="px-4 md:px-6 pb-8 grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Pending COD invoices -->
+      <a-card :loading="codLoading" :body-style="{ padding: '20px' }">
+        <div
+          class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center">
+              <ClockCircleOutlined class="!text-amber-500 text-lg" />
+            </div>
+            <p class="text-gray-900 font-semibold">
+              {{ t('dashboard.pendingInvoicesTitle') }}
+            </p>
+          </div>
+          <a
+            @click="goToPendingCod"
+            class="text-blue-500 text-sm flex items-center gap-1 hover:underline whitespace-nowrap"
+          >
+            {{ t('common.viewAll') }}
+            <ArrowRightOutlined class="text-xs" />
+          </a>
+        </div>
+        <div v-if="pendingCodPreview.length === 0" class="text-center py-8 text-gray-400 text-sm">
+          {{ t('dashboard.noData') }}
+        </div>
+        <a-table
+          v-else
+          :columns="pendingCodColumns"
+          :data-source="pendingCodPreview"
+          :pagination="false"
+          size="small"
+          :row-key="(record: any) => record.id || record.invoice_number"
+        />
+      </a-card>
+
+      <!-- Recent shipments -->
+      <a-card :loading="recentLoading" :body-style="{ padding: '20px' }">
+        <div
+          class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center">
+              <SendOutlined class="!text-blue-500 text-lg" />
+            </div>
+            <p class="text-gray-900 font-semibold">
+              {{ t('dashboard.recentShipmentsTitle') }}
+            </p>
+          </div>
+          <a
+            @click="outboundParcel"
+            class="text-blue-500 text-sm flex items-center gap-1 hover:underline whitespace-nowrap"
+          >
+            {{ t('common.viewAll') }}
+            <ArrowRightOutlined class="text-xs" />
+          </a>
+        </div>
+        <div v-if="recentShipments.length === 0" class="text-center py-8 text-gray-400 text-sm">
+          {{ t('dashboard.noData') }}
+        </div>
+        <a-table
+          v-else
+          :columns="recentShipmentColumns"
+          :data-source="recentShipments"
+          :pagination="false"
+          size="small"
+          :row-key="(record: any) => record.id || record.shipment_number"
+        />
+      </a-card>
+    </div>
   </div>
 </template>
 
@@ -328,6 +399,7 @@ type RangeValue = [Dayjs, Dayjs];
 import { useRouter } from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
 import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
+import { api } from '@/plugins/axios';
 
 const { t } = useI18n();
 
@@ -345,6 +417,68 @@ const pendingCodCount = ref(0);
 const successCodCount = ref(0);
 const shippingLoading = ref(false);
 const codLoading = ref(false);
+const pendingCodPreview = ref<any[]>([]);
+const recentShipments = ref<any[]>([]);
+const recentLoading = ref(false);
+
+const pendingCodColumns = computed(() => [
+  { title: t('cod.columnInvoice'), dataIndex: 'invoice_number', key: 'invoice_number', ellipsis: true },
+  {
+    title: t('cod.columnCodCount'),
+    dataIndex: 'qty',
+    key: 'qty',
+    customRender: ({ text }: { text: number }) => `${(text || 0).toLocaleString()}`,
+    width: 90,
+  },
+  {
+    title: t('cod.columnCodAmount'),
+    dataIndex: 'total_price',
+    key: 'total_price',
+    customRender: ({ text }: { text: any }) =>
+      `${Number(text || 0).toLocaleString()} ${t('cod.kip')}`,
+    align: 'right' as const,
+  },
+  {
+    title: t('cod.columnReceiveDate'),
+    dataIndex: 'estimate_receive_date',
+    key: 'estimate_receive_date',
+    customRender: ({ text }: { text: string }) =>
+      text ? dayjs(text, 'DD-MM-YYYY HH:mm:ss').format('DD-MM-YYYY') : '-',
+    width: 120,
+  },
+]);
+
+const recentShipmentColumns = computed(() => [
+  {
+    title: t('cod.columnShipmentNumber'),
+    dataIndex: 'shipment_number',
+    key: 'shipment_number',
+    ellipsis: true,
+  },
+  {
+    title: t('parcel.columnReceiver'),
+    key: 'receiver',
+    customRender: ({ record }: any) => {
+      const name = `${record?.receiver_customer?.name || ''} ${record?.receiver_customer?.surname || ''}`.trim();
+      return name || '-';
+    },
+    ellipsis: true,
+  },
+  {
+    title: t('parcel.columnFreight'),
+    dataIndex: 'total_freight',
+    key: 'total_freight',
+    customRender: ({ text }: { text: any }) =>
+      `${Number(text || 0).toLocaleString()} ${t('cod.kip')}`,
+    align: 'right' as const,
+  },
+  {
+    title: t('cod.columnShipmentDate'),
+    dataIndex: 'start_date_actual',
+    key: 'start_date_actual',
+    width: 120,
+  },
+]);
 
 const formatCurrency = (amount: number): string => {
   return `${amount.toLocaleString()} LAK`;
@@ -391,11 +525,39 @@ const fetchCodPendingData = async () => {
 
     sumPendingCodData.value = totalPriceSum;
     pendingCodCount.value = dataArray.length;
+    pendingCodPreview.value = dataArray.slice(0, 5);
   } catch (error) {
     console.error('Failed to fetch pending COD data:', error);
   } finally {
     codLoading.value = false;
   }
+};
+
+const fetchRecentShipments = async () => {
+  if (!formattedStartDate.value || !formattedEndDate.value) return;
+  recentLoading.value = true;
+  try {
+    const response = await api.get('v1/auth/users/me/shipments/orders', {
+      params: {
+        start_date: formattedStartDate.value,
+        end_date: formattedEndDate.value,
+        use_cursor: true,
+        cursor: '',
+        limit: 5,
+        sort_order: 'desc',
+      },
+    });
+    recentShipments.value = (response.data?.data || []).slice(0, 5);
+  } catch (error) {
+    console.error('Failed to fetch recent shipments:', error);
+    recentShipments.value = [];
+  } finally {
+    recentLoading.value = false;
+  }
+};
+
+const goToPendingCod = () => {
+  router.push({ name: 'cod-pending' });
 };
 
 const fetchCodSuccessData = async () => {
@@ -439,6 +601,7 @@ const handdleSearch = () => {
   fetchShippingData();
   fetchCodPendingData();
   fetchCodSuccessData();
+  fetchRecentShipments();
   codStore.fetchCodData();
 };
 
@@ -528,6 +691,7 @@ onMounted(() => {
   fetchShippingData();
   fetchCodPendingData();
   fetchCodSuccessData();
+  fetchRecentShipments();
   codStore.fetchCodData();
 });
 </script>

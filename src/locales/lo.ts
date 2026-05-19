@@ -22,6 +22,7 @@ export default {
     search: 'ຄົ້ນຫາ',
     exportExcel: 'ສົ່ງອອກ Excel',
     viewDetails: 'ເບິ່ງລາຍລະອຽດ',
+    viewAll: 'ເບິ່ງທັງໝົດ',
   },
   nav: {
     services: 'ບໍລິການ',
@@ -245,6 +246,9 @@ export default {
     codPendingTransfer: 'ລໍຖ້າການໂອນ',
     codTransferred: 'ໂອນສຳເລັດ',
     invoices: 'ໃບຮຽກເກັບເງິນ',
+    pendingInvoicesTitle: 'ໃບແຈ້ງໜີ້ COD ລໍຖ້າໂອນ',
+    recentShipmentsTitle: 'ພັດສະດຸລ່າສຸດ',
+    noData: 'ບໍ່ມີຂໍ້ມູນ',
   },
   cod: {
     summaryTab: 'ສະຫຼຸບຍອດ COD',
