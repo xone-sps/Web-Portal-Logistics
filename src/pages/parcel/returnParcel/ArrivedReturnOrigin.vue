@@ -206,14 +206,14 @@ const handlePageSizeChange = (newSize: number) => {
   }).then(() => inboundStore.filterByParcelType(parcelType.value));
 };
 const handleSearch = async () => {
-  if (startDate.value !== null && endDate.value !== null) {
+  // if (startDate.value !== null && endDate.value !== null) {
     await inboundStore.fetchInboundData({
       status: "returned_processing",
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
     }).then(() => inboundStore.filterByParcelType(parcelType.value));
-  }
+  // }
 };
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {

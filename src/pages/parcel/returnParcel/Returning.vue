@@ -207,14 +207,14 @@ const handlePageSizeChange = (newSize: number) => {
 };
 
 const handleSearch = async () => {
-  if (startDate.value !== null && endDate.value !== null) {
+  // if (startDate.value !== null && endDate.value !== null) {
     await inboundStore.fetchInboundReturnWithCount({
       status: "returned_processing",
       query: searchQuery.value,
       startDate: formatDate(startDate.value),
       endDate: formatDate(endDate.value),
     });
-  }
+  // }
 };
 
 const debouncedSearch = debounce(async () => {
