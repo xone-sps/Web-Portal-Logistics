@@ -312,7 +312,7 @@ const handlePageSizeChange = (newSize: number) => {
 };
  
 const handleSearch = async () => {
-  if (startDate.value != null && endDate.value != null) {
+  // if (startDate.value != null && endDate.value != null) {
     await outboundStore.fetchOutboundDataWithCount({
       status: "processing",
       query: searchQuery.value,
@@ -320,7 +320,7 @@ const handleSearch = async () => {
       endDate: formatDate(endDate.value),
       parcelType: parcelType.value,
     });
-  }
+  // }
 };
 
 const debouncedSearch = debounce(async () => {
