@@ -67,8 +67,24 @@ export const useExportStore = defineStore("export", {
           q: query,
         };
 
-        const filename =
-          exportType === "receive" ? "ລາຍການພັດສະດຸ" : "ລາຍການພັດສະດຸ";
+        const typeLabelMap: Record<string, string> = {
+          receive: "ລາຍການພັດສະດຸຂາເຂົ້າ",
+          excel: "ລາຍການພັດສະດຸຕີກັບ",
+          default: "ລາຍການພັດສະດຸຂາອອກ",
+        };
+        const statusLabelMap: Record<string, string> = {
+          processing: "ກຳລັງຈັດສົ່ງ",
+          arrived_status: "ມາຮອດສາຂາ",
+          success: "ສົ່ງສຳເລັດ",
+          returned_processing: "ກຳລັງຕີກັບ",
+          returned_success: "ຕີກັບສຳເລັດ",
+        };
+        const typeLabel = typeLabelMap[exportType] || typeLabelMap.default;
+        const statusLabel = statusLabelMap[status] || status;
+        const dateRange = `ວັນທີ ${formattedStartDate || "all"} ຫາ ${
+          formattedEndDate || "all"
+        }`;
+        const filename = `${typeLabel} Shipment-Orders ${dateRange} Status - ${statusLabel}`;
 
         // Get base URL from axios instance
         const baseURL = (api.defaults.baseURL || "").replace(/\/$/, ""); // Remove trailing slash
@@ -205,9 +221,7 @@ export const useExportStore = defineStore("export", {
         const url = window.URL.createObjectURL(blobData);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${filename}-(${status})-Shipment-Orders-${
-          formattedStartDate || "all"
-        }-${formattedEndDate || "all"}.xlsx`;
+        a.download = `${filename}.xlsx`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
