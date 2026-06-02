@@ -10,8 +10,8 @@ export const APP_CONFIG = {
 
   // Google Analytics
   analytics: {
-    measurementId: 'G-ZLQJDYMTVQ',
-    enabled: true
+    measurementId: '',
+    enabled: false
   },
 
   // Pagination
