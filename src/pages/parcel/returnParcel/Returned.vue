@@ -64,7 +64,7 @@
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
-              @keydown.enter="debouncedSearch"
+              @search="handleSearch"
               :placeholder="t('parcel.invoicePlaceholder')"
               class="!w-full !pl-10 1text-left"
             >
@@ -211,6 +211,12 @@ const handleSearch = async () => {
     });
   // }
 };
+
+watch(searchQuery, (newValue) => {
+  if (!newValue) {
+    handleSearch();
+  }
+});
 
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {

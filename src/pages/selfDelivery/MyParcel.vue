@@ -67,7 +67,7 @@
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
-              @keydown.enter="debouncedSearch"
+              @search="handleSearch"
               placeholder="Search"
               class="!w-full !pl-10 1text-left"
             >
@@ -478,6 +478,12 @@ const handleSearch = (): void => {
     });
   }
 };
+
+watch(searchQuery, (newValue) => {
+  if (!newValue) {
+    handleSearch();
+  }
+});
 
 const debouncedSearch = debounce(async (): Promise<void> => {
   if (searchQuery.value.trim()) {
