@@ -67,8 +67,7 @@
               v-model:value="searchQuery"
               :placeholder="t('cod.searchTrackingNumber')"
               class="!w-full !pl-10 text-left"
-              @search="handleSearchInput"
-              @pressEnter="handleSearchInput"
+              @search="handleSearch"
             >
               <template #enterButton>
                 <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
@@ -235,6 +234,12 @@ const handleSearch = async () => {
     });
   // }
 };
+
+watch(searchQuery, (newValue) => {
+  if (!newValue) {
+    handleSearch();
+  }
+});
 
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {

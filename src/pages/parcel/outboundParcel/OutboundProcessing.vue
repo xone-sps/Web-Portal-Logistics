@@ -57,7 +57,7 @@
           <Pagination :pagination="outboundStore.pagination" @paginate="handlePaginate" @pageSizeChange="handlePageSizeChange" />
           <!-- Search Input -->
           <div class="relative w-90">
-            <a-input-search v-model:value="searchQuery" @keydown.enter="debouncedSearch" placeholder="Search"
+            <a-input-search v-model:value="searchQuery" @search="handleSearch" placeholder="Search"
               class="!w-full !pl-10 1text-left">
               <template #enterButton>
                 <a-button class="!bg-blue-500 !border-blue-600 !text-white hover:!bg-blue-400">
@@ -322,6 +322,12 @@ const handleSearch = async () => {
     });
   // }
 };
+
+watch(searchQuery, (newValue) => {
+  if (!newValue) {
+    handleSearch();
+  }
+});
 
 const debouncedSearch = debounce(async () => {
   if (searchQuery.value.trim()) {
