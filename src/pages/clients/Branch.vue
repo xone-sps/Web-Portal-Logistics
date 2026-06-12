@@ -9,7 +9,7 @@
     <!-- Main Content with proper top margin -->
     <div class="bg-gray-50 lg:pt-28 md:pt-24 sm:pt-16 pt-20">
         <div class="flex justify-center py-6 px-4 sm:px-6 lg:px-8">
-            <div class="max-w-4xl w-full space-y-6 bg-white rounded-lg shadow-sm p-6">
+            <div class="max-w-7xl w-full space-y-6 bg-white rounded-lg shadow-sm p-6">
                 <div class="branch-search">
                 <h2 class="text-xl py-2">{{ t('branch.title') }}</h2>
                 <div class="w-full flex justify-content-center">
@@ -20,6 +20,8 @@
                                     <label name="province">{{ t('branch.selectProvince') }}</label>
                                     <a-select class="w-full" v-model:value="selectedProvince" :options="provinces"
                                         :field-names="{ label: 'name', value: 'id' }" @change="handleChangeProvince"
+                                        show-search :filter-option="filterSelectOption"
+                                        :list-height="480" :virtual="false"
                                         show-clear clear-icon="pi pi-times-circle" :placeholder="t('branch.selectProvince')" />
                                 </div>
                             </a-col>
@@ -28,7 +30,10 @@
                                     <label name="district">{{ t('branch.selectDistrict') }}</label>
                                     <a-select v-model:value="selectedDistrict" show-clear class="w-full"
                                         :options="district" :field-names="{ label: 'name', value: 'id' }"
-                                        @change="handleChangeDistrict" clear-icon="pi pi-times-circle"
+                                        @change="handleChangeDistrict"
+                                        show-search :filter-option="filterSelectOption"
+                                        :list-height="480" :virtual="false"
+                                        clear-icon="pi pi-times-circle"
                                         :placeholder="t('branch.selectDistrict')" :disabled="!selectedProvince" />
                                 </div>
                             </a-col>
@@ -51,7 +56,7 @@
 
                         <div class="flex flex-col lg:flex-row gap-4">
                             <!-- list branches -->
-                            <div class="w-full lg:w-1/2 order-1 lg:order-1">
+                            <div class="w-full lg:w-5/12 order-1 lg:order-1">
                                 <div v-if="!isLoading" class="overflow-auto lg:max-h-[650px] max-h-[400px]">
                                     <ul class="p-0 text-base mt-0">
                                         <a-card v-for="(item, index) in allBranches" :key="index"
@@ -144,7 +149,7 @@
                                 </div>
                             </div>
                             <!-- Map Section -->
-                            <div class="w-full lg:w-1/2 order-2 lg:order-2">
+                            <div class="w-full lg:w-7/12 order-2 lg:order-2">
                                 <div class="h-96 lg:h-[650px] border-2 border-gray-300 rounded-lg overflow-hidden">
                                     <div id="map" class="w-full h-full"></div>
                                 </div>
@@ -260,6 +265,12 @@ function storeBranchesInIndexedDB(data) {
             })
         }
     })
+}
+
+function filterSelectOption(input, option) {
+    if (!input) return true
+    const label = (option?.name ?? option?.label ?? '').toString().toLowerCase()
+    return label.includes(input.toLowerCase())
 }
 
 function handleChangeProvince(province) {

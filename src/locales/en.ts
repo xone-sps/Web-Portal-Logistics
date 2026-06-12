@@ -35,6 +35,7 @@ export default {
     signIn: "Sign in",
     getStarted: "Get started",
     hotline: "Hotline",
+    dashboard: "Dashboard",
   },
   auth: {
     login: "Login",

@@ -35,6 +35,7 @@ export default {
     signIn: "登录",
     getStarted: "立即开始",
     hotline: "热线",
+    dashboard: "控制台",
   },
   auth: {
     login: "登录",

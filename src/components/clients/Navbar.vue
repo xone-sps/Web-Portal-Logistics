@@ -36,19 +36,28 @@
           ]">{{ t('nav.about') }}</router-link>
         </div>
         <div class="flex items-center space-x-2 py-2 px-2 lg:px-4">
-          <LanguageSwitcher variant="dark" />
-          <!-- Show Logout if logged in -->
-          <a v-if="userStore.isAuthenticated" class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap cursor-pointer flex items-center gap-1" @click="Logout">
-            <LogoutOutlined />
-            {{ t('auth.logout') }}
-          </a>
-          <!-- Show Login if not logged in -->
+          <!-- Authenticated: Dashboard CTA + Logout -->
+          <template v-if="userStore.isAuthenticated">
+            <router-link
+              to="/dashboard"
+              class="dashboard-cta text-xs lg:text-base font-semibold px-3 lg:px-4 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1.5 shadow-sm transition-colors"
+            >
+              <DashboardOutlined />
+              {{ t('nav.dashboard') }}
+            </router-link>
+            <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap cursor-pointer flex items-center gap-1" @click="Logout">
+              <LogoutOutlined />
+              {{ t('auth.logout') }}
+            </a>
+          </template>
+          <!-- Guest: Login -->
           <template v-else>
             <a class="!text-white text-xs lg:text-base px-2 py-1 rounded hover:bg-[#c2000f] whitespace-nowrap" href="/login">{{ t('auth.login') }}</a>
             <!-- Register temporarily disabled until backend API is ready -->
             <!-- |
             <a class="!text-white text-xs lg:text-base px-2 py-1 rounded-full whitespace-nowrap" href="/register">{{ t('auth.register') }}</a> -->
           </template>
+          <LanguageSwitcher variant="dark" />
         </div>
       </div>
     </div>
@@ -105,6 +114,16 @@
 
         <!-- Menu items list -->
         <nav class="mm-list">
+          <router-link
+            v-if="userStore.isAuthenticated"
+            to="/dashboard"
+            class="mm-item mm-item--cta"
+            :class="{ 'mm-item--active': route.path === '/dashboard' }"
+            @click="closeMobileMenu"
+          >
+            <DashboardOutlined class="mm-item-icon" />
+            <span class="mm-item-label">{{ t('nav.dashboard') }}</span>
+          </router-link>
           <router-link
             v-for="item in menuItems"
             :key="item.path"
@@ -201,6 +220,7 @@ import {
   InfoCircleOutlined,
   PhoneOutlined,
   MailOutlined,
+  DashboardOutlined,
 } from "@ant-design/icons-vue";
 import router from "@/router";
 import { useUserStore } from "@/stores/useUserStore";
@@ -356,6 +376,15 @@ const onGetStartedClick = () => {
   color: #E00C16;
   font-weight: 600;
 }
+.mm-item--cta {
+  background: #fff5f5;
+  border-left-color: #E00C16;
+  color: #E00C16;
+  font-weight: 600;
+}
+.mm-item--cta:hover {
+  background: #fbeaec;
+}
 
 .mm-item-icon {
   font-size: 18px;
@@ -474,6 +503,23 @@ const onGetStartedClick = () => {
 }
 .mm-contact-link:hover {
   color: #E00C16;
+}
+
+/* ===== Dashboard CTA pill (desktop) ===== */
+.dashboard-cta {
+  background-color: #ffffff !important;
+  color: #E00C16 !important;
+  display: inline-flex;
+  align-items: center;
+}
+.dashboard-cta:hover,
+.dashboard-cta:focus {
+  background-color: #fbeaec !important;
+  color: #c2000f !important;
+}
+.dashboard-cta :deep(.anticon),
+.dashboard-cta .anticon {
+  color: #E00C16 !important;
 }
 
 /* ===== Original navbar styles ===== */
