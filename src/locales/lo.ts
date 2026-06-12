@@ -35,6 +35,7 @@ export default {
     signIn: 'ເຂົ້າສູ່ລະບົບ',
     getStarted: 'ເລີ່ມຕົ້ນ',
     hotline: 'ສາຍດ່ວນ',
+    dashboard: 'ໜ້າຄວບຄຸມ',
   },
   auth: {
     login: 'ເຂົ້າສູ່ລະບົບ',
