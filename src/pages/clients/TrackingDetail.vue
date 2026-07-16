@@ -55,6 +55,7 @@ interface ShipmentInfo {
   total_freight: number | null;
   status: string;
   shipment_pay_type?: string;
+  paid_type?: string;
 }
 
 const route = useRoute();
@@ -121,6 +122,37 @@ const displayBillNumber = computed((): string => {
     return billNumber.slice(0, -4) + "****";
   }
   return "****";
+});
+
+// Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
+const payType = computed((): string => {
+  return shipmentInfo.value.paid_type || shipmentInfo.value.shipment_pay_type || "";
+});
+
+// When the freight is paid at origin (e.g. origin_freight_fees, origin_freight_fees_cod),
+// the receiver does not pay freight, so it is shown as "ຄ່າຂົນສົ່ງຕົ້ນທາງ" and excluded
+// from the amount to pay.
+const isOriginFreight = computed((): boolean => {
+  return payType.value.startsWith("origin_freight");
+});
+
+// When the freight is paid at destination, show "ຄ່າຂົນສົ່ງປາຍທາງ" in the freight row.
+const isDestinationFreight = computed((): boolean => {
+  return payType.value.startsWith("destination_freight");
+});
+
+// Freight row label: reflects where the freight is paid (origin vs destination).
+const freightLabel = computed((): string => {
+  if (isOriginFreight.value) return "ຄ່າຂົນສົ່ງຕົ້ນທາງ";
+  if (isDestinationFreight.value) return "ຄ່າຂົນສົ່ງປາຍທາງ";
+  return "ຄ່າຂົນສົ່ງ";
+});
+
+// Amount the receiver must pay: COD always, plus freight only when paid at destination.
+const amountToPay = computed((): number => {
+  const price = shipmentInfo.value.total_price != null ? shipmentInfo.value.total_price : 0;
+  const freight = shipmentInfo.value.total_freight != null ? shipmentInfo.value.total_freight : 0;
+  return isOriginFreight.value ? price : freight + price;
 });
 
 // Load tracking data using the composable
@@ -408,7 +440,7 @@ const latestIndex = computed((): number => {
                 LAK</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-500">ຄ່າຂົນສົ່ງ</span>
+              <span class="text-gray-500">{{ freightLabel }}</span>
               <span class="font-semibold">
                 {{
                 shipmentInfo.total_freight != null
@@ -420,16 +452,7 @@ const latestIndex = computed((): number => {
             <div class="flex justify-between font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center">
               <span class="text-gray-500">ຍອດທີ່ຕ້ອງຈ່າຍ</span>
               <span class="font-semibold text-red-500">
-                {{
-                (
-                (shipmentInfo.total_freight != null
-                ? shipmentInfo.total_freight
-                : 0) +
-                (shipmentInfo.total_price != null
-                ? shipmentInfo.total_price
-                : 0)
-                ).toLocaleString() || "-"
-                }}
+                {{ amountToPay.toLocaleString() }}
                 LAK
               </span>
             </div>

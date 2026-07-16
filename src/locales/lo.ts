@@ -303,6 +303,8 @@ export default {
     dataIncomplete: 'ຂໍ້ມູນບໍ່ຄົບຖ້ວນ',
     trackingNotFound: 'ບໍ່ພົບເລກພັດສະດຸ',
     columnFreight: 'ຄ່າຂົນສົ່ງ',
+    freightOrigin: 'ຄ່າຂົນສົ່ງຕົ້ນທາງ',
+    freightDestination: 'ຄ່າຂົນສົ່ງປາຍທາງ',
     columnSourceBranch: 'ສາຂາຕົ້ນທາງ',
     columnVendorTracking: 'ເລກບິນຈາກລະບົບລູກຄ້າ',
     columnReceiver: 'ຜູ້ຮັບ',

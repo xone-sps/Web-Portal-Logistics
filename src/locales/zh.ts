@@ -302,6 +302,8 @@ export default {
     dataIncomplete: "信息不完整",
     trackingNotFound: "未找到运单号",
     columnFreight: "运费",
+    freightOrigin: "起始运费",
+    freightDestination: "目的地运费",
     columnSourceBranch: "起始分行",
     columnVendorTracking: "原单号",
     columnReceiver: "收件人",

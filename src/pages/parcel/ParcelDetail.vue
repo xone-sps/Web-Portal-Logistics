@@ -44,6 +44,35 @@ watchEffect(async () => {
     await inboundStore.fetchTrackingParcel(trackingId);
   }
 });
+// Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
+const payType = computed((): string => {
+  const info = inboundStore.shipmentInfo as any;
+  return info.paid_type || info.shipment_pay_type || "";
+});
+
+// Freight paid at origin: receiver does not pay freight, so it is excluded from the total.
+const isOriginFreight = computed((): boolean => {
+  return payType.value.startsWith("origin_freight");
+});
+const isDestinationFreight = computed((): boolean => {
+  return payType.value.startsWith("destination_freight");
+});
+
+// Freight row label reflects where the freight is paid.
+const freightLabel = computed((): string => {
+  if (isOriginFreight.value) return t("parcel.freightOrigin");
+  if (isDestinationFreight.value) return t("parcel.freightDestination");
+  return t("parcel.columnFreight");
+});
+
+// Amount the receiver must pay: COD always, plus freight only when paid at destination.
+const amountToPay = computed((): number => {
+  const info = inboundStore.shipmentInfo as any;
+  const price = info.total_price != null ? info.total_price : 0;
+  const freight = info.total_freight != null ? info.total_freight : 0;
+  return isOriginFreight.value ? price : freight + price;
+});
+
 // ✅ Reverse order of tracking event (latest at the bottom)
 const reversedTrackingEvent = computed(() => {
   return inboundStore.trackingEvent.slice().reverse();
@@ -246,7 +275,7 @@ const openTrackingDrawer = () => {
                 >
               </div>
               <div class="flex justify-between">
-                <span class="text-gray-500">{{ t('parcel.columnFreight') }}</span>
+                <span class="text-gray-500">{{ freightLabel }}</span>
                 <span class="font-semibold">
                   {{
                     inboundStore.shipmentInfo.total_freight != null
@@ -260,16 +289,7 @@ const openTrackingDrawer = () => {
               <div class="flex justify-between">
                 <span class="text-gray-500">{{ t('parcel.amountToPay') }}</span>
                 <span class="font-semibold text-red-500">
-                  {{
-                    (
-                      (inboundStore.shipmentInfo.total_freight != null
-                        ? inboundStore.shipmentInfo.total_freight
-                        : 0) +
-                      (inboundStore.shipmentInfo.total_price != null
-                        ? inboundStore.shipmentInfo.total_price
-                        : 0)
-                    ).toLocaleString() || "-"
-                  }}
+                  {{ amountToPay.toLocaleString() }}
                   LAK
                 </span>
               </div>
