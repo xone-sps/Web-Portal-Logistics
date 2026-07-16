@@ -205,6 +205,11 @@
     :title="t('selfDelivery.billPrePrepared')"
     :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents"
+    :show-nav="true"
+    :has-prev="hasPrev"
+    :has-next="hasNext"
+    @prev="goPrevTracking"
+    @next="goNextTracking"
   />
   </div>
 </template>
@@ -241,7 +246,7 @@ import { useTracking } from "@/composables/useTracking";
 import { makeMyParcelColumns } from "@/utils/tableColumns";
 
 const { t } = useI18n();
-const { openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
+const { openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
 // Initialize store actions
@@ -354,14 +359,8 @@ const Edit = async (shipmentNumber: string): Promise<void> => {
 const openTrackingEvent = async (trackingNumber: string) => {
   try {
     if (trackingNumber) {
-      // Use the composable's fetchTracking method
-      const result = await fetchTracking(trackingNumber);
-      console.log("MyParcel - fetchTracking result:", result);
-      console.log("MyParcel - trackingEvents after fetch:", trackingEvents.value);
-      console.log("MyParcel - shipmentInfo after fetch:", shipmentInfo.value);
-      // The composable automatically updates shipmentInfo and trackingEvents
-      // Open the modal manually
-      openTracking.value = true;
+      // Open the drawer and remember the list for prev/next navigation
+      await openTrackingWithNav(trackingNumber, outboundStore.outboundList);
     } else {
       notification.warning({
         message: t('parcel.dataIncomplete'),

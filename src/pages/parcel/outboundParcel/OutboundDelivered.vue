@@ -120,6 +120,11 @@
     :title="t('cod.parcelDetail')"
     :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents"
+    :show-nav="true"
+    :has-prev="hasPrev"
+    :has-next="hasNext"
+    @prev="goPrevTracking"
+    @next="goNextTracking"
   />
 </template>
 
@@ -148,7 +153,7 @@ const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const router = useRouter();
 const outboundStore = useOutboundParcelStore();
-const {openTracking, shipmentInfo, trackingEvents, fetchTracking } = useTracking();
+const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
 
 const columns = computed(() => makeOutboundStatusColumns(t));
 const parcelType = ref("all");
@@ -256,11 +261,8 @@ const isValidPhoneNumber = (phone: string) => {
 const openTrackingEvent = async (trackingNumber: string) => {
   try {
     if (trackingNumber) {
-      // Use the composable's fetchTracking method
-      await fetchTracking(trackingNumber);
-      // The composable automatically updates shipmentInfo and trackingEvents
-      // Open the modal manually
-      openTracking.value = true;
+      // Open the drawer and remember the list for prev/next navigation
+      await openTrackingWithNav(trackingNumber, outboundStore.outboundList);
     } else {
       notification.warning({
         message: t('parcel.dataIncomplete'),
