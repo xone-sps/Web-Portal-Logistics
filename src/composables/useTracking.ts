@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { api } from '@/plugins/axios'
 import { notification } from 'ant-design-vue'
 import { useUserStore } from '@/stores/useUserStore'
@@ -423,6 +423,47 @@ export function useTracking() {
     openTracking.value = true
   }
 
+  // --- Prev/Next navigation across the list of parcels shown in a table ---
+  const navList = ref<any[]>([])
+  const currentTrackingNumber = ref<string>("")
+
+  const currentNavIndex = computed(() =>
+    navList.value.findIndex(
+      (r: any) => (r?.shipment_number || r?.bill_number) === currentTrackingNumber.value
+    )
+  )
+  const hasPrev = computed(() => currentNavIndex.value > 0)
+  const hasNext = computed(
+    () => currentNavIndex.value >= 0 && currentNavIndex.value < navList.value.length - 1
+  )
+
+  // Open the drawer for a tracking number and remember the list for prev/next nav.
+  async function openTrackingWithNav(trackingNumber: string, list: any[] = []) {
+    if (!trackingNumber) return
+    navList.value = Array.isArray(list) ? list : []
+    currentTrackingNumber.value = trackingNumber
+    await fetchTracking(trackingNumber)
+    openTracking.value = true
+  }
+
+  async function goPrevTracking() {
+    if (!hasPrev.value) return
+    const item = navList.value[currentNavIndex.value - 1]
+    const num = item?.shipment_number || item?.bill_number
+    if (!num) return
+    currentTrackingNumber.value = num
+    await fetchTracking(num)
+  }
+
+  async function goNextTracking() {
+    if (!hasNext.value) return
+    const item = navList.value[currentNavIndex.value + 1]
+    const num = item?.shipment_number || item?.bill_number
+    if (!num) return
+    currentTrackingNumber.value = num
+    await fetchTracking(num)
+  }
+
   return {
     // State
     loading,
@@ -431,6 +472,13 @@ export function useTracking() {
     parcelList,
     error,
     openTracking,
+
+    // Prev/next navigation
+    hasPrev,
+    hasNext,
+    openTrackingWithNav,
+    goPrevTracking,
+    goNextTracking,
 
     // Methods
     fetchTracking,

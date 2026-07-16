@@ -12,7 +12,27 @@
           <a-avatar size="small" class="!bg-orange-600 text-white font-bold">P</a-avatar>
           <h3 class="text-lg font-semibold">{{ title || "ບິນສ້າງຂໍ້ມູນລ່ວງໜ້າ" }}</h3>
         </div>
-        <CloseOutlined class="cursor-pointer" @click="handleCancel" />
+        <div class="flex items-center gap-2">
+          <a-button
+            v-if="showNav"
+            size="small"
+            :disabled="!hasPrev"
+            @click="$emit('prev')"
+          >
+            <template #icon><LeftOutlined /></template>
+            ກ່ອນໜ້າ
+          </a-button>
+          <a-button
+            v-if="showNav"
+            size="small"
+            :disabled="!hasNext"
+            @click="$emit('next')"
+          >
+            ຖັດໄປ
+            <template #icon><RightOutlined /></template>
+          </a-button>
+          <CloseOutlined class="cursor-pointer" @click="handleCancel" />
+        </div>
       </div>
     </template>
 
@@ -165,6 +185,8 @@
 import {
   CloseOutlined,
   CopyOutlined,
+  LeftOutlined,
+  RightOutlined,
 } from "@ant-design/icons-vue";
 import { ref, watch, nextTick, computed } from "vue";
 import { message } from "ant-design-vue";
@@ -188,9 +210,22 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // Show the prev/next bill navigation buttons in the header.
+  showNav: {
+    type: Boolean,
+    default: false,
+  },
+  hasPrev: {
+    type: Boolean,
+    default: false,
+  },
+  hasNext: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "prev", "next"]);
 
 const barcodeRef = ref<SVGElement | null>(null);
 const billRef = ref<HTMLElement | null>(null);

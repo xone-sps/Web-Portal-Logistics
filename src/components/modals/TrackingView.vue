@@ -16,7 +16,27 @@
             {{ title || "ລາຍລະອຽດພັດສະດຸ" }}
           </h3>
         </div>
-        <CloseOutlined class="cursor-pointer" @click="handleCancel" />
+        <div class="flex items-center gap-2">
+          <a-button
+            v-if="showNav"
+            size="small"
+            :disabled="!hasPrev"
+            @click="$emit('prev')"
+          >
+            <template #icon><LeftOutlined /></template>
+            ກ່ອນໜ້າ
+          </a-button>
+          <a-button
+            v-if="showNav"
+            size="small"
+            :disabled="!hasNext"
+            @click="$emit('next')"
+          >
+            ຖັດໄປ
+            <template #icon><RightOutlined /></template>
+          </a-button>
+          <CloseOutlined class="cursor-pointer" @click="handleCancel" />
+        </div>
       </div>
     </template>
 
@@ -235,6 +255,8 @@ import {
   ArrowRightOutlined,
   LinkOutlined,
   WhatsAppOutlined,
+  LeftOutlined,
+  RightOutlined,
 } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { computed, ref, watch, nextTick } from "vue";
@@ -261,9 +283,22 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // Show the prev/next bill navigation buttons in the header.
+  showNav: {
+    type: Boolean,
+    default: false,
+  },
+  hasPrev: {
+    type: Boolean,
+    default: false,
+  },
+  hasNext: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(["update:modelValue", "confirm"]);
+const emit = defineEmits(["update:modelValue", "confirm", "prev", "next"]);
 
 // Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
 const payType = computed((): string => {
