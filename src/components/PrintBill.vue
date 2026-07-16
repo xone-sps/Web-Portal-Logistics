@@ -22,6 +22,25 @@ const watermarkText = (item: ShipmentItem) => {
   return `${code} · ${from} → ${to} · ${date} · ${product} · ${size} · ${price} ₭`;
 };
 
+/** Pay type — the response may use either "paid_type" or "shipment_pay_type". */
+const payType = (item: ShipmentItem): string => item?.paid_type || item?.shipment_pay_type || "";
+const isOriginFreight = (item: ShipmentItem): boolean => payType(item).startsWith("origin_freight");
+const isDestinationFreight = (item: ShipmentItem): boolean => payType(item).startsWith("destination_freight");
+
+/** Freight row label reflects where the freight is paid. */
+const freightLabel = (item: ShipmentItem): string => {
+  if (isOriginFreight(item)) return "ຄ່າຂົນສົ່ງຕົ້ນທາງ";
+  if (isDestinationFreight(item)) return "ຄ່າຂົນສົ່ງປາຍທາງ";
+  return "ຄ່າຂົນສົ່ງ";
+};
+
+/** Amount the receiver must pay: COD always, plus freight only when paid at destination. */
+const amountToPay = (item: ShipmentItem): number => {
+  const price = item?.total_price ?? 0;
+  const freight = item?.total_freight ?? 0;
+  return isOriginFreight(item) ? price : freight + price;
+};
+
 
 
 /** ---- Watermark grid (duplicates text across full background) ---- */
@@ -170,16 +189,14 @@ defineExpose({
                 <span class="">₭ {{ (item.total_price ?? 0).toLocaleString() }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm">ຄ່າຂົນສົ່ງ</span>
+                <span class="text-sm">{{ freightLabel(item) }}</span>
                 <span class="text-sm">₭ {{ (item.total_freight ?? 0).toLocaleString() }}</span>
               </div>
 
               <div class="total-row bg-gray flex justify-between items-center">
                 <span class="text-sm font-semibold pb-2">ລວມທັງໝົດ</span>
                 <span class="text-sm font-semibold pb-2">
-                  ₭ {{
-                    ((item.total_freight ?? 0) + (item.total_price ?? 0)).toLocaleString() || "-"
-                  }}
+                  ₭ {{ amountToPay(item).toLocaleString() }}
                 </span>
               </div>
             </div>

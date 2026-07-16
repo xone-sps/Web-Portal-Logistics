@@ -138,7 +138,7 @@
                     <span class="text-sm">₭ {{ parcelData.total_price != null ? parcelData.total_price.toLocaleString() : "-" }}</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-sm text-gray-600">ຄ່າຂົນສົ່ງ</span>
+                    <span class="text-sm text-gray-600">{{ freightLabel }}</span>
                     <span class="text-sm">₭ {{ parcelData.total_freight != null ? parcelData.total_freight.toLocaleString() : "-" }}</span>
                   </div>
 
@@ -146,7 +146,7 @@
                   <div class="total-row bg-gray-100 flex justify-between items-center rounded mt-2">
                     <span class="text-sm font-semibold">ລວມທັງໝົດ</span>
                     <span class="text-sm font-semibold text-red-500">
-                      ₭ {{ ((parcelData.total_freight || 0) + (parcelData.total_price || 0)).toLocaleString() || "-" }}
+                      ₭ {{ amountToPay.toLocaleString() }}
                     </span>
                   </div>
                 </div>
@@ -264,6 +264,35 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["update:modelValue", "confirm"]);
+
+// Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
+const payType = computed((): string => {
+  const d = props.parcelData as any;
+  return d?.paid_type || d?.shipment_pay_type || "";
+});
+
+// Freight paid at origin: receiver does not pay freight, so it is excluded from the total.
+const isOriginFreight = computed((): boolean => {
+  return payType.value.startsWith("origin_freight");
+});
+const isDestinationFreight = computed((): boolean => {
+  return payType.value.startsWith("destination_freight");
+});
+
+// Freight row label reflects where the freight is paid.
+const freightLabel = computed((): string => {
+  if (isOriginFreight.value) return "ຄ່າຂົນສົ່ງຕົ້ນທາງ";
+  if (isDestinationFreight.value) return "ຄ່າຂົນສົ່ງປາຍທາງ";
+  return "ຄ່າຂົນສົ່ງ";
+});
+
+// Amount the receiver must pay: COD always, plus freight only when paid at destination.
+const amountToPay = computed((): number => {
+  const d = props.parcelData as any;
+  const price = d?.total_price != null ? d.total_price : 0;
+  const freight = d?.total_freight != null ? d.total_freight : 0;
+  return isOriginFreight.value ? price : freight + price;
+});
 
 const barcodeRef = ref<SVGElement | null>(null);
 

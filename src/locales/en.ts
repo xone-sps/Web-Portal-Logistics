@@ -302,6 +302,8 @@ Note: Accessing and using the HAL Portal website means you have read, understood
     dataIncomplete: "Incomplete data",
     trackingNotFound: "Tracking number not found",
     columnFreight: "Freight",
+    freightOrigin: "Origin freight",
+    freightDestination: "Destination freight",
     columnSourceBranch: "Origin branch",
     columnVendorTracking: "Vendor tracking #",
     columnReceiver: "Receiver",
