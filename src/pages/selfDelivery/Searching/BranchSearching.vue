@@ -1,22 +1,25 @@
 <template>
   <div class="branch-search !w-full">
     <h2 class="text-base font-semibold">{{ t('searchBranch.titleBranch') }}</h2>
-    <div class="w-full flex justify-content-center">
-      <div class="w-full">
+    <div class="w-full flex justify-content-center flex-1 min-h-0">
+      <div class="w-full flex flex-col flex-1 min-h-0">
         <a-row :gutter="16" class="text-base">
           <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
             <div class="field">
               <label name="province">{{ t('branch.selectProvince') }}</label>
               <a-select
-                  class="w-full"
+                  class="w-full branch-select"
                   v-model:value="selectedProvince"
                   :options="provinces"
                   :field-names="{ label: 'name', value: 'id' }"
                   @change="handleChangeProvince"
-                  show-clear
-                  clear-icon="pi pi-times-circle"
+                  allow-clear
                   :placeholder="t('branch.selectProvince')"
-              />
+              >
+                <template #clearIcon>
+                  <CloseCircleFilled class="branch-clear-icon" />
+                </template>
+              </a-select>
             </div>
           </a-col>
           <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
@@ -24,15 +27,18 @@
               <label name="district">{{ t('branch.selectDistrict') }}</label>
               <a-select
                   v-model:value="selectedDistrict"
-                  show-clear
-                  class="w-full"
+                  allow-clear
+                  class="w-full branch-select"
                   :options="district"
                   :field-names="{ label: 'name', value: 'id' }"
                   @change="handleChangeDistrict"
-                  clear-icon="pi pi-times-circle"
                   :placeholder="t('branch.selectDistrict')"
                   :disabled="!selectedProvince"
-              />
+              >
+                <template #clearIcon>
+                  <CloseCircleFilled class="branch-clear-icon" />
+                </template>
+              </a-select>
             </div>
           </a-col>
           <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
@@ -50,7 +56,7 @@
         <div class="flex items-center mt-2 text-base border-b-1 border-gray-300 pb-2">
           {{ t('branch.branchStatus') }} <a-checkbox v-model:checked="branchStatus" class="!ml-2"><span :class="branchStatus ? 'bg-green-600' : 'bg-red-600'" class="text-white px-2 rounded">{{ branchStatus ? t('branch.open') : t('branch.closed') }}</span></a-checkbox>
         </div>
-        <div v-if="!isLoading" class="overflow-auto" style="width:100%;height: 600px;">
+        <div v-if="!isLoading" class="overflow-auto flex-1 min-h-0" style="width:100%;">
           <ul class="p-0 text-base mt-0">
             <li
                 v-for="(item, index) in allBranches"
@@ -101,6 +107,7 @@ import { api } from '@/plugins/axios';
 import {message} from "ant-design-vue";
 import {
   CopyOutlined,
+  CloseCircleFilled,
 } from "@ant-design/icons-vue";
 import SkeletonSearchBranch from '@/components/SkeletonSearchBranch.vue';
 
@@ -273,11 +280,48 @@ onMounted(async () => {
 
 
 <style scoped>
+/* Creative clear (✕) button for the province / district selects */
+.branch-clear-icon {
+  display: block;
+  line-height: 1;
+  color: #ef4444;
+  font-size: 17px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.18s ease, color 0.18s ease, filter 0.18s ease;
+  filter: drop-shadow(0 1px 2px rgba(220, 38, 38, 0.25));
+}
+
+.branch-clear-icon:hover {
+  color: #b91c1c;
+  transform: scale(1.25) rotate(90deg);
+  filter: drop-shadow(0 2px 4px rgba(220, 38, 38, 0.45));
+}
+
+/* Keep the clear icon fully opaque, easy to hit, and vertically centered */
+.branch-select :deep(.ant-select-clear) {
+  opacity: 1;
+  inset-inline-end: 12px;
+  top: 50%;
+  margin-top: 0;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
 .branch-search {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
+  /* Fill the screen height (minus app header/padding) so the branch list can
+     grow to the bottom of the viewport instead of a small fixed box. */
+  height: calc(100vh - 150px);
+  min-height: 480px;
 }
 
 .mt-2 {

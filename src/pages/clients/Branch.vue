@@ -18,23 +18,30 @@
                             <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
                                 <div class="field pb-1">
                                     <label name="province">{{ t('branch.selectProvince') }}</label>
-                                    <a-select class="w-full" v-model:value="selectedProvince" :options="provinces"
+                                    <a-select class="w-full branch-select" v-model:value="selectedProvince" :options="provinces"
                                         :field-names="{ label: 'name', value: 'id' }" @change="handleChangeProvince"
                                         show-search :filter-option="filterSelectOption"
                                         :list-height="480" :virtual="false"
-                                        show-clear clear-icon="pi pi-times-circle" :placeholder="t('branch.selectProvince')" />
+                                        allow-clear :placeholder="t('branch.selectProvince')">
+                                        <template #clearIcon>
+                                            <CloseCircleFilled class="branch-clear-icon" />
+                                        </template>
+                                    </a-select>
                                 </div>
                             </a-col>
                             <a-col :xs="24" :sm="24" :md="12" :lg="8" class="!px-1">
                                 <div class="field pb-1">
                                     <label name="district">{{ t('branch.selectDistrict') }}</label>
-                                    <a-select v-model:value="selectedDistrict" show-clear class="w-full"
+                                    <a-select v-model:value="selectedDistrict" allow-clear class="w-full branch-select"
                                         :options="district" :field-names="{ label: 'name', value: 'id' }"
                                         @change="handleChangeDistrict"
                                         show-search :filter-option="filterSelectOption"
                                         :list-height="480" :virtual="false"
-                                        clear-icon="pi pi-times-circle"
-                                        :placeholder="t('branch.selectDistrict')" :disabled="!selectedProvince" />
+                                        :placeholder="t('branch.selectDistrict')" :disabled="!selectedProvince">
+                                        <template #clearIcon>
+                                            <CloseCircleFilled class="branch-clear-icon" />
+                                        </template>
+                                    </a-select>
                                 </div>
                             </a-col>
                             <a-col :xs="24" :sm="24" :md="24" :lg="8" class="!px-1">
@@ -184,6 +191,7 @@ import {
     FacebookOutlined,
     CopyOutlined,
     ShareAltOutlined,
+    CloseCircleFilled,
 } from "@ant-design/icons-vue";
 
 const { t } = useI18n();
@@ -792,6 +800,39 @@ onMounted(async () => {
 
 
 <style scoped>
+/* Creative clear (✕) button for the province / district selects */
+.branch-clear-icon {
+    display: block;
+    line-height: 1;
+    color: #ef4444;
+    font-size: 17px;
+    border-radius: 999px;
+    background: #fff;
+    transition: transform 0.18s ease, color 0.18s ease, filter 0.18s ease;
+    filter: drop-shadow(0 1px 2px rgba(220, 38, 38, 0.25));
+}
+
+.branch-clear-icon:hover {
+    color: #b91c1c;
+    transform: scale(1.25) rotate(90deg);
+    filter: drop-shadow(0 2px 4px rgba(220, 38, 38, 0.45));
+}
+
+/* Keep the clear icon fully opaque, easy to hit, and vertically centered */
+.branch-select :deep(.ant-select-clear) {
+    opacity: 1;
+    inset-inline-end: 12px;
+    top: 50%;
+    margin-top: 0;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
 .branch-search {
     display: flex;
     flex-direction: column;
