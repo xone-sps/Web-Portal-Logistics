@@ -12,6 +12,7 @@ import Branch from "@/pages/clients/Branch.vue";
 import NewsIndex from "@/pages/clients/news/index.vue";
 import News from "@/pages/clients/news/news.vue";
 import Promotion from "@/pages/clients/news/promotion.vue";
+import PrivacyPolicy from "@/pages/clients/PrivacyPolicy.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
@@ -120,5 +121,11 @@ export const clientRoutes: RouteRecordRaw[] = [
 
 
         ],
+    },
+    {
+        path: "/privacy",
+        name: "privacy",
+        component: PrivacyPolicy,
+        meta: {title: "Privacy Policy — HAL Express", description: "Privacy Policy — HAL Express" },
     },
 ];
