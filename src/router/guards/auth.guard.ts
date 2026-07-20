@@ -19,7 +19,8 @@ const PUBLIC_ROUTES = [
   '/download-app',
   '/news',
   '/promotion',
-  '/parcel'
+  '/parcel',
+  '/privacy'
 ];
 
 /**
