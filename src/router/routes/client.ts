@@ -13,6 +13,7 @@ import NewsIndex from "@/pages/clients/news/index.vue";
 import News from "@/pages/clients/news/news.vue";
 import Promotion from "@/pages/clients/news/promotion.vue";
 import PrivacyPolicy from "@/pages/clients/PrivacyPolicy.vue";
+import UserCustomerDeleteAccountPage from "@/pages/user/customer/UserCustomerDeleteAccountPage.vue";
 
 export const clientRoutes: RouteRecordRaw[] = [
     {
@@ -127,5 +128,11 @@ export const clientRoutes: RouteRecordRaw[] = [
         name: "privacy",
         component: PrivacyPolicy,
         meta: {title: "Privacy Policy — HAL Express", description: "Privacy Policy — HAL Express" },
+    },
+    {
+        path: "/user/customer/delete-account",
+        name: "user-customer-delete-account",
+        component: UserCustomerDeleteAccountPage,
+        meta: {title: "Account Deletion Request — HAL Express", description: "Account Deletion Request — HAL Express" },
     },
 ];

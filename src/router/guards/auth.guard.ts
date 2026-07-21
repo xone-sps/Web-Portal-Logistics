@@ -20,7 +20,8 @@ const PUBLIC_ROUTES = [
   '/news',
   '/promotion',
   '/parcel',
-  '/privacy'
+  '/privacy',
+  '/user/customer/delete-account'
 ];
 
 /**
