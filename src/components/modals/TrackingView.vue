@@ -177,6 +177,20 @@
                   <p class="text-sm text-gray-600">ໝາຍເຫດ: {{ parcelData.remark }}</p>
                 </div>
 
+                <!-- Change destination action -->
+                <!-- TODO: re-enable once the change-destination API is ready
+                <div v-if="canEditDestination" class="py-2 mt-2">
+                  <a-button
+                    block
+                    class="!border-red-500 !text-red-500 hover:!bg-red-50"
+                    @click="$emit('edit-destination', parcelData)"
+                  >
+                    <EditOutlined class="!mr-1" />
+                    {{ t('changeDestination.action') }}
+                  </a-button>
+                </div>
+                -->
+
                 <!-- Action Buttons -->
                 <div class="flex justify-end py-2 mt-2">
                   <!-- <a
@@ -257,9 +271,13 @@ import {
   WhatsAppOutlined,
   LeftOutlined,
   RightOutlined,
+  EditOutlined,
 } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { computed, ref, watch, nextTick } from "vue";
+
+const { t } = useI18n();
 import { message } from "ant-design-vue";
 import logo from "@/assets/images/logo_hal.png";
 import JsBarcode from "jsbarcode";
@@ -296,9 +314,30 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Show the "Edit destination" action (only for eligible/arrived parcels).
+  allowEditDestination: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(["update:modelValue", "confirm", "prev", "next"]);
+const emit = defineEmits([
+  "update:modelValue",
+  "confirm",
+  "prev",
+  "next",
+  "edit-destination",
+]);
+
+// Eligible when explicitly allowed and no change request is already pending.
+// TODO: confirm the pending-status field name against the API spec.
+const canEditDestination = computed((): boolean => {
+  const d = props.parcelData as any;
+  const pending =
+    d?.change_destination_status === "pending_review" ||
+    d?.destination_change_pending === true;
+  return props.allowEditDestination && !!d && !pending;
+});
 
 // Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
 const payType = computed((): string => {

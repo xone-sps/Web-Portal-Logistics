@@ -476,6 +476,7 @@ export function useTracking() {
     // Prev/next navigation
     hasPrev,
     hasNext,
+    currentTrackingNumber,
     openTrackingWithNav,
     goPrevTracking,
     goNextTracking,

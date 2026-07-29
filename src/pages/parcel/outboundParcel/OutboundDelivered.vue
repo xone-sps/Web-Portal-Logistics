@@ -83,6 +83,12 @@
         :loading="outboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
         :scroll="{ x: 1500 }"
+        :row-class-name="rowClassName"
+        rowKey="id"
+        :row-selection="{
+          selectedRowKeys: state.selectedRowKeys,
+          onChange: onSelectChange,
+        }"
       >
         <template #bodyCell="{ column, record, index }">
           <!-- Index Column -->
@@ -129,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from "vue";
+import { computed, ref, reactive, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { EyeOutlined, SearchOutlined, WhatsAppOutlined, ClearOutlined } from "@ant-design/icons-vue";
 import type { Dayjs } from "dayjs";
@@ -143,7 +149,8 @@ import { useExportStore } from "@/stores/useExportStore";
 import { formatDate } from "@/utils/format";
 import { makeOutboundStatusColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
-import { notification } from "ant-design-vue";
+import { notification, message } from "ant-design-vue";
+import { downloadOutboundExcel } from "@/utils/exportOutbound";
 
 const { t } = useI18n();
 const exportStore = useExportStore();
@@ -153,11 +160,36 @@ const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
 const router = useRouter();
 const outboundStore = useOutboundParcelStore();
-const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
+const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking, currentTrackingNumber } = useTracking();
+
+// Highlight the row whose detail is currently open in the drawer (follows prev/next).
+const rowClassName = (record: any) =>
+  record.shipment_number && record.shipment_number === currentTrackingNumber.value
+    ? "active-tracking-row"
+    : "";
 
 const columns = computed(() => makeOutboundStatusColumns(t));
 const parcelType = ref("all");
+
+// Row selection for selected-rows export.
+type Key = string | number;
+const state = reactive<{ selectedRowKeys: Key[] }>({ selectedRowKeys: [] });
+const selectedRows = ref<any[]>([]);
+const onSelectChange = (selectedRowKeys: Key[]) => {
+  state.selectedRowKeys = selectedRowKeys;
+  selectedRows.value = outboundStore.outboundList.filter((row: any) =>
+    selectedRowKeys.includes(row.id)
+  );
+};
+const hasSelected = computed(() => state.selectedRowKeys.length > 0);
+
 const handleExport = async () => {
+  // If rows are selected, export only those (client-side); otherwise export all (server-side).
+  if (hasSelected.value) {
+    downloadOutboundExcel(selectedRows.value);
+    message.success("ດາວໂຫລດສຳເລັດ");
+    return;
+  }
   await exportStore.exportExcel({
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
@@ -296,5 +328,13 @@ onMounted(async () => {
   height: 3px !important; /* Thicker bottom border */
   background-color: #e00c16 !important; /* Custom red border */
   border-radius: 2px;
+}
+
+/* Highlight the row currently open in the tracking drawer */
+:deep(.active-tracking-row > td) {
+  background-color: #fff1f0 !important;
+}
+:deep(.active-tracking-row:hover > td) {
+  background-color: #ffe2e0 !important;
 }
 </style>

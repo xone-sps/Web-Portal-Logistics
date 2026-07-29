@@ -134,6 +134,7 @@
         :locale="{ emptyText: $emptyText() }"
         :scroll="{ x: 1500 }"
         rowKey="id"
+        :row-class-name="rowClassName"
         :row-selection="{
           selectedRowKeys: state.selectedRowKeys,
           onChange: onSelectChange,
@@ -246,7 +247,13 @@ import { useTracking } from "@/composables/useTracking";
 import { makeMyParcelColumns } from "@/utils/tableColumns";
 
 const { t } = useI18n();
-const { openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
+const { openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking, currentTrackingNumber } = useTracking();
+
+// Highlight the row whose detail is currently open in the drawer (follows prev/next).
+const rowClassName = (record: any) =>
+  record.shipment_number && record.shipment_number === currentTrackingNumber.value
+    ? "active-tracking-row"
+    : "";
 const outboundStore = useOutboundParcelStore();
 const manageOrderStore = useManageOrderStore();
 // Initialize store actions
@@ -341,6 +348,8 @@ const Edit = async (shipmentNumber: string): Promise<void> => {
         // Update the state and open drawer
         selectedParcel.value = shipmentNumber;
         openDrawer.value = true;
+        // Highlight the edited row in the list (same as the view action).
+        currentTrackingNumber.value = shipmentNumber;
       }
     } catch (fetchError) {
       throw fetchError;
@@ -658,5 +667,13 @@ onMounted(async () => {
   height: 3px !important; /* Thicker bottom border */
   background-color: #e00c16 !important; /* Custom red border */
   border-radius: 2px;
+}
+
+/* Highlight the row currently open in the tracking drawer */
+:deep(.active-tracking-row > td) {
+  background-color: #fff1f0 !important;
+}
+:deep(.active-tracking-row:hover > td) {
+  background-color: #ffe2e0 !important;
 }
 </style>

@@ -72,7 +72,7 @@
 
       </div>
       <a-table :columns="columns" :data-source="outboundStore.outboundList" :pagination="false"
-        :loading="outboundStore.loading" :locale="{ emptyText: $emptyText() }" rowKey="id" :scroll="{ x: 1500 }" :row-selection="{
+        :loading="outboundStore.loading" :locale="{ emptyText: $emptyText() }" rowKey="id" :scroll="{ x: 1500 }" :row-class-name="rowClassName" :row-selection="{
           selectedRowKeys: state.selectedRowKeys,
           onChange: onSelectChange,
         }">
@@ -136,8 +136,9 @@ import { debounce } from "lodash";
 import { formatDate } from "@/utils/format";
 import { makeOutboundProcessingColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
-import { notification } from "ant-design-vue";
+import { notification, message } from "ant-design-vue";
 import SaveBill from "@/components/PrintBill.vue";
+import { downloadOutboundExcel } from "@/utils/exportOutbound";
 
 const { t } = useI18n();
 const searchQuery = ref("");
@@ -148,7 +149,13 @@ const outboundStore = useOutboundParcelStore();
 const exportStore = useExportStore();
 const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
-const { openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
+const { openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking, currentTrackingNumber } = useTracking();
+
+// Highlight the row whose detail is currently open in the drawer (follows prev/next).
+const rowClassName = (record: any) =>
+  record.shipment_number && record.shipment_number === currentTrackingNumber.value
+    ? "active-tracking-row"
+    : "";
 
 type Key = string | number;
 const columns = computed(() => makeOutboundProcessingColumns(t));
@@ -275,6 +282,12 @@ const handleExportPDF = async () => {
 };
 
 const handleExport = async () => {
+  // If rows are selected, export only those (client-side); otherwise export all (server-side).
+  if (hasSelected.value) {
+    downloadOutboundExcel(selectedRows.value);
+    message.success("ດາວໂຫລດສຳເລັດ");
+    return;
+  }
   await exportStore.exportExcel({
     startDate: formatDate(startDate.value),
     endDate: formatDate(endDate.value),
@@ -378,5 +391,13 @@ onMounted(async () => {
   background-color: #e00c16 !important;
   /* Custom red border */
   border-radius: 2px;
+}
+
+/* Highlight the row currently open in the tracking drawer */
+:deep(.active-tracking-row > td) {
+  background-color: #fff1f0 !important;
+}
+:deep(.active-tracking-row:hover > td) {
+  background-color: #ffe2e0 !important;
 }
 </style>

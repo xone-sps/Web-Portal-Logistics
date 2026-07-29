@@ -84,6 +84,7 @@
         :loading="inboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
         :scroll="{ x: 1500 }"
+        :row-class-name="rowClassName"
       >
         <template #bodyCell="{ column, record, index }">
           <!-- Index Column -->
@@ -135,7 +136,13 @@ const exportStore = useExportStore();
 const searchQuery = ref("");
 const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
-const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
+const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking, currentTrackingNumber } = useTracking();
+
+// Highlight the row whose detail is currently open in the drawer (follows prev/next).
+const rowClassName = (record: any) =>
+  record.shipment_number && record.shipment_number === currentTrackingNumber.value
+    ? "active-tracking-row"
+    : "";
 
 const columns = computed(() => makeInboundProcessingColumns(t));
 const parcelType = ref("all");
@@ -270,5 +277,13 @@ onMounted(async () => {
   height: 3px !important; /* Thicker bottom border */
   background-color: #e00c16 !important; /* Custom red border */
   border-radius: 2px;
+}
+
+/* Highlight the row currently open in the tracking drawer */
+:deep(.active-tracking-row > td) {
+  background-color: #fff1f0 !important;
+}
+:deep(.active-tracking-row:hover > td) {
+  background-color: #ffe2e0 !important;
 }
 </style>
