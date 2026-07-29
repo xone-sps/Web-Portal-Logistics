@@ -3,6 +3,7 @@
  * status-bucket labels/colors used by the dashboard and drill-down lists.
  */
 
+import type { Dayjs } from 'dayjs';
 import type { ShipmentStatusBucket, CodBillStatus } from '@/types/report';
 
 export interface StatusBucketMeta {
@@ -28,6 +29,15 @@ export const codBillStatusMeta: Record<CodBillStatus, { labelKey: string; color:
   success: { labelKey: 'codReport.successfulCodBills', color: 'green' },
   pending: { labelKey: 'codReport.unsuccessfulCodBills', color: 'orange' },
 };
+
+/**
+ * Export requires both dates and a range of at most 1 month — the export
+ * endpoints return every row synchronously, so a wider range gets very slow.
+ */
+export function isExportRangeAllowed(start: Dayjs | null, end: Dayjs | null): boolean {
+  if (!start || !end) return false;
+  return end.diff(start, 'month', true) <= 1;
+}
 
 /** Tag color for a shipment's tracking_status_step */
 export function trackingStepColor(step: string | null): string {

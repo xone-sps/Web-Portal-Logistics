@@ -506,6 +506,7 @@ export default {
     dateRange: 'ຊ່ວງວັນທີ',
     noData: 'ບໍ່ມີຂໍ້ມູນ',
     previewNote: 'ຕົວຢ່າງສະແດງໜ້າລະ 50 ແຖວ — ໄຟລ໌ PDF ຈະມີຂໍ້ມູນຄົບທຸກແຖວ',
+    exportRangeLimit: 'ສາມາດ Export ໄດ້ສູງສຸດ 1 ເດືອນ ກະລຸນາເລືອກຊ່ວງວັນທີບໍ່ເກີນ 1 ເດືອນ',
     largeExportWarning: 'ຂໍ້ມູນມີ {count} ແຖວ ການດາວໂຫຼດ PDF ອາດໃຊ້ເວລາດົນ ກະລຸນາລໍຖ້າ',
   },
   route: {

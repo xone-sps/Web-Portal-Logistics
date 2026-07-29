@@ -505,6 +505,7 @@ export default {
     dateRange: "日期范围",
     noData: "暂无数据",
     previewNote: "预览每页显示 50 行 — PDF 文件将包含全部数据",
+    exportRangeLimit: "导出限制为 1 个月，请选择不超过 1 个月的日期范围",
     largeExportWarning: "导出数据共 {count} 行，PDF 下载可能需要较长时间，请耐心等待",
   },
   route: {

@@ -125,7 +125,8 @@ import { LeftOutlined, RightOutlined, FilePdfOutlined } from '@ant-design/icons-
 import Pagination from '@/components/Pagination.vue';
 import ExportPreviewModal from '@/pages/reportCod/ExportPreviewModal.vue';
 import { useCodReportStore } from '@/stores/report/codReportStore';
-import { codBillStatusMeta, trackingStepColor as stepColor } from '@/pages/reportCod/reportCodMeta';
+import { message } from 'ant-design-vue';
+import { codBillStatusMeta, trackingStepColor as stepColor, isExportRangeAllowed } from '@/pages/reportCod/reportCodMeta';
 import type { CodBillStatus } from '@/types/report';
 
 const { t } = useI18n();
@@ -175,6 +176,10 @@ const handlePageSizeChange = (size: number) => {
 };
 
 const openExportPreview = async () => {
+  if (!isExportRangeAllowed(store.startDate, store.endDate)) {
+    message.warning(t('codReport.exportRangeLimit'));
+    return;
+  }
   isExportModalOpen.value = true;
   await store.fetchCodBillsExportPreview(status.value);
 };

@@ -505,6 +505,7 @@ Note: Accessing and using the HAL Portal website means you have read, understood
     dateRange: "Date range",
     noData: "No data",
     previewNote: "Preview shows 50 rows per page — the PDF file will contain every row",
+    exportRangeLimit: "Export is limited to 1 month; please select a date range of at most 1 month",
     largeExportWarning: "This export has {count} rows; the PDF download may take a while, please wait",
   },
   route: {
