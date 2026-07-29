@@ -57,6 +57,13 @@
             </router-link>
           </a-menu-item>
 
+          <a-menu-item key="/report/cod">
+            <router-link to="/report/cod" class="flex items-center gap-2">
+              <BarChartOutlined class="text-xl text-gray-600"/>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.codReport') }}</span>
+            </router-link>
+          </a-menu-item>
+
           <a-menu-item key="/search/branch">
             <router-link to="/search/branch" class="flex items-center gap-2">
               <SearchOutlined class="text-xl text-gray-600"/>
@@ -147,7 +154,8 @@ import {
   UserOutlined,
   DownOutlined,
   SearchOutlined,
-  OrderedListOutlined
+  OrderedListOutlined,
+  BarChartOutlined
 } from "@ant-design/icons-vue";
 
 const { t } = useI18n();
@@ -176,6 +184,8 @@ watchEffect(() => {
   const path = route.path;
   if (path.startsWith("/cod")) {
     selectedKeys.value = ["/cod"];
+  } else if (path.startsWith("/report/cod")) {
+    selectedKeys.value = ["/report/cod"];
   } else if (path.startsWith("/self-service")) {
     selectedKeys.value = ["/self-service/my-parcel"];
   } else if (path.startsWith("/search")) {
