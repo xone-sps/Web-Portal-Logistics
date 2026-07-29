@@ -54,6 +54,11 @@ const ChangePasswordVue = () => import("@/pages/auth/ChangePassword.vue");
 // Report pages
 const ReportParcel = () => import("@/pages/reportParcel/ReportParcel.vue");
 
+// COD Report pages
+const CodReport = () => import("@/pages/reportCod/CodReport.vue");
+const CodBillList = () => import("@/pages/reportCod/CodBillList.vue");
+const ShipmentStatusList = () => import("@/pages/reportCod/ShipmentStatusList.vue");
+
 // NOTE: meta.title and meta.description are i18n keys (e.g. "route.dashboardTitle"),
 // not raw strings. Components that surface them call t(meta.title).
 export const userRoutes: RouteRecordRaw[] = [
@@ -416,6 +421,24 @@ export const userRoutes: RouteRecordRaw[] = [
         name: "search-parcel",
         component:  ReportParcel,
         meta: { requiresAuth: true, title: "route.reportParcelTitle", description: "" },
+      },
+      {
+        path: "cod",
+        name: "report-cod",
+        component: CodReport,
+        meta: { requiresAuth: true, title: "route.codReportTitle", description: "" },
+      },
+      {
+        path: "cod/bills/:status",
+        name: "report-cod-bills",
+        component: CodBillList,
+        meta: { requiresAuth: true, title: "route.codReportBillsTitle", description: "" },
+      },
+      {
+        path: "cod/shipments/:status",
+        name: "report-cod-shipments",
+        component: ShipmentStatusList,
+        meta: { requiresAuth: true, title: "route.codReportShipmentsTitle", description: "" },
       },
     ],
   },

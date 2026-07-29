@@ -6,3 +6,4 @@ export * from './auth.api';
 export * from './user.api';
 export * from './address.api';
 export * from './shipping.api';
+export * from './report.api';
