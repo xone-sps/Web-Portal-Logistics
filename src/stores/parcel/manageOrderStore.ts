@@ -35,6 +35,18 @@ export type UpdatePreOrderPayload = {
   parcels: Parcel[];
 };
 
+export type ChangeDestinationPayload = {
+  shipment_id: string;
+  shipment_number?: string;
+  receive_branch_id: number | string;
+  receiver_name?: string;
+  receiver_phone_number?: string;
+};
+
+// UI-first stub: when true, requestChangeDestination resolves locally without
+// calling the backend. Set to false once the API spec/endpoint is confirmed.
+const CHANGE_DESTINATION_USE_MOCK = true;
+
 export const useManageOrderStore = defineStore("manageOrderStore", {
   state: () => ({
     parcelCategories: [] as any[],
@@ -193,6 +205,34 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
         const response = await api.post(
           "/v1/auth/users/me/shipments/orders/update/pre-order",
           orderData
+        );
+        if (response.data) {
+          this.orderData = response.data;
+          return response.data;
+        }
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // Submit a customer request to change a parcel's destination branch.
+    // NOTE: endpoint/payload are placeholders until the API spec is provided.
+    // Flip CHANGE_DESTINATION_USE_MOCK to false once the backend is ready.
+    async requestChangeDestination(payload: ChangeDestinationPayload) {
+      this.loading = true;
+      try {
+        if (CHANGE_DESTINATION_USE_MOCK) {
+          // Simulate a successful submission so the UI flow can be exercised
+          // before the backend endpoint exists.
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          this.orderData = { ...payload, status: "pending_review" } as any;
+          return this.orderData;
+        }
+        const response = await api.post(
+          "/v1/auth/users/me/shipments/change-destination",
+          payload
         );
         if (response.data) {
           this.orderData = response.data;

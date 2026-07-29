@@ -85,6 +85,7 @@
         :loading="inboundStore.loading"
         :locale="{ emptyText: $emptyText() }"
         :scroll="{ x: 1500 }"
+        :row-class-name="rowClassName"
       >
         <template #bodyCell="{ column, record, index }">
           <!-- Index Column -->
@@ -109,8 +110,15 @@
     :show-nav="true"
     :has-prev="hasPrev"
     :has-next="hasNext"
+    :allow-edit-destination="true"
     @prev="goPrevTracking"
     @next="goNextTracking"
+    @edit-destination="openChangeDestination"
+  />
+  <ChangeDestinationBranchModal
+    v-model="openChangeDest"
+    :parcel="changeDestParcel"
+    @success="handleChangeDestSuccess"
   />
 </template>
 
@@ -129,6 +137,7 @@ import { makeInboundStatusColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 import ViewTracking from "@/components/modals/TrackingView.vue";
+import ChangeDestinationBranchModal from "@/components/modals/ChangeDestinationBranchModal.vue";
 
 const { t } = useI18n();
 const inboundStore = useInboundParcelStore();
@@ -139,9 +148,28 @@ const parcelType = ref("all");
 const searchQuery = ref("");
 const startDate = ref<Dayjs>(dayjs().subtract(3, "day"));
 const endDate = ref<Dayjs>(dayjs());
-const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking } = useTracking();
+const {openTracking, shipmentInfo, trackingEvents, openTrackingWithNav, hasPrev, hasNext, goPrevTracking, goNextTracking, currentTrackingNumber } = useTracking();
+
+// Highlight the row whose detail is currently open in the drawer (follows prev/next).
+const rowClassName = (record: any) =>
+  record.shipment_number && record.shipment_number === currentTrackingNumber.value
+    ? "active-tracking-row"
+    : "";
 
 const columns = computed(() => makeInboundStatusColumns(t));
+
+// Change-destination-branch flow
+const openChangeDest = ref(false);
+const changeDestParcel = ref<Record<string, any> | null>(null);
+
+const openChangeDestination = (parcel: Record<string, any>) => {
+  changeDestParcel.value = parcel;
+  openChangeDest.value = true;
+};
+
+const handleChangeDestSuccess = () => {
+  handleSearch();
+};
 
 // Filter data based on search query
 const filteredData = computed(() => {
@@ -289,5 +317,13 @@ onMounted(async () => {
   height: 3px !important; /* Thicker bottom border */
   background-color: #e00c16 !important; /* Custom red border */
   border-radius: 2px;
+}
+
+/* Highlight the row currently open in the tracking drawer */
+:deep(.active-tracking-row > td) {
+  background-color: #fff1f0 !important; /* light red */
+}
+:deep(.active-tracking-row:hover > td) {
+  background-color: #ffe2e0 !important;
 }
 </style>
