@@ -235,6 +235,7 @@ Note: Accessing and using the HAL Portal website means you have read, understood
     editReceiverTitle: "Edit receiver address",
     searchReceiver: "Search receiver...",
     deliveryBranch: "Delivery branch",
+    receiverName: "Receiver name",
   },
   dashboard: {
     statisticsSummary: "Statistics summary",

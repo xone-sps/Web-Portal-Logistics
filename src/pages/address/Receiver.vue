@@ -40,18 +40,20 @@
         :scroll="{ x: 1000 }"
         row-key="id"
       >
-        <template #bodyCell="{ column, record }">
-          <!-- Display customer phone with prefix -->
-          <template v-if="column.key === 'phone'">
-            {{ record.customer_phone }}
+        <template #bodyCell="{ column, record, index }">
+          <!-- Display running number -->
+          <template v-if="column.key === 'no'">
+            {{ (receiverStore.pagination.currentPage - 1) * receiverStore.pagination.pageSize + index + 1 }}
           </template>
-          
-          <!-- Display full address -->
-          <template v-if="column.key === 'address'">
-            {{ record.customer_location }}
-            <div class="text-xs text-gray-500" v-if="record.detail">
-              {{ record.detail }}
-            </div>
+
+          <!-- Display receiver name -->
+          <template v-if="column.key === 'name'">
+            {{ record.name || 'N/A' }}
+          </template>
+
+          <!-- Display receiver phone -->
+          <template v-if="column.key === 'phone'">
+            {{ record.tel || 'N/A' }}
           </template>
 
           <!-- Display branch info -->
@@ -62,9 +64,12 @@
           <!-- Display address -->
           <template v-if="column.key === 'address'">
             <div>
-              {{ record.branch?.village?.name || 'N/A' }}, 
-              {{ record.branch?.village?.district?.name || 'N/A' }}, 
+              {{ record.branch?.village?.name || 'N/A' }},
+              {{ record.branch?.village?.district?.name || 'N/A' }},
               {{ record.branch?.village?.district?.province?.name || 'N/A' }}
+            </div>
+            <div class="text-xs text-gray-500" v-if="record.address_detail">
+              {{ record.address_detail }}
             </div>
           </template>
 
@@ -118,8 +123,9 @@ const isModalOpen = ref(false);
 const editingReceiver = ref<ReceiverAddress | null>(null);
 
 const columns = computed(() => [
-  { title: "User ID", dataIndex: "user_id", key: "user_id" },
-  { title: t("common.phone"), dataIndex: "customer_phone", key: "phone" },
+  { title: "No", key: "no", width: 60 },
+  { title: t("address.receiverName"), dataIndex: "name", key: "name" },
+  { title: t("common.phone"), dataIndex: "tel", key: "phone" },
   { title: t("address.deliveryBranch"), dataIndex: "branch.name", key: "branch" },
   { title: t("common.address"), dataIndex: "address", key: "address" },
   {

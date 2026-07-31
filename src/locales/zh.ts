@@ -235,6 +235,7 @@ export default {
     editReceiverTitle: "编辑收件人地址",
     searchReceiver: "搜索收件人...",
     deliveryBranch: "配送网点",
+    receiverName: "收件人姓名",
   },
   dashboard: {
     statisticsSummary: "数据总览",

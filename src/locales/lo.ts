@@ -236,6 +236,7 @@ export default {
     editReceiverTitle: 'ແກ້ໄຂທີ່ຢູ່ຜູ້ຮັບ',
     searchReceiver: 'ຄົ້ນຫາຜູ້ຮັບ...',
     deliveryBranch: 'ສາຂາຈັດສົ່ງ',
+    receiverName: 'ຊື່ຜູ້ຮັບ',
   },
   dashboard: {
     statisticsSummary: 'ສະຖິຕິພາບລວມ',
