@@ -5,6 +5,7 @@
 
 import type { AxiosInstance, InternalAxiosRequestConfig, AxiosError } from 'axios';
 import { useUserStore } from '@/stores/useUserStore';
+import { STORAGE_KEY, toBackendLocale } from '@/locales';
 
 // Token refresh logic
 let isRefreshing = false;
@@ -35,6 +36,19 @@ export const setupAuthInterceptor = (apiInstance: AxiosInstance) => {
       if (userStore.token) {
         config.headers['Authorization'] = `Bearer ${userStore.token}`;
       }
+
+      // Send the user's chosen language to the backend on every request.
+      // Don't override callers that set `Locale` explicitly.
+      if (config.headers['Locale'] == null) {
+        let stored: string | null = null;
+        try {
+          stored = localStorage.getItem(STORAGE_KEY);
+        } catch {
+          stored = null;
+        }
+        config.headers['Locale'] = toBackendLocale(stored);
+      }
+
       return config;
     },
     (error) => Promise.reject(error)

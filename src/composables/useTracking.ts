@@ -2,6 +2,10 @@ import { ref, computed } from 'vue'
 import { api } from '@/plugins/axios'
 import { notification } from 'ant-design-vue'
 import { useUserStore } from '@/stores/useUserStore'
+import { i18n } from '@/locales'
+
+// Global translator so status text / notifications follow the selected language.
+const t = (key: string) => i18n.global.t(key)
 
 // Types
 export interface TrackingEvent {
@@ -67,8 +71,8 @@ export function useTracking() {
   async function fetchTracking(trackingNumber: string): Promise<TrackingResponse | PhoneSearchResponse | null> {
     if (!trackingNumber.trim()) {
       notification.warning({
-        message: "ແຈ້ງເຕືອນ!",
-        description: "ກະລຸນາປ້ອນເລກພັດສະດຸ ຫຼື ເບີໂທ",
+        message: t('parcel.noticeTitle'),
+        description: t('parcel.enterTrackingNumber'),
         placement: "topRight",
         duration: 3,
       })
@@ -93,8 +97,8 @@ export function useTracking() {
         const userStore = useUserStore()
         if (!userStore.isAuthenticated) {
           notification.warning({
-            message: "ແຈ້ງເຕືອນ!",
-            description: "ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອຄົ້ນຫາດ້ວຍເບີໂທ",
+            message: t('parcel.noticeTitle'),
+            description: t('parcel.loginToSearchPhone'),
             placement: "topRight",
             duration: 3,
           })
@@ -211,19 +215,19 @@ export function useTracking() {
       
       return null;
     } catch (err: any) {
-      error.value = err.response?.data?.message || "ບໍ່ສາມາດຄົ້ນຫາພັດສະດຸໄດ້"
-      
+      error.value = err.response?.data?.message || t('parcel.searchFailed')
+
       if (err.response?.status === 404) {
         notification.error({
-          message: "ບໍ່ພົບຂໍ້ມູນ!",
-          description: "ບໍ່ພົບເລກພັດສະດຸນີ້ໃນລະບົບ",
+          message: t('parcel.notFoundTitle'),
+          description: t('parcel.notFoundInSystem'),
           placement: "topRight",
           duration: 5,
         })
       } else {
         notification.error({
-          message: "ຜິດພາດ!",
-          description: err.response?.data?.message || "ບໍ່ສາມາດຄົ້ນຫາພັດສະດຸໄດ້",
+          message: t('common.error'),
+          description: err.response?.data?.message || t('parcel.searchFailed'),
           placement: "topRight",
           duration: 5,
         })
@@ -313,20 +317,20 @@ export function useTracking() {
 
   // Helper function to get status text from delivery state
   function getStatusText(deliveryState: number | string): string {
-    // Handle string status (Lao text)
+    // Handle string status (Lao text or backend label)
     if (typeof deliveryState === 'string') {
       switch (deliveryState) {
         case "Success":
         case "ສຳເລັດ":
-          return "ຈັດສົ່ງສຳເລັດແລ້ວ"
+          return t('parcel.statusSuccess')
         case "Delivered":
-          return "ພັດສະດຸຮອດປາຍທາງ"
+          return t('parcel.statusArrivedDest')
         case "On the way":
-          return "ກຳລັງຈັດສົ່ງ"
+          return t('parcel.statusOnTheWay')
         case "Packing":
-          return "ພັດສະດຸຮອດສາຂາ"
+          return t('parcel.statusAtBranch')
         case "Accept":
-          return "ຮັບພັດສະດຸແລ້ວ"
+          return t('parcel.statusAccepted')
         default:
           return deliveryState
       }
@@ -334,22 +338,22 @@ export function useTracking() {
 
     // Handle numeric delivery state
     switch (deliveryState) {
-      case 7: // Success
-        return "ບິນນີ້ຢູ່ໃນສະຖານະບໍ່ປົກກະຕິ - ບໍ່ມີຂໍ້ມູນ"
+      case 7: // Abnormal
+        return t('parcel.statusAbnormal')
       case 6: // Success
-        return "ຈັດສົ່ງສຳເລັດແລ້ວ"
+        return t('parcel.statusSuccess')
       case 5: // Delivered - arrived at destination
-        return "ພັດສະດຸຮອດປາຍທາງ"
+        return t('parcel.statusArrivedDest')
       case 4: // On the way
-        return "ກຳລັງຈັດສົ່ງ"
+        return t('parcel.statusOnTheWay')
       case 3: // Packing
-        return "ພັດສະດຸຮອດສາຂາ"
+        return t('parcel.statusAtBranch')
       case 2: // Accept
-        return "ຮັບພັດສະດຸແລ້ວ"
+        return t('parcel.statusAccepted')
       case 1:
-        return "ລໍຖ້າ"
+        return t('parcel.statusPending')
       default:
-        return "ບໍ່ຮູ້ສະຖານະ"
+        return t('parcel.statusUnknown')
     }
   }
 

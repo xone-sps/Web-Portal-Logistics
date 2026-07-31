@@ -27,6 +27,22 @@ export const antdLocaleMap: Record<AppLocale, typeof enUS> = {
   zh: zhCN,
 }
 
+/**
+ * Maps the app's UI locale to the language code the backend expects on the
+ * `Locale` HTTP header. Kept in one place so backend/UI codes can differ
+ * (e.g. the backend uses `la` for Lao while the UI uses `lo`).
+ */
+export const BACKEND_LOCALE_MAP: Record<AppLocale, string> = {
+  lo: 'la',
+  en: 'en',
+  zh: 'zh',
+}
+
+/** Backend-facing locale code for the given app locale (defaults to Lao). */
+export function toBackendLocale(locale: unknown): string {
+  return BACKEND_LOCALE_MAP[isSupportedLocale(locale) ? locale : DEFAULT_LOCALE]
+}
+
 export function isSupportedLocale(value: unknown): value is AppLocale {
   return typeof value === 'string' && (SUPPORTED_LOCALES as string[]).includes(value)
 }

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ref, onMounted, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRouter, useRoute } from "vue-router";
 import { useTracking } from "@/composables/useTracking";
 import { useSeo, pageSeoConfig } from '@/composables/useSeo';
@@ -39,6 +40,7 @@ interface Parcel {
   latestEventBranch: string; // Latest tracking event branch/location
 }
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const trackingNumber = ref("");
@@ -120,7 +122,7 @@ function transformShipment(shipment: any, trackingEvents: any[]): Parcel {
     date: composableFormatDate(lastEvent?.date || shipment.pickup_date),
     code: displayCode,
     originalCode: shipment.bill_number,
-    name: shipment.parcel_name || shipment.parcel_category_name || "ພັດສະດຸ",
+    name: shipment.parcel_name || shipment.parcel_category_name || t("parcel.breadcrumbParcel"),
     from: `${shipment.from_branch_prefix || ''} - ${shipment.from_branch}`.trim(),
     to: `${shipment.destination_branch_prefix || ''} - ${shipment.destination_branch}`.trim(),
     cod: shipment.shipment_pay_type === 'destination_freight_fees'
@@ -245,15 +247,15 @@ watch(trackingNumber, (newVal) => {
   <div class="w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-8 lg:px-4 py-4 sm:py-2 md:py-6 lg:py-4 lg:pt-38 md:pt-36 sm:pt-16 pt-30">
     <div class="text-center mb-6">
       <h2 class="lg:text-3xl md:text-2xl sm:text-xl font-bold text-[#E60012] mb-2">
-        ພວກເຮົາໃຫ້ຫຼາຍກ່ວາການຂົນສົ່ງ
+        {{ t('home.hero.title') }}
       </h2>
-      <p class="lg:text-lg md:text-2xl sm:text-xl text-gray-700 py-2">ຈັດສົ່ງພັດສະດຸຂອງທ່ານ ທົ່ວປະເທດ ແລະ ພູມີພາກ</p>
+      <p class="lg:text-lg md:text-2xl sm:text-xl text-gray-700 py-2">{{ t('home.hero.subtitle') }}</p>
     </div>
     <div class="w-full max-w-3xl relative">
       <input
         v-model="trackingNumber"
         type="text"
-        placeholder="ປ້ອນເລກພັດສະດຸ ຫຼື ເບີໂທ"
+        :placeholder="t('home.search.placeholder')"
         class="w-full h-14 px-6 pr-36 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E60012] text-base bg-white shadow"
         @keyup.enter="onSearch"
       />
@@ -274,9 +276,9 @@ watch(trackingNumber, (newVal) => {
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          ກຳລັງຄົ້ນຫາ...
+          {{ t('home.search.loading') }}
         </span>
-        <span v-else>ຄົ້ນຫາພັດສະດຸ</span>
+        <span v-else>{{ t('parcel.search') }}</span>
       </button>
     </div>
   </div>
@@ -286,13 +288,13 @@ watch(trackingNumber, (newVal) => {
     <div class="w-full max-w-3xl">
       <div class="flex items-center justify-between mb-2">
         <div class="text-gray-500 text-sm">
-          ພົບລາຍການພັດສະດຸ {{ parcels.length }} ລາຍການ
+          {{ t('parcel.foundItems', { count: parcels.length }) }}
         </div>
         <button
           class="flex items-center !px-3 !py-2 rounded-full !border-1 !border-red-500 text-gray-600 text-xs cursor-pointer"
         >
           <UnorderedListOutlined class="!text-red-500 text-xl" />
-          <span class="!ml-1">ທັງໝົດ</span>
+          <span class="!ml-1">{{ t('parcel.total') }}</span>
         </button>
       </div>
       <a-card
@@ -442,21 +444,21 @@ watch(trackingNumber, (newVal) => {
           </div>
           <div
             class="text-xs text-green-600"
-            v-if="parcel.statusText === 'ສຳເລັດແລ້ວ'"
+            v-if="parcel.statusText === t('parcel.statusSuccess')"
           >
-            ຈັດສົ່ງສຳເລັດ
+            {{ t('parcel.statusSuccess') }}
           </div>
           <div
             class="text-xs text-orange-500"
-            v-else-if="parcel.statusText === 'ກຳລັງຈັດສົ່ງ'"
+            v-else-if="parcel.statusText === t('parcel.statusOnTheWay')"
           >
-            ກຳລັງຈັດສົ່ງ
+            {{ t('parcel.statusOnTheWay') }}
           </div>
           <div
             class="text-xs text-red-500"
-            v-else-if="parcel.statusText === 'ຮັບແລ້ວ'"
+            v-else-if="parcel.statusText === t('parcel.statusArrivedDest')"
           >
-            ພັດສະດຸຮອດແລ້ວ
+            {{ t('parcel.statusArrivedDest') }}
           </div>
           <div class="text-xs text-gray-400" v-else>
             {{ parcel.statusText }}
@@ -467,7 +469,7 @@ watch(trackingNumber, (newVal) => {
 
         <div class="flex items-center justify-between" v-if="parcel?.latestEvent">
           <div class="text-xs text-gray-600">
-            <span class="font-semibold">ການເຄື່ອນໄຫວລ່າສຸດ:</span> <span>{{ parcel.latestEvent }}</span>
+            <span class="font-semibold">{{ t('parcel.latestMovement') }}</span> <span>{{ parcel.latestEvent }}</span>
             <!-- <span>{{ parcel.latestEventBranch }}</span> -->
             <div class="flex items-center">
             <div class="w-8 h-8 flex items-center justify-center">

@@ -4,6 +4,7 @@ import {
   STORAGE_KEY,
   i18n,
   isSupportedLocale,
+  toBackendLocale,
   type AppLocale,
 } from '@/locales'
 
@@ -28,6 +29,9 @@ export const useLocaleStore = defineStore('locale', {
       applyLocaleSideEffects(next)
       try {
         localStorage.setItem(STORAGE_KEY, next)
+        // Keep the backend-facing code in sync so the `Locale` header and any
+        // legacy readers (e.g. getLangCode) reflect the chosen language.
+        localStorage.setItem('lang_code', toBackendLocale(next))
       } catch {
         // ignore storage failures (private mode, quota)
       }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watchEffect, computed, ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
 import { useTracking } from "@/composables/useTracking";
@@ -58,6 +59,7 @@ interface ShipmentInfo {
   paid_type?: string;
 }
 
+const { t } = useI18n();
 const route = useRoute();
 const shipmentInfo = ref<ShipmentInfo>({} as ShipmentInfo);
 const trackingEvent = ref<TrackingEvent[]>([]);
@@ -69,7 +71,7 @@ const { loading, fetchTracking, formatDate, getStatusText, getProgressFromState 
 // Get current delivery status from the last tracking event
 const currentDeliveryStatus = computed((): string => {
   if (trackingEvent.value.length === 0) {
-    return shipmentInfo.value.status || "ລໍຖ້າ";
+    return shipmentInfo.value.status || t('parcel.statusPending');
   }
   const lastEvent = trackingEvent.value[trackingEvent.value.length - 1];
   return getStatusText(lastEvent.delivery_state || lastEvent.delivery_state_name || shipmentInfo.value.status);
@@ -143,9 +145,9 @@ const isDestinationFreight = computed((): boolean => {
 
 // Freight row label: reflects where the freight is paid (origin vs destination).
 const freightLabel = computed((): string => {
-  if (isOriginFreight.value) return "ຄ່າຂົນສົ່ງຕົ້ນທາງ";
-  if (isDestinationFreight.value) return "ຄ່າຂົນສົ່ງປາຍທາງ";
-  return "ຄ່າຂົນສົ່ງ";
+  if (isOriginFreight.value) return t('parcel.freightOrigin');
+  if (isDestinationFreight.value) return t('parcel.freightDestination');
+  return t('parcel.columnFreight');
 });
 
 // Amount the receiver must pay: COD always, plus freight only when paid at destination.
@@ -203,14 +205,14 @@ async function loadTrackingData(trackingNumber: string) {
 
 const copyToClipboard = async (value: string): Promise<void> => {
   if (!value) {
-    message.warning("No value to copy");
+    message.warning(t('parcel.noValueToCopy'));
     return;
   }
   try {
     await navigator.clipboard.writeText(value);
-    message.success("Copied bill number!");
+    message.success(t('parcel.copyBillSuccess'));
   } catch (err) {
-    message.error("Failed to copy");
+    message.error(t('parcel.copyFailed'));
   }
 };
 
@@ -245,15 +247,15 @@ const reversedTrackingEvent = computed((): TrackingEvent[] => {
 
 const copyTrackingParcel = async (billNumber: string): Promise<void> => {
   if (!billNumber) {
-    message.warning("No bill number to copy");
+    message.warning(t('parcel.noValueToCopy'));
     return;
   }
   const value = `https://halexpress.la/parcel/${billNumber}`;
   try {
     await navigator.clipboard.writeText(value);
-    message.success(" Copied link!");
+    message.success(t('parcel.copyLinkSuccess'));
   } catch (err) {
-    message.error("Failed to copy");
+    message.error(t('parcel.copyFailed'));
   }
 };
 
@@ -286,7 +288,7 @@ const latestIndex = computed((): number => {
           <div class="flex items-center gap-2">
             <div>
               <h3 class="font-semibold text-gray-800">
-                ສາຂາ{{ shipmentInfo.from_branch }} -
+                {{ t('parcel.branch') }} {{ shipmentInfo.from_branch }} -
                 <span class="text-green-600">{{ currentDeliveryStatus }}</span>
               </h3>
               <!-- <p class="text-xs text-gray-500">
@@ -295,7 +297,7 @@ const latestIndex = computed((): number => {
             </div>
           </div>
           <div class="text-right">
-            <p class="text-xs text-gray-500">ວັນທີສົ່ງບິນ</p>
+            <p class="text-xs text-gray-500">{{ t('parcel.pickupDateLabel') }}</p>
             <p class="font-semibold text-gray-800">
               {{ formatDate(shipmentInfo.pickup_date) }}
             </p>
@@ -390,14 +392,14 @@ const latestIndex = computed((): number => {
         <div v-if="shouldShowFullData" class="my-4 py-3">
           <div class="flex justify-between">
             <div class="w-1/2 text-left">
-              <p class="text-gray-500 text-sm pb-2">ຜູ້ຝາກ:</p>
+              <p class="text-gray-500 text-sm pb-2">{{ t('parcel.senderLabel') }}</p>
               <p class="font-semibold text-black">
                 {{ shipmentInfo.sender_phone_number }} -
                 {{ shipmentInfo.sender_name }}
               </p>
             </div>
             <div class="w-1/2 text-right">
-              <p class="text-gray-500 text-sm pb-2">ຜູ້ຮັບ:</p>
+              <p class="text-gray-500 text-sm pb-2">{{ t('parcel.receiverLabel') }}</p>
               <p class="font-semibold text-black">
                 {{ shipmentInfo.receiver_phone_number }} -
                 {{ shipmentInfo.receiver_name }}
@@ -411,20 +413,20 @@ const latestIndex = computed((): number => {
         <div v-if="shouldShowFullData" class="my-4">
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-gray-500">ນ້ຳໜັກ</span>
+              <span class="text-gray-500">{{ t('parcel.weight') }}</span>
               <span class="font-semibold">
                 {{ shipmentInfo.total_weight }}
                 {{ shipmentInfo.weight_unit }}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-500">ຈຳນວນ</span>
+              <span class="text-gray-500">{{ t('parcel.quantity') }}</span>
               <span class="font-semibold">
                 {{ shipmentInfo.item_count }}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-500">ຂະໜາດ</span>
+              <span class="text-gray-500">{{ t('parcel.size') }}</span>
               <span class="font-semibold">
                 {{ shipmentInfo.total_dimension_length }}
                 cm</span>
@@ -450,7 +452,7 @@ const latestIndex = computed((): number => {
                 LAK</span>
             </div>
             <div class="flex justify-between font-semibold text-gray-700 bg-gray-100 mb-2 p-3 rounded text-center">
-              <span class="text-gray-500">ຍອດທີ່ຕ້ອງຈ່າຍ</span>
+              <span class="text-gray-500">{{ t('parcel.amountToPay') }}</span>
               <span class="font-semibold text-red-500">
                 {{ amountToPay.toLocaleString() }}
                 LAK
@@ -464,7 +466,7 @@ const latestIndex = computed((): number => {
     <!-- Tracking Timeline -->
     <div v-if="trackingEvent.length > 0" class="flex mt-3">
       <div class="p-4 bg-white w-full max-w-3xl mx-auto rounded-2xl">
-        <h4 class="text-md font-semibold !mb-6">ການເຄື່ອນໄຫວຂອງພັດສະດຸ</h4>
+        <h4 class="text-md font-semibold !mb-6">{{ t('parcel.parcelMovement') }}</h4>
         <!-- Tracking Timeline -->
         <a-timeline mode="left">
           <a-timeline-item v-for="(item, index) in reversedTrackingEvent" :key="index"

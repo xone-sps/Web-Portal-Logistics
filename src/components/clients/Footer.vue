@@ -92,9 +92,9 @@
           © {{ year }} {{ t('common.brand') }}. {{ t('footer.allRightsReserved') }}.
         </p>
         <div class="legal-links">
-          <a href="/hal-pay/privacy-policy.html" target="_blank" rel="noopener">
+          <router-link to="/privacy">
             {{ t('footer.privacyPolicy') }}
-          </a>
+          </router-link>
         </div>
       </div>
     </div>
