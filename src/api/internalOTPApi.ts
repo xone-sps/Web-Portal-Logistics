@@ -14,12 +14,12 @@ import type {
 export class InternalOTPApi {
   
   /**
-   * Get language code (defaulting to 'la' for Lao)
+   * Get language code (defaulting to 'lo' for Lao)
    */
   private static async getLangCode(): Promise<string> {
     // You can implement language detection here
     // For now, default to Lao
-    return localStorage.getItem('lang_code') || 'la';
+    return localStorage.getItem('lang_code') || 'lo';
   }
 
   /**

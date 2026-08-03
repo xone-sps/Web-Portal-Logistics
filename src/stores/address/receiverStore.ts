@@ -2,35 +2,37 @@ import { defineStore } from "pinia";
 import { api } from "@/plugins/axios";
 import { notification } from "ant-design-vue";
 
+// Nested location relation the backend returns with each pick-up branch.
+interface BranchRelation {
+  id: number;
+  name?: string;
+  village?: {
+    name?: string;
+    district?: {
+      name?: string;
+      province?: { name?: string };
+    };
+  };
+}
+
 export interface ReceiverAddress {
   id?: number;
-  customer_name: string;
-  customer_phone: string;
-  customer_location: string;
+  name: string;
+  tel: string;
   branch_id: number;
-  branch_name?: string;
-  province_id: number;
-  province_name?: string;
-  district_id: number;
-  district_name?: string;
-  village_id: number;
-  village_name?: string;
-  detail?: string;
-  is_default?: boolean;
+  branch?: BranchRelation;
+  address_detail?: string;
+  is_current?: number;
   created_at?: string;
   updated_at?: string;
 }
 
+// The backend only persists the destination branch and the receiver's
+// name/phone; the branch relation supplies the rest of the location.
 export interface CreateReceiverPayload {
-  customer_name: string;
-  customer_phone: string;
-  customer_location: string;
   branch_id: number;
-  province_id: number;
-  district_id: number;
-  village_id: number;
-  detail?: string;
-  is_default?: boolean;
+  name: string;
+  tel: string;
 }
 
 export interface ReceiverListResponse {

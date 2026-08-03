@@ -29,11 +29,11 @@ export const antdLocaleMap: Record<AppLocale, typeof enUS> = {
 
 /**
  * Maps the app's UI locale to the language code the backend expects on the
- * `Locale` HTTP header. Kept in one place so backend/UI codes can differ
- * (e.g. the backend uses `la` for Lao while the UI uses `lo`).
+ * `Locale` HTTP header. Kept in one place so backend/UI codes can differ if
+ * they ever need to. The backend uses `lo` for Lao (same as the UI).
  */
 export const BACKEND_LOCALE_MAP: Record<AppLocale, string> = {
-  lo: 'la',
+  lo: 'lo',
   en: 'en',
   zh: 'zh',
 }

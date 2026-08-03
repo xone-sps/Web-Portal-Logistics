@@ -38,16 +38,37 @@
                   v-model:value="form.receiverPhone"
                   style="width: calc(100% - 80px)"
                   placeholder="ເບີໂທ"
+                  inputmode="numeric"
+                  :maxlength="8"
               />
             </a-input-group>
           </a-form-item>
         </div>
 
+        <!-- Branch Selection -->
+        <a-form-item label="ເລືອກສາຂາຂົນສົ່ງ" name="branch">
+          <a-select
+            v-model:value="form.branch"
+            placeholder="ເລືອກສາຂາ"
+            class="custom-select"
+            show-search
+            :filter-option="filterOptionBranch"
+          >
+            <a-select-option
+              v-for="branch in manageOrderStore.originBranches"
+              :key="branch.value"
+              :value="branch.value.toString()"
+            >
+              {{ branch.label }}
+            </a-select-option>
+          </a-select>
+        </a-form-item>
+
         <!-- Location -->
         <div class="grid grid-cols-3 gap-4">
-          <a-form-item label="ແຂວງ" name="province">
-            <a-select 
-              v-model:value="form.province" 
+          <a-form-item label="ແຂວງ" name="province" :rules="[]">
+            <a-select
+              v-model:value="form.province"
               placeholder="ເລືອກແຂວງ" 
               class="custom-select"
               show-search
@@ -63,9 +84,9 @@
               </a-select-option>
             </a-select>
           </a-form-item>
-          <a-form-item label="ເມືອງ" name="city">
-            <a-select 
-              v-model:value="form.city" 
+          <a-form-item label="ເມືອງ" name="city" :rules="[]">
+            <a-select
+              v-model:value="form.city"
               placeholder="ເລືອກເມືອງ" 
               class="custom-select"
               show-search
@@ -82,9 +103,9 @@
               </a-select-option>
             </a-select>
           </a-form-item>
-          <a-form-item label="ບ້ານ" name="village">
-            <a-select 
-              v-model:value="form.village" 
+          <a-form-item label="ບ້ານ" name="village" :rules="[]">
+            <a-select
+              v-model:value="form.village"
               placeholder="ເລືອກບ້ານ" 
               class="custom-select"
               show-search
@@ -101,42 +122,7 @@
             </a-select>
           </a-form-item>
         </div>
-
-        <!-- Branch Selection -->
-        <a-form-item label="ເລືອກສາຂາຂົນສົ່ງ" name="branch">
-          <a-select 
-            v-model:value="form.branch" 
-            placeholder="ເລືອກສາຂາ" 
-            class="custom-select"
-            show-search
-            :filter-option="filterOptionBranch"
-          >
-            <a-select-option 
-              v-for="branch in manageOrderStore.originBranches" 
-              :key="branch.value"
-              :value="branch.value.toString()"
-            >
-              {{ branch.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
-
-        <!-- Option to Save as Default -->
-        <!-- <a-form-item>
-          <div class="flex justify-between items-center">
-            <span class="text-gray-500">ເລືອກການປ້ອນຂໍ້ມູນແບບອັດຕະໂນມັດ</span>
-            <a-switch v-model:checked="form.saveAsDefault" />
-          </div>
-        </a-form-item> -->
       </a-form>
-      <!-- Detail -->
-      <!-- <a-form-item name="detail">
-        <a-textarea
-            v-model:value="form.detail"
-            placeholder="ຕົວຢ່າງ: ຮຸ່ງອາລຸນ 020 5555 5555 ນະຄອນຫຼວງວຽງຈັນ ຈັນທະບູລີ ສີສະຫວາດ ຮຸ່ງອາລຸນສາຂາສີສະຫວາດ"
-            :auto-size="{ minRows: 2, maxRows: 5 }"
-        />
-      </a-form-item> -->
 
       <!-- Error Message -->
       <div v-if="errorMessage" class="text-red-500 mt-2">
@@ -192,11 +178,21 @@ const form = ref({
   city: '',
   village: '',
   branch: '',
-  detail: '',
-  saveAsDefault: false,
 });
 
 const errorMessage = ref<string | null>(null);
+
+// Accept only digits in the phone field, capped at 8 characters. A watcher is
+// used (instead of @input) so pasted/IME/any input is sanitized reliably.
+watch(
+  () => form.value.receiverPhone,
+  (val) => {
+    const sanitized = (val || '').replace(/\D/g, '').slice(0, 8);
+    if (sanitized !== val) {
+      form.value.receiverPhone = sanitized;
+    }
+  }
+);
 
 // Computed properties for filtered data
 const filteredDistricts = computed(() => {
@@ -234,25 +230,17 @@ const filterOptionBranch = (input: string, option: any) => {
   return branch?.label?.toLowerCase().includes(input.toLowerCase()) || false;
 };
 
-// Change handlers for cascading dropdowns
+// Reset dependent dropdowns when a parent changes; the filtered
+// computed lists update automatically from the store.
 const onProvinceChange = () => {
-  // Reset dependent dropdowns
   form.value.city = '';
   form.value.village = '';
-  
-  // The filtered computed properties will automatically update
-  // No need to fetch if data is already in store
 };
 
 const onDistrictChange = () => {
-  // Reset dependent dropdown
   form.value.village = '';
-  
-  // The filtered computed properties will automatically update
-  // No need to fetch if data is already in store
 };
 
-// Define resetForm function first
 const resetForm = () => {
   form.value = {
     receiverName: '',
@@ -262,8 +250,6 @@ const resetForm = () => {
     city: '',
     village: '',
     branch: '',
-    detail: '',
-    saveAsDefault: false,
   };
   errorMessage.value = null;
 };
@@ -273,28 +259,27 @@ watch(
   () => props.editingData,
   async (newData) => {
     if (newData) {
-      // For the actual API structure, we need to extract from nested branch data
+      // Location comes back nested under the branch relation.
       const provinceId = newData.branch?.village?.district?.province?.id?.toString() || '';
       const districtId = newData.branch?.village?.district?.id?.toString() || '';
       const villageId = newData.branch?.village?.id?.toString() || '';
-      
-      // Populate form with editing data
+
+      // Split the stored phone (e.g. "0205555...") back into prefix + number.
+      const tel: string = newData.tel || '';
+      const phonePrefix = tel.startsWith('030') ? '030' : '020';
+      const receiverPhone =
+        tel.startsWith('020') || tel.startsWith('030') ? tel.slice(3) : tel;
+
       form.value = {
-        receiverName: newData.customer_name || '',
-        phonePrefix: '020', // Extract from phone if needed
-        receiverPhone: newData.customer_phone || '',
+        receiverName: newData.name || '',
+        phonePrefix,
+        receiverPhone,
         province: provinceId,
         city: districtId,
         village: villageId,
         branch: newData.branch_id?.toString() || '',
-        detail: newData.detail || '',
-        saveAsDefault: newData.is_default || newData.is_current === 1 || false,
       };
-      
-      // Province, district, and village data should already be available in the store
-      // No need to fetch as they are already loaded
     } else {
-      // Reset form for new entry
       resetForm();
     }
   },
@@ -311,17 +296,12 @@ const submitForm = async () => {
   try {
     await formRef.value.validate();
     
-    // Prepare the payload for API
+    // Only the destination branch and receiver name/phone are saved; the
+    // branch relation carries the province/district/village on read-back.
     const payload: CreateReceiverPayload = {
-      customer_name: form.value.receiverName,
-      customer_phone: `${form.value.phonePrefix}${form.value.receiverPhone}`,
-      customer_location: form.value.detail,
       branch_id: parseInt(form.value.branch),
-      province_id: parseInt(form.value.province),
-      district_id: parseInt(form.value.city),
-      village_id: parseInt(form.value.village),
-      detail: form.value.detail,
-      is_default: form.value.saveAsDefault,
+      name: form.value.receiverName,
+      tel: `${form.value.phonePrefix}${form.value.receiverPhone}`,
     };
 
     emit('confirm', payload);
