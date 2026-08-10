@@ -65,13 +65,28 @@
           <a-select
             v-model:value="form.destinationBranchId"
             :options="branchOptions"
-            :placeholder="t('changeDestination.selectBranch')"
+            :placeholder="t('changeDestination.searchBranch')"
             show-search
             :filter-option="filterBranch"
             :loading="manageOrderStore.loading"
+            :listHeight="288"
             allow-clear
-            class="w-full"
-          />
+            option-label-prop="label"
+            class="w-full branch-select"
+          >
+            <template #suffixIcon><SearchOutlined /></template>
+            <!-- Two-line row: branch name over "province, district · code" -->
+            <template #option="{ label, address, code }">
+              <div class="py-1">
+                <div class="text-sm font-medium text-gray-800">{{ label }}</div>
+                <div class="text-xs text-gray-500">
+                  <span v-if="address">{{ address }}</span>
+                  <span v-if="address && code" class="!mx-1">·</span>
+                  <span v-if="code">{{ code }}</span>
+                </div>
+              </div>
+            </template>
+          </a-select>
         </a-form-item>
 
         <div class="flex justify-between items-center bg-gray-50 rounded px-3 py-2 !mb-4">
@@ -179,7 +194,7 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { notification } from "ant-design-vue";
-import { CheckCircleFilled } from "@ant-design/icons-vue";
+import { CheckCircleFilled, SearchOutlined } from "@ant-design/icons-vue";
 import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 
 const { t } = useI18n();
@@ -262,8 +277,14 @@ const selectedBranchName = computed(() => {
   return found?.label || "-";
 });
 
-const filterBranch = (input: string, option: any) =>
-  (option?.label ?? "").toLowerCase().includes(input.toLowerCase());
+// Match on branch name, address and branch code so either can be typed.
+const filterBranch = (input: string, option: any) => {
+  const q = input.trim().toLowerCase();
+  if (!q) return true;
+  return [option?.label, option?.address, option?.code]
+    .filter(Boolean)
+    .some((field: string) => String(field).toLowerCase().includes(q));
+};
 
 const goToReview = async () => {
   try {
@@ -282,6 +303,8 @@ const handleConfirm = async () => {
       receive_branch_id: form.destinationBranchId as string,
       receiver_name: form.receiverName,
       receiver_phone_number: fullPhone.value,
+      branch_name: selectedBranchName.value,
+      cod_amount: codAmount.value,
     });
     step.value = "success";
     emit("success");
@@ -321,6 +344,10 @@ watch(
 .warning-sm :deep(.ant-alert-message) {
   font-size: 12px;
   line-height: 1.4;
+}
+/* Two-line branch rows need a taller option than the antd default */
+.branch-select :deep(.ant-select-item-option-content) {
+  white-space: normal;
 }
 .warning-sm :deep(.ant-alert-icon) {
   margin-inline-end: 8px !important;

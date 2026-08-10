@@ -43,6 +43,39 @@
     <!-- Parcel Details -->
     <div v-if="parcelData && Object.keys(parcelData).length > 0">
       <div class="px-1 py-2">
+        <!-- Change-destination status banner -->
+        <div
+          v-if="changeRequest"
+          class="flex items-center justify-between gap-3 rounded-lg px-4 py-3 !mb-3"
+          :class="isChangeApproved ? 'bg-green-50 border border-green-200' : 'bg-amber-50 border border-amber-200'"
+        >
+          <div class="flex items-start gap-2">
+            <CheckCircleFilled v-if="isChangeApproved" class="!text-green-600 mt-0.5" />
+            <ClockCircleFilled v-else class="!text-amber-500 mt-0.5" />
+            <div>
+              <p class="text-sm font-semibold" :class="isChangeApproved ? 'text-green-700' : 'text-amber-700'">
+                {{ isChangeApproved ? t('changeDestination.approvedTitle') : t('changeDestination.pendingTitle') }}
+              </p>
+              <p class="text-xs text-gray-500">
+                {{ isChangeApproved ? t('changeDestination.approvedDesc') : t('changeDestination.pendingDesc') }}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a-button size="small" @click="requestedInfoOpen = true">
+              {{ t('changeDestination.requestedInfo') }}
+            </a-button>
+            <a-button
+              v-if="!isChangeApproved"
+              size="small"
+              class="!bg-gray-700 !text-white !border-gray-700 hover:!bg-gray-600"
+              @click="openCancelRequest"
+            >
+              {{ t('changeDestination.cancelRequest') }}
+            </a-button>
+          </div>
+        </div>
+
         <!-- Header Section -->
         <div class="flex justify-between">
           <!-- Billing Information Section - Matching PrintBill design -->
@@ -107,9 +140,19 @@
                     {{ parcelData.from_branch_prefix || parcelData.start_branch?.prefix || "" }}-{{ parcelData.from_branch || parcelData.start_branch?.name || "" }}
                   </span>
                   <ArrowRightOutlined class="text-xs text-gray-400" />
-                  <span class="text-xs text-gray-600">
-                    {{ parcelData.destination_branch_prefix || parcelData.end_branch?.prefix || "" }}-{{ parcelData.destination_branch || parcelData.end_branch?.name || "" }}
-                  </span>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-xs text-gray-600">
+                      {{ parcelData.destination_branch_prefix || parcelData.end_branch?.prefix || "" }}-{{ parcelData.destination_branch || parcelData.end_branch?.name || "" }}
+                    </span>
+                    <!-- Reflects an in-flight / completed destination change -->
+                    <a-tag
+                      v-if="changeRequest"
+                      :color="isChangeApproved ? 'green' : 'orange'"
+                      class="!mr-0 !text-[11px] !rounded-full"
+                    >
+                      {{ isChangeApproved ? t('changeDestination.completeBadge') : t('changeDestination.pendingBadge') }}
+                    </a-tag>
+                  </div>
                 </div>
 
                 <div class="dashed-line"></div>
@@ -178,7 +221,6 @@
                 </div>
 
                 <!-- Change destination action -->
-                <!-- TODO: re-enable once the change-destination API is ready
                 <div v-if="canEditDestination" class="py-2 mt-2">
                   <a-button
                     block
@@ -189,7 +231,6 @@
                     {{ t('changeDestination.action') }}
                   </a-button>
                 </div>
-                -->
 
                 <!-- Action Buttons -->
                 <div class="flex justify-end py-2 mt-2">
@@ -260,6 +301,91 @@
       </div>
     </template> -->
   </a-drawer>
+
+  <!-- Requested change details -->
+  <a-modal
+    :open="requestedInfoOpen"
+    :title="t('changeDestination.requestedInfo')"
+    :footer="null"
+    :width="440"
+    @cancel="requestedInfoOpen = false"
+  >
+    <div v-if="changeRequest">
+      <div class="flex items-start gap-2 !mb-4">
+        <CheckCircleFilled v-if="isChangeApproved" class="!text-green-600 mt-0.5" />
+        <ClockCircleFilled v-else class="!text-amber-500 mt-0.5" />
+        <div>
+          <p class="text-sm font-semibold" :class="isChangeApproved ? 'text-green-700' : 'text-amber-700'">
+            {{ isChangeApproved ? t('changeDestination.approvedTitle') : t('changeDestination.pendingTitle') }}
+          </p>
+          <p class="text-xs text-gray-500">
+            {{ isChangeApproved ? t('changeDestination.approvedDesc') : t('changeDestination.pendingDesc') }}
+          </p>
+        </div>
+      </div>
+
+      <p class="text-sm font-semibold text-gray-700 !mb-2">
+        {{ t('changeDestination.newDestInfo') }}
+      </p>
+      <div class="border border-gray-200 rounded px-3 py-3">
+        <div class="flex justify-between py-1">
+          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverName') }}</span>
+          <span class="text-sm font-semibold">{{ changeRequest.receiver_name || '-' }}</span>
+        </div>
+        <div class="flex justify-between py-1">
+          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverPhone') }}</span>
+          <span class="text-sm font-semibold">{{ changeRequest.receiver_phone_number || '-' }}</span>
+        </div>
+        <div class="flex justify-between py-1">
+          <span class="text-sm text-gray-500">{{ t('changeDestination.newDestination') }}</span>
+          <span class="text-sm font-semibold text-red-500">{{ changeRequest.branch_name || '-' }}</span>
+        </div>
+        <div class="flex justify-between py-1">
+          <span class="text-sm text-gray-500">{{ t('changeDestination.codAmount') }}</span>
+          <span class="text-sm font-semibold">₭ {{ changeRequest.cod_amount.toLocaleString() }}</span>
+        </div>
+      </div>
+    </div>
+  </a-modal>
+
+  <!-- Cancel the change-destination request: confirm, then success -->
+  <a-modal
+    :open="cancelModalOpen"
+    :footer="null"
+    :width="400"
+    :closable="false"
+    :mask-closable="false"
+    centered
+  >
+    <div v-if="cancelStep === 'confirm'" class="text-center py-2">
+      <ExclamationCircleFilled class="!text-amber-500" style="font-size: 48px" />
+      <h3 class="text-base font-semibold !mt-4">{{ t('changeDestination.cancelConfirmTitle') }}</h3>
+      <p class="text-sm text-gray-500 !mt-1 !mb-5">{{ t('changeDestination.cancelConfirmDesc') }}</p>
+      <div class="flex gap-3">
+        <a-button block :disabled="cancelling" @click="cancelModalOpen = false">
+          {{ t('changeDestination.keepRequest') }}
+        </a-button>
+        <a-button
+          block
+          type="primary"
+          class="!bg-red-500 !border-red-500"
+          :loading="cancelling"
+          @click="confirmCancelRequest"
+        >
+          {{ t('changeDestination.confirm') }}
+        </a-button>
+      </div>
+    </div>
+
+    <div v-else class="text-center py-2">
+      <CheckCircleFilled class="!text-green-500" style="font-size: 48px" />
+      <h3 class="text-base font-semibold !mt-4">{{ t('changeDestination.cancelSuccessTitle') }}</h3>
+      <p class="text-sm text-gray-500 !mt-1 !mb-5">{{ t('changeDestination.cancelSuccessDesc') }}</p>
+      <a-button block type="primary" class="!bg-red-500 !border-red-500" @click="cancelModalOpen = false">
+        {{ t('changeDestination.ok') }}
+      </a-button>
+    </div>
+  </a-modal>
 </template>
 
 <script setup lang="ts">
@@ -272,13 +398,18 @@ import {
   LeftOutlined,
   RightOutlined,
   EditOutlined,
+  CheckCircleFilled,
+  ClockCircleFilled,
+  ExclamationCircleFilled,
 } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { computed, ref, watch, nextTick } from "vue";
+import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
 
 const { t } = useI18n();
-import { message } from "ant-design-vue";
+const manageOrderStore = useManageOrderStore();
+import { message, notification } from "ant-design-vue";
 import logo from "@/assets/images/logo_hal.png";
 import JsBarcode from "jsbarcode";
 
@@ -329,14 +460,72 @@ const emit = defineEmits([
   "edit-destination",
 ]);
 
-// Eligible when explicitly allowed and no change request is already pending.
-// TODO: confirm the pending-status field name against the API spec.
-const canEditDestination = computed((): boolean => {
+const shipmentNumber = computed((): string =>
+  String(props.parcelData?.bill_number || props.parcelData?.shipment_number || "")
+);
+
+// The change-destination request for this parcel, if one was submitted.
+// Falls back to the API fields once the backend starts returning them.
+const changeRequest = computed(() => {
+  const local = manageOrderStore.getChangeDestinationRequest(shipmentNumber.value);
+  if (local) return local;
+
   const d = props.parcelData as any;
-  const pending =
-    d?.change_destination_status === "pending_review" ||
-    d?.destination_change_pending === true;
-  return props.allowEditDestination && !!d && !pending;
+  if (!d?.change_destination) return null;
+  return {
+    ...d.change_destination,
+    cod_amount: Number(d.change_destination.cod_amount ?? 0),
+  };
+});
+
+const isChangeApproved = computed(
+  (): boolean => changeRequest.value?.status === "approved"
+);
+
+// Only COD bills may change destination, once per bill — so the action hides
+// as soon as a request exists (pending or approved).
+const hasCod = computed((): boolean => Number(props.parcelData?.total_price ?? 0) > 0);
+
+const canEditDestination = computed((): boolean => {
+  return (
+    props.allowEditDestination &&
+    !!props.parcelData &&
+    hasCod.value &&
+    !changeRequest.value
+  );
+});
+
+const requestedInfoOpen = ref(false);
+const cancelModalOpen = ref(false);
+const cancelStep = ref<"confirm" | "success">("confirm");
+const cancelling = ref(false);
+
+const openCancelRequest = () => {
+  cancelStep.value = "confirm";
+  cancelModalOpen.value = true;
+};
+
+const confirmCancelRequest = async () => {
+  cancelling.value = true;
+  try {
+    await manageOrderStore.cancelChangeDestination(shipmentNumber.value);
+    cancelStep.value = "success";
+  } catch (error) {
+    cancelModalOpen.value = false;
+    notification.error({
+      message: t("common.error"),
+      description: t("changeDestination.cancelFailed"),
+      placement: "topRight",
+    });
+  } finally {
+    cancelling.value = false;
+  }
+};
+
+// Close the side dialogs whenever the drawer itself closes or switches parcel.
+watch([() => props.modelValue, shipmentNumber], () => {
+  requestedInfoOpen.value = false;
+  cancelModalOpen.value = false;
 });
 
 // Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".

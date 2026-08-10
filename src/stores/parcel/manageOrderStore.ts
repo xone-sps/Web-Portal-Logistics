@@ -41,11 +41,60 @@ export type ChangeDestinationPayload = {
   receive_branch_id: number | string;
   receiver_name?: string;
   receiver_phone_number?: string;
+  // Display-only fields, echoed back into the pending-request record.
+  branch_name?: string;
+  cod_amount?: number;
+};
+
+// "pending_review" = waiting for the destination branch to approve,
+// "approved" = branch confirmed the change, "cancelled" = customer withdrew it.
+export type ChangeDestinationStatus = "pending_review" | "approved" | "cancelled";
+
+// A submitted change-destination request, keyed by shipment number so the
+// tracking drawer can show its status on any page that opens the parcel.
+export type ChangeDestinationRequest = {
+  shipment_number: string;
+  shipment_id: string;
+  receive_branch_id: number | string;
+  branch_name: string;
+  receiver_name: string;
+  receiver_phone_number: string;
+  cod_amount: number;
+  status: ChangeDestinationStatus;
+  requested_at: string;
 };
 
 // UI-first stub: when true, requestChangeDestination resolves locally without
 // calling the backend. Set to false once the API spec/endpoint is confirmed.
 const CHANGE_DESTINATION_USE_MOCK = true;
+
+// Mock-only persistence so a submitted request survives a page reload and the
+// pending/approved states stay demoable. Drop this together with
+// CHANGE_DESTINATION_USE_MOCK once the real endpoints exist — the server
+// response becomes the source of truth then.
+const CHANGE_DEST_STORAGE_KEY = "hal_change_destination_requests";
+
+const readChangeDestRequests = (): Record<string, ChangeDestinationRequest> => {
+  if (!CHANGE_DESTINATION_USE_MOCK) return {};
+  try {
+    const raw = localStorage.getItem(CHANGE_DEST_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const writeChangeDestRequests = (
+  requests: Record<string, ChangeDestinationRequest>
+) => {
+  if (!CHANGE_DESTINATION_USE_MOCK) return;
+  try {
+    localStorage.setItem(CHANGE_DEST_STORAGE_KEY, JSON.stringify(requests));
+  } catch {
+    // Storage full or unavailable — the in-memory state still drives the UI.
+  }
+};
 
 export const useManageOrderStore = defineStore("manageOrderStore", {
   state: () => ({
@@ -58,6 +107,11 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
     packages: [],
     orderData: null,
     currentShipmentId: null as string | null,
+    // Submitted change-destination requests, keyed by shipment number.
+    changeDestinationRequests: readChangeDestRequests() as Record<
+      string,
+      ChangeDestinationRequest
+    >,
     loading: false,
     receiverSearchCache: new Map() as Map<string, { data: any; timestamp: number }>,
     pagination: {
@@ -83,14 +137,19 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       try {
         const response = await api.get("v1/listing/branches");
         if (response.data && !response.data.error) {
-          this.originBranches = response.data.map((item) => ({
+          // Extra fields (code/address) let the branch picker render the
+          // two-line "name / province, district · code" rows. Consumers that
+          // only read label+value are unaffected.
+          const options = response.data.map((item) => ({
             label: item.name, // Map "name" to "label"
             value: item.id.toString(), // Convert ID to string for consistency
+            code: item.code || "",
+            address: [item.province?.name, item.district?.name]
+              .filter(Boolean)
+              .join(", "),
           }));
-          this.destinationBranches = response.data.map((item) => ({
-            label: item.name, // Map "name" to "label"
-            value: item.id.toString(), // Convert ID to string for consistency
-          }));
+          this.originBranches = options;
+          this.destinationBranches = options;
         }
       } catch (error) {
         throw error;
@@ -217,27 +276,90 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       }
     },
 
+    // Read the pending/approved change request for a parcel, if any.
+    // Returns null once a request has been cancelled.
+    getChangeDestinationRequest(
+      shipmentNumber: string | undefined | null
+    ): ChangeDestinationRequest | null {
+      if (!shipmentNumber) return null;
+      const found = this.changeDestinationRequests[String(shipmentNumber)];
+      return found && found.status !== "cancelled" ? found : null;
+    },
+
     // Submit a customer request to change a parcel's destination branch.
     // NOTE: endpoint/payload are placeholders until the API spec is provided.
     // Flip CHANGE_DESTINATION_USE_MOCK to false once the backend is ready.
     async requestChangeDestination(payload: ChangeDestinationPayload) {
       this.loading = true;
       try {
+        let result: any;
         if (CHANGE_DESTINATION_USE_MOCK) {
           // Simulate a successful submission so the UI flow can be exercised
           // before the backend endpoint exists.
           await new Promise((resolve) => setTimeout(resolve, 600));
-          this.orderData = { ...payload, status: "pending_review" } as any;
-          return this.orderData;
+          result = { ...payload, status: "pending_review" };
+        } else {
+          const response = await api.post(
+            "/v1/auth/users/me/shipments/change-destination",
+            payload
+          );
+          result = response.data;
         }
-        const response = await api.post(
-          "/v1/auth/users/me/shipments/change-destination",
-          payload
+
+        const shipmentNumber = String(
+          payload.shipment_number || payload.shipment_id
         );
-        if (response.data) {
-          this.orderData = response.data;
-          return response.data;
+        this.changeDestinationRequests = {
+          ...this.changeDestinationRequests,
+          [shipmentNumber]: {
+            shipment_number: shipmentNumber,
+            shipment_id: payload.shipment_id,
+            receive_branch_id: payload.receive_branch_id,
+            branch_name: payload.branch_name || "",
+            receiver_name: payload.receiver_name || "",
+            receiver_phone_number: payload.receiver_phone_number || "",
+            cod_amount: Number(payload.cod_amount ?? 0),
+            status: (result?.status as ChangeDestinationStatus) || "pending_review",
+            requested_at: new Date().toISOString(),
+          },
+        };
+        writeChangeDestRequests(this.changeDestinationRequests);
+
+        this.orderData = result;
+        return result;
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // Withdraw a change-destination request that the branch has not approved yet.
+    async cancelChangeDestination(shipmentNumber: string) {
+      const key = String(shipmentNumber);
+      const existing = this.changeDestinationRequests[key];
+      if (!existing) return null;
+      if (existing.status === "approved") {
+        throw new Error("Cannot cancel an approved change-destination request");
+      }
+
+      this.loading = true;
+      try {
+        if (CHANGE_DESTINATION_USE_MOCK) {
+          await new Promise((resolve) => setTimeout(resolve, 400));
+        } else {
+          await api.post(
+            "/v1/auth/users/me/shipments/change-destination/cancel",
+            { shipment_id: existing.shipment_id, shipment_number: key }
+          );
         }
+
+        // Drop the record entirely so the parcel becomes editable again.
+        const next = { ...this.changeDestinationRequests };
+        delete next[key];
+        this.changeDestinationRequests = next;
+        writeChangeDestRequests(this.changeDestinationRequests);
+        return true;
       } catch (error) {
         throw error;
       } finally {
