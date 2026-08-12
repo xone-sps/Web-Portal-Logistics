@@ -65,14 +65,8 @@
             <a-button size="small" @click="requestedInfoOpen = true">
               {{ t('changeDestination.requestedInfo') }}
             </a-button>
-            <a-button
-              v-if="!isChangeApproved"
-              size="small"
-              class="!bg-gray-700 !text-white !border-gray-700 hover:!bg-gray-600"
-              @click="openCancelRequest"
-            >
-              {{ t('changeDestination.cancelRequest') }}
-            </a-button>
+            <!-- No cancel button: the backend has no cancel endpoint, and a pending
+                 request blocks staff from signing, so the branch decides. -->
           </div>
         </div>
 
@@ -220,7 +214,7 @@
                   <p class="text-sm text-gray-600">ໝາຍເຫດ: {{ parcelData.remark }}</p>
                 </div>
 
-                <!-- Change destination action -->
+                <!-- Change destination action — the server decides, not the client -->
                 <div v-if="canEditDestination" class="py-2 mt-2">
                   <a-button
                     block
@@ -231,6 +225,9 @@
                     {{ t('changeDestination.action') }}
                   </a-button>
                 </div>
+                <p v-else-if="blockedMessage" class="text-xs text-gray-400 py-2 mt-2">
+                  {{ blockedMessage }}
+                </p>
 
                 <!-- Action Buttons -->
                 <div class="flex justify-end py-2 mt-2">
@@ -328,64 +325,33 @@
         {{ t('changeDestination.newDestInfo') }}
       </p>
       <div class="border border-gray-200 rounded px-3 py-3">
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverName') }}</span>
-          <span class="text-sm font-semibold">{{ changeRequest.receiver_name || '-' }}</span>
+        <div v-for="row in requestedRows" :key="row.label" class="flex justify-between py-1 gap-3">
+          <span class="text-sm text-gray-500 shrink-0">{{ row.label }}</span>
+          <span class="text-sm text-right">
+            <span class="text-gray-400 line-through !mr-2">{{ row.from }}</span>
+            <span class="font-semibold text-red-500">{{ row.to }}</span>
+          </span>
         </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverPhone') }}</span>
-          <span class="text-sm font-semibold">{{ changeRequest.receiver_phone_number || '-' }}</span>
+        <div v-if="!requestedRows.length" class="text-sm text-gray-400 text-center py-2">
+          {{ t('changeDestination.noChangeRows') }}
         </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.newDestination') }}</span>
-          <span class="text-sm font-semibold text-red-500">{{ changeRequest.branch_name || '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.codAmount') }}</span>
-          <span class="text-sm font-semibold">₭ {{ changeRequest.cod_amount.toLocaleString() }}</span>
-        </div>
-      </div>
-    </div>
-  </a-modal>
-
-  <!-- Cancel the change-destination request: confirm, then success -->
-  <a-modal
-    :open="cancelModalOpen"
-    :footer="null"
-    :width="400"
-    :closable="false"
-    :mask-closable="false"
-    centered
-  >
-    <div v-if="cancelStep === 'confirm'" class="text-center py-2">
-      <ExclamationCircleFilled class="!text-amber-500" style="font-size: 48px" />
-      <h3 class="text-base font-semibold !mt-4">{{ t('changeDestination.cancelConfirmTitle') }}</h3>
-      <p class="text-sm text-gray-500 !mt-1 !mb-5">{{ t('changeDestination.cancelConfirmDesc') }}</p>
-      <div class="flex gap-3">
-        <a-button block :disabled="cancelling" @click="cancelModalOpen = false">
-          {{ t('changeDestination.keepRequest') }}
-        </a-button>
-        <a-button
-          block
-          type="primary"
-          class="!bg-red-500 !border-red-500"
-          :loading="cancelling"
-          @click="confirmCancelRequest"
+        <div
+          v-if="changeRequest.customer_remark"
+          class="flex justify-between py-1 gap-3 border-t border-gray-100 !mt-2 !pt-2"
         >
-          {{ t('changeDestination.confirm') }}
-        </a-button>
+          <span class="text-sm text-gray-500 shrink-0">{{ t('changeDestination.remark') }}</span>
+          <span class="text-sm text-right">{{ changeRequest.customer_remark }}</span>
+        </div>
       </div>
     </div>
-
-    <div v-else class="text-center py-2">
-      <CheckCircleFilled class="!text-green-500" style="font-size: 48px" />
-      <h3 class="text-base font-semibold !mt-4">{{ t('changeDestination.cancelSuccessTitle') }}</h3>
-      <p class="text-sm text-gray-500 !mt-1 !mb-5">{{ t('changeDestination.cancelSuccessDesc') }}</p>
-      <a-button block type="primary" class="!bg-red-500 !border-red-500" @click="cancelModalOpen = false">
-        {{ t('changeDestination.ok') }}
-      </a-button>
-    </div>
   </a-modal>
+
+  <!--
+    The cancel-request dialogs (confirm -> success) lived here. They are removed
+    because the backend has no cancel endpoint and none is planned: a pending request
+    blocks staff from signing the shipment, so only the destination branch can decide.
+    Restore from git history if a cancel endpoint is ever added.
+  -->
 </template>
 
 <script setup lang="ts">
@@ -400,16 +366,18 @@ import {
   EditOutlined,
   CheckCircleFilled,
   ClockCircleFilled,
-  ExclamationCircleFilled,
 } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { computed, ref, watch, nextTick } from "vue";
-import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
+import { useUpdateRequestStore } from "@/stores/parcel/updateRequestStore";
+import { useUserStore } from "@/stores/useUserStore";
+import { resolveUpdateRequestUi, type UpdateRequestUi } from "@/utils/updateRequest";
 
 const { t } = useI18n();
-const manageOrderStore = useManageOrderStore();
-import { message, notification } from "ant-design-vue";
+const updateRequestStore = useUpdateRequestStore();
+const userStore = useUserStore();
+import { message } from "ant-design-vue";
 import logo from "@/assets/images/logo_hal.png";
 import JsBarcode from "jsbarcode";
 
@@ -464,69 +432,100 @@ const shipmentNumber = computed((): string =>
   String(props.parcelData?.bill_number || props.parcelData?.shipment_number || "")
 );
 
-// The change-destination request for this parcel, if one was submitted.
-// Falls back to the API fields once the backend starts returning them.
-const changeRequest = computed(() => {
-  const local = manageOrderStore.getChangeDestinationRequest(shipmentNumber.value);
-  if (local) return local;
-
-  const d = props.parcelData as any;
-  if (!d?.change_destination) return null;
-  return {
-    ...d.change_destination,
-    cod_amount: Number(d.change_destination.cod_amount ?? 0),
-  };
-});
+// The sender's latest update request. Source of truth is the server — never
+// localStorage, and never the tracking payload (that endpoint is public, so the
+// backend deliberately refuses to carry the request on it).
+const changeRequest = computed(() => updateRequestStore.request);
 
 const isChangeApproved = computed(
   (): boolean => changeRequest.value?.status === "approved"
 );
 
-// Only COD bills may change destination, once per bill — so the action hides
-// as soon as a request exists (pending or approved).
-const hasCod = computed((): boolean => Number(props.parcelData?.total_price ?? 0) > 0);
+// One enum drives both the button slot and the banner slot, so they cannot disagree.
+// Every failure (dark flag, 404, wrong role, network) degrades to "hidden".
+const uiState = computed((): UpdateRequestUi =>
+  resolveUpdateRequestUi({
+    eligibility: updateRequestStore.eligibility,
+    request: updateRequestStore.request,
+    isCompanyAccount: userStore.isCompanyAccount,
+  })
+);
 
-const canEditDestination = computed((): boolean => {
-  return (
-    props.allowEditDestination &&
-    !!props.parcelData &&
-    hasCod.value &&
-    !changeRequest.value
-  );
-});
+const canEditDestination = computed(
+  (): boolean => props.allowEditDestination && uiState.value === "canEdit"
+);
+
+// Shown as a hint when the server says the parcel cannot be corrected right now.
+const blockedMessage = computed((): string =>
+  props.allowEditDestination && uiState.value === "blocked"
+    ? updateRequestStore.eligibility?.message || ""
+    : ""
+);
 
 const requestedInfoOpen = ref(false);
-const cancelModalOpen = ref(false);
-const cancelStep = ref<"confirm" | "success">("confirm");
-const cancelling = ref(false);
 
-const openCancelRequest = () => {
-  cancelStep.value = "confirm";
-  cancelModalOpen.value = true;
-};
-
-const confirmCancelRequest = async () => {
-  cancelling.value = true;
-  try {
-    await manageOrderStore.cancelChangeDestination(shipmentNumber.value);
-    cancelStep.value = "success";
-  } catch (error) {
-    cancelModalOpen.value = false;
-    notification.error({
-      message: t("common.error"),
-      description: t("changeDestination.cancelFailed"),
-      placement: "topRight",
+// Old → new rows for the requested-details dialog. A null `new_*` means "not
+// requested", not "requested as null" — those rows are omitted entirely.
+const requestedRows = computed(() => {
+  const r = changeRequest.value;
+  if (!r) return [];
+  const rows: { label: string; from: string; to: string }[] = [];
+  if (r.new_receiver_name != null) {
+    rows.push({
+      label: t("changeDestination.receiverName"),
+      from: r.old_receiver_name || "-",
+      to: r.new_receiver_name,
     });
-  } finally {
-    cancelling.value = false;
   }
-};
-
-// Close the side dialogs whenever the drawer itself closes or switches parcel.
-watch([() => props.modelValue, shipmentNumber], () => {
-  requestedInfoOpen.value = false;
-  cancelModalOpen.value = false;
+  if (r.new_receiver_tel != null) {
+    rows.push({
+      label: t("changeDestination.receiverPhone"),
+      from: r.old_receiver_tel || "-",
+      to: r.new_receiver_tel,
+    });
+  }
+  if (r.new_end_branch != null) {
+    rows.push({
+      label: t("changeDestination.newDestination"),
+      from: r.old_end_branch?.name || "-",
+      to: r.new_end_branch.name,
+    });
+  }
+  if (r.new_cod_amount != null) {
+    rows.push({
+      label: t("changeDestination.codAmount"),
+      from: `₭ ${Number(r.old_cod_amount ?? 0).toLocaleString()}`,
+      to: `₭ ${r.new_cod_amount.toLocaleString()}`,
+    });
+  }
+  return rows;
 });
+
+// Load eligibility + the latest request whenever the drawer shows a parcel.
+// Both are fired in parallel inside the store and neither may block rendering.
+watch(
+  [() => props.modelValue, shipmentNumber],
+  ([open, num]) => {
+    requestedInfoOpen.value = false;
+    if (!open || !num) return;
+    if (userStore.isCompanyAccount) return; // would be a bare 403
+    updateRequestStore.loadFor(String(num));
+  },
+  { immediate: true }
+);
+
+/*
+ * Cancelling a request is intentionally not available: the backend has no cancel
+ * endpoint and none is planned, because a pending request blocks staff from signing
+ * the shipment, so the decision belongs to the destination branch. The UI is kept
+ * here (and in the locale files) in case a cancel endpoint is added later.
+ *
+ * const cancelModalOpen = ref(false);
+ * const cancelStep = ref<"confirm" | "success">("confirm");
+ * const cancelling = ref(false);
+ * const openCancelRequest = () => { cancelStep.value = "confirm"; cancelModalOpen.value = true; };
+ * const confirmCancelRequest = async () => { ...call the cancel endpoint... };
+ */
 
 // Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
 const payType = computed((): string => {

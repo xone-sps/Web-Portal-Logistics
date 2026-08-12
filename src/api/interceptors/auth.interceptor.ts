@@ -26,9 +26,17 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 /**
- * Setup authentication interceptors
+ * Setup authentication interceptors.
+ *
+ * `handleAuthErrors: false` installs only the request interceptor (bearer token +
+ * Locale header). Use it for optional, best-effort calls: the response interceptor
+ * reacts to a 401 by refreshing, and refreshTokenAction() logs the user out on any
+ * failure — which must not happen because a side feature is unavailable.
  */
-export const setupAuthInterceptor = (apiInstance: AxiosInstance) => {
+export const setupAuthInterceptor = (
+  apiInstance: AxiosInstance,
+  { handleAuthErrors = true }: { handleAuthErrors?: boolean } = {}
+) => {
   // Request interceptor - Add token to headers
   apiInstance.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
@@ -53,6 +61,8 @@ export const setupAuthInterceptor = (apiInstance: AxiosInstance) => {
     },
     (error) => Promise.reject(error)
   );
+
+  if (!handleAuthErrors) return;
 
   // Response interceptor - Handle token refresh
   apiInstance.interceptors.response.use(

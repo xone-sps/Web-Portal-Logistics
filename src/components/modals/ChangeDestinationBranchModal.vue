@@ -14,8 +14,25 @@
       <a-step :title="t('changeDestination.successTitle')" />
     </a-steps>
 
+    <!-- Loading the eligibility seed -->
+    <div v-if="store.loading" class="py-8 text-center">
+      <a-spin />
+    </div>
+
+    <!-- The server refused before we even started -->
+    <div v-else-if="!current" class="py-4">
+      <a-alert
+        type="error"
+        show-icon
+        :message="store.eligibility?.message || t('changeDestination.notEligible')"
+      />
+      <a-button block class="!mt-4" @click="handleCancel">
+        {{ t('changeDestination.close') }}
+      </a-button>
+    </div>
+
     <!-- Step 1: Edit form -->
-    <div v-if="step === 'form'">
+    <div v-else-if="step === 'form'">
       <a-alert
         type="warning"
         show-icon
@@ -23,7 +40,18 @@
         :message="t('changeDestination.warning')"
       />
 
-      <a-form layout="vertical" ref="formRef" :model="form" :rules="rules">
+      <!-- A domain refusal from a previous submit attempt -->
+      <a-alert
+        v-if="refusalMessage"
+        type="error"
+        show-icon
+        closable
+        class="!mb-4 warning-sm"
+        :message="refusalMessage"
+        @close="refusalMessage = ''"
+      />
+
+      <a-form layout="vertical" ref="formRef" :model="form">
         <p class="text-sm font-semibold text-gray-700 !mb-2">
           {{ t('changeDestination.shipmentInfo') }}
         </p>
@@ -35,40 +63,46 @@
         <p class="text-sm font-semibold text-gray-700 !mb-2">
           {{ t('changeDestination.receiverInfo') }}
         </p>
-        <a-form-item :label="t('changeDestination.receiverPhone')" name="receiverPhone">
-          <a-input-group compact>
-            <a-form-item-rest>
-              <a-select v-model:value="prefixPhone" style="width: 80px">
-                <a-select-option value="020">020</a-select-option>
-                <a-select-option value="030">030</a-select-option>
-              </a-select>
-            </a-form-item-rest>
-            <a-input
-              v-model:value="form.receiverPhone"
-              :maxlength="8"
-              style="width: calc(100% - 80px)"
-              :placeholder="t('changeDestination.receiverPhone')"
-              type="number"
-              @input="onPhoneInput"
-            />
-          </a-input-group>
+        <a-form-item
+          :label="t('changeDestination.receiverPhone')"
+          :validate-status="fieldErrors.receiver_tel ? 'error' : ''"
+          :help="fieldErrors.receiver_tel"
+        >
+          <!-- Bare subscriber number: the server strips trunk prefixes itself and
+               rejects anything longer than 8 digits, so never prepend 020/030. -->
+          <a-input
+            v-model:value="form.receiverTel"
+            :maxlength="8"
+            :placeholder="t('changeDestination.receiverPhoneHint')"
+            @input="onPhoneInput"
+          />
         </a-form-item>
-        <a-form-item :label="t('changeDestination.receiverName')" name="receiverName">
-          <a-input v-model:value="form.receiverName" />
+
+        <a-form-item
+          :label="t('changeDestination.receiverName')"
+          :validate-status="fieldErrors.receiver_name ? 'error' : ''"
+          :help="fieldErrors.receiver_name"
+        >
+          <a-input v-model:value="form.receiverName" :maxlength="255" />
         </a-form-item>
 
         <a-form-item :label="t('changeDestination.currentDestination')">
-          <a-input :value="currentDestinationName" disabled />
+          <a-input :value="current.end_branch?.name || '-'" disabled />
         </a-form-item>
 
-        <a-form-item :label="t('changeDestination.newDestination')" name="destinationBranchId">
+        <!-- Optional: a receiver-name-only or COD-only correction is valid -->
+        <a-form-item
+          :label="t('changeDestination.newDestination')"
+          :validate-status="fieldErrors.end_branch_id ? 'error' : ''"
+          :help="fieldErrors.end_branch_id || t('changeDestination.branchOptional')"
+        >
           <a-select
-            v-model:value="form.destinationBranchId"
-            :options="branchOptions"
+            v-model:value="form.endBranchId"
+            :options="store.branches"
             :placeholder="t('changeDestination.searchBranch')"
             show-search
             :filter-option="filterBranch"
-            :loading="manageOrderStore.loading"
+            :loading="store.branchesLoading"
             :listHeight="288"
             allow-clear
             option-label-prop="label"
@@ -89,17 +123,52 @@
           </a-select>
         </a-form-item>
 
-        <div class="flex justify-between items-center bg-gray-50 rounded px-3 py-2 !mb-4">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.codAmount') }}</span>
-          <span class="text-sm font-semibold">₭ {{ codAmount.toLocaleString() }}</span>
-        </div>
+        <a-form-item
+          v-if="codApplicable"
+          :label="t('changeDestination.codAmount')"
+          :validate-status="fieldErrors.cod_amount ? 'error' : ''"
+          :help="fieldErrors.cod_amount"
+        >
+          <a-input-number
+            v-model:value="form.codAmount"
+            :min="0"
+            :max="1000000000"
+            :step="1000"
+            class="!w-full"
+            :formatter="(v: any) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')"
+            :parser="(v: any) => v.replace(/,/g, '')"
+            addon-after="₭"
+          />
+        </a-form-item>
+
+        <a-form-item
+          :label="t('changeDestination.remark')"
+          :validate-status="fieldErrors.remark ? 'error' : ''"
+          :help="fieldErrors.remark"
+        >
+          <a-textarea
+            v-model:value="form.remark"
+            :rows="2"
+            :maxlength="1000"
+            show-count
+            :placeholder="t('changeDestination.remarkHint')"
+          />
+        </a-form-item>
       </a-form>
 
       <div class="flex justify-end">
-        <a-button type="primary" class="!bg-red-500 !border-red-500" @click="goToReview">
+        <a-button
+          type="primary"
+          class="!bg-red-500 !border-red-500"
+          :disabled="!hasAnyChange"
+          @click="goToReview"
+        >
           {{ t('changeDestination.next') }}
         </a-button>
       </div>
+      <p v-if="!hasAnyChange" class="text-xs text-gray-400 text-right !mt-2">
+        {{ t('changeDestination.errNoChange') }}
+      </p>
     </div>
 
     <!-- Step 2: Review -->
@@ -115,37 +184,36 @@
       <p class="text-sm font-semibold text-gray-700 !mb-2">
         {{ t('changeDestination.newDestInfo') }}
       </p>
-            <a-alert
+      <a-alert
         type="warning"
         show-icon
         class="!mb-4 !pr-2 warning-sm"
         :message="t('changeDestination.reviewWarning')"
       />
+
+      <!-- Only the fields that actually change -->
       <div class="border border-red-200 rounded px-3 py-3 !mb-4">
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.newDestination') }}</span>
-          <span class="text-sm font-semibold text-red-500">{{ selectedBranchName }}</span>
+        <div v-for="row in changedRows" :key="row.label" class="flex justify-between py-1 gap-3">
+          <span class="text-sm text-gray-500 shrink-0">{{ row.label }}</span>
+          <span class="text-sm text-right">
+            <span class="text-gray-400 line-through !mr-2">{{ row.from }}</span>
+            <span class="font-semibold text-red-500">{{ row.to }}</span>
+          </span>
         </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverName') }}</span>
-          <span class="text-sm font-semibold">{{ form.receiverName || '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverPhone') }}</span>
-          <span class="text-sm font-semibold">{{ fullPhone || '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.codAmount') }}</span>
-          <span class="text-sm font-semibold">₭ {{ codAmount.toLocaleString() }}</span>
+        <div v-if="form.remark" class="flex justify-between py-1 gap-3 border-t border-gray-100 !mt-2 !pt-2">
+          <span class="text-sm text-gray-500 shrink-0">{{ t('changeDestination.remark') }}</span>
+          <span class="text-sm text-right">{{ form.remark }}</span>
         </div>
       </div>
 
       <div class="flex justify-between">
-        <a-button @click="step = 'form'">{{ t('changeDestination.back') }}</a-button>
+        <a-button :disabled="store.submitting" @click="step = 'form'">
+          {{ t('changeDestination.back') }}
+        </a-button>
         <a-button
           type="primary"
           class="!bg-red-500 !border-red-500"
-          :loading="manageOrderStore.loading"
+          :loading="store.submitting"
           @click="handleConfirm"
         >
           {{ t('changeDestination.confirmSubmit') }}
@@ -153,7 +221,7 @@
       </div>
     </div>
 
-    <!-- Step 3: Success -->
+    <!-- Step 3: Success — filed, NOT applied -->
     <div v-else class="py-4">
       <div class="text-center">
         <CheckCircleFilled class="!text-green-500" style="font-size: 56px" />
@@ -165,21 +233,9 @@
         {{ t('changeDestination.newDestInfo') }}
       </p>
       <div class="border border-gray-200 rounded px-3 py-3 !mb-5">
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverName') }}</span>
-          <span class="text-sm font-semibold">{{ form.receiverName || '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.receiverPhone') }}</span>
-          <span class="text-sm font-semibold">{{ fullPhone || '-' }}</span>
-        </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.newDestination') }}</span>
-          <span class="text-sm font-semibold text-red-500">{{ selectedBranchName }}</span>
-        </div>
-        <div class="flex justify-between py-1">
-          <span class="text-sm text-gray-500">{{ t('changeDestination.codAmount') }}</span>
-          <span class="text-sm font-semibold">₭ {{ codAmount.toLocaleString() }}</span>
+        <div v-for="row in changedRows" :key="row.label" class="flex justify-between py-1 gap-3">
+          <span class="text-sm text-gray-500 shrink-0">{{ row.label }}</span>
+          <span class="text-sm font-semibold text-right">{{ row.to }}</span>
         </div>
       </div>
 
@@ -195,10 +251,15 @@ import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { notification } from "ant-design-vue";
 import { CheckCircleFilled, SearchOutlined } from "@ant-design/icons-vue";
-import { useManageOrderStore } from "@/stores/parcel/manageOrderStore";
+import { useUpdateRequestStore } from "@/stores/parcel/updateRequestStore";
+import {
+  readApiRefusal,
+  isStaleBranchReason,
+  type CreateUpdateRequestPayload,
+} from "@/utils/updateRequest";
 
 const { t } = useI18n();
-const manageOrderStore = useManageOrderStore();
+const store = useUpdateRequestStore();
 
 const props = defineProps<{
   modelValue: boolean;
@@ -212,72 +273,93 @@ const step = ref<Step>("form");
 const stepIndex = computed(() => (step.value === "form" ? 0 : step.value === "review" ? 1 : 2));
 
 const formRef = ref();
-const prefixPhone = ref<string>("020");
+const refusalMessage = ref("");
+const fieldErrors = reactive<Record<string, string>>({});
+
 const form = reactive({
-  receiverPhone: "",
   receiverName: "",
-  destinationBranchId: undefined as string | undefined,
+  receiverTel: "",
+  endBranchId: undefined as number | undefined,
+  codAmount: null as number | null,
+  remark: "",
 });
 
-// Keep only digits (matches the phone input pattern used elsewhere).
+const shipmentNumber = computed((): string =>
+  String(props.parcel?.bill_number || props.parcel?.shipment_number || "")
+);
+
+// Seed and diff base — `current` is ABSENT on any refusal, never null.
+const current = computed(() => store.eligibility?.current ?? null);
+
+// COD may only be changed on a shipment that already carries COD.
+const codApplicable = computed(() => Number(current.value?.cod_amount ?? 0) > 0);
+
+// Keep digits only; the server accepts 6–8 digits after normalisation.
 const onPhoneInput = (e: any) => {
-  form.receiverPhone = String(e?.target?.value ?? "").replace(/\D/g, "");
+  form.receiverTel = String(e?.target?.value ?? "").replace(/\D/g, "");
 };
 
-// Full number: prefix + 8-digit local part.
-const fullPhone = computed(() =>
-  form.receiverPhone ? `${prefixPhone.value}${form.receiverPhone}` : ""
+const norm = (v: unknown) => String(v ?? "").trim();
+
+const nameChanged = computed(() => norm(form.receiverName) !== norm(current.value?.receiver_name));
+const telChanged = computed(() => norm(form.receiverTel) !== norm(current.value?.receiver_tel));
+const branchChanged = computed(
+  () => form.endBranchId != null && Number(form.endBranchId) !== Number(current.value?.end_branch?.id)
+);
+const codChanged = computed(
+  () =>
+    codApplicable.value &&
+    form.codAmount != null &&
+    Number(form.codAmount) !== Number(current.value?.cod_amount)
 );
 
-// Split an existing number into prefix (020/030) + local part.
-const initPhone = (raw: string | undefined) => {
-  const digits = String(raw ?? "").replace(/\D/g, "");
-  if (digits.startsWith("030")) {
-    prefixPhone.value = "030";
-    form.receiverPhone = digits.slice(3, 11);
-  } else if (digits.startsWith("020")) {
-    prefixPhone.value = "020";
-    form.receiverPhone = digits.slice(3, 11);
-  } else {
-    prefixPhone.value = "020";
-    form.receiverPhone = digits.slice(-8);
-  }
-};
-
-const rules = {
-  destinationBranchId: [
-    { required: true, message: () => t("changeDestination.errRequired") },
-    {
-      validator: (_rule: any, value: string) => {
-        if (value && currentBranchId.value && String(value) === String(currentBranchId.value)) {
-          return Promise.reject(t("changeDestination.errSameBranch"));
-        }
-        return Promise.resolve();
-      },
-    },
-  ],
-};
-
-const shipmentNumber = computed(
-  () => props.parcel?.shipment_number || props.parcel?.bill_number || "-"
-);
-const codAmount = computed(() => Number(props.parcel?.total_price ?? 0));
-const currentDestinationName = computed(
-  () => props.parcel?.destination_branch || props.parcel?.end_branch?.name || "-"
-);
-const currentBranchId = computed(
-  () => props.parcel?.end_branch_id ?? props.parcel?.end_branch?.id ?? null
+// The server's own rule: at least one field must actually differ. A remark alone is
+// not a change — it would come back as `no_change`.
+const hasAnyChange = computed(
+  () => nameChanged.value || telChanged.value || branchChanged.value || codChanged.value
 );
 
-const branchOptions = computed(() => manageOrderStore.destinationBranches || []);
 const selectedBranchName = computed(() => {
-  const found = branchOptions.value.find(
-    (b: any) => String(b.value) === String(form.destinationBranchId)
-  );
+  const found = store.branches.find((b: any) => Number(b.value) === Number(form.endBranchId));
   return found?.label || "-";
 });
 
-// Match on branch name, address and branch code so either can be typed.
+const fmt = (n: unknown) => Number(n ?? 0).toLocaleString();
+
+// Old → new rows, only for what actually changes.
+const changedRows = computed(() => {
+  const rows: { label: string; from: string; to: string }[] = [];
+  if (nameChanged.value) {
+    rows.push({
+      label: t("changeDestination.receiverName"),
+      from: current.value?.receiver_name || "-",
+      to: form.receiverName || "-",
+    });
+  }
+  if (telChanged.value) {
+    rows.push({
+      label: t("changeDestination.receiverPhone"),
+      from: current.value?.receiver_tel || "-",
+      to: form.receiverTel || "-",
+    });
+  }
+  if (branchChanged.value) {
+    rows.push({
+      label: t("changeDestination.newDestination"),
+      from: current.value?.end_branch?.name || "-",
+      to: selectedBranchName.value,
+    });
+  }
+  if (codChanged.value) {
+    rows.push({
+      label: t("changeDestination.codAmount"),
+      from: `₭ ${fmt(current.value?.cod_amount)}`,
+      to: `₭ ${fmt(form.codAmount)}`,
+    });
+  }
+  return rows;
+});
+
 const filterBranch = (input: string, option: any) => {
   const q = input.trim().toLowerCase();
   if (!q) return true;
@@ -286,42 +368,86 @@ const filterBranch = (input: string, option: any) => {
     .some((field: string) => String(field).toLowerCase().includes(q));
 };
 
-const goToReview = async () => {
-  try {
-    await formRef.value?.validate();
-    step.value = "review";
-  } catch {
-    // validation errors shown inline
-  }
+const clearErrors = () => {
+  refusalMessage.value = "";
+  Object.keys(fieldErrors).forEach((k) => delete fieldErrors[k]);
+};
+
+const goToReview = () => {
+  clearErrors();
+  if (!hasAnyChange.value) return;
+  step.value = "review";
 };
 
 const handleConfirm = async () => {
+  clearErrors();
+
+  // Send the whole form: the server diffs it and ignores anything equal to the current
+  // value. `null` means "not requested" — it can never clear a field.
+  const payload: CreateUpdateRequestPayload = {
+    receiver_name: nameChanged.value ? form.receiverName || null : null,
+    receiver_tel: telChanged.value ? form.receiverTel || null : null,
+    end_branch_id: branchChanged.value ? Number(form.endBranchId) : null,
+    cod_amount: codChanged.value ? Number(form.codAmount) : null,
+    remark: form.remark || null,
+  };
+
   try {
-    await manageOrderStore.requestChangeDestination({
-      shipment_id: String(props.parcel?.shipment_id ?? props.parcel?.id ?? shipmentNumber.value),
-      shipment_number: shipmentNumber.value,
-      receive_branch_id: form.destinationBranchId as string,
-      receiver_name: form.receiverName,
-      receiver_phone_number: fullPhone.value,
-      branch_name: selectedBranchName.value,
-      cod_amount: codAmount.value,
-    });
+    await store.submit(shipmentNumber.value, payload);
     step.value = "success";
     emit("success");
-  } catch (error) {
+  } catch (error: any) {
+    const refusal = readApiRefusal(error);
+
+    if (refusal.kind === "fields") {
+      Object.entries(refusal.errors).forEach(([key, msgs]) => {
+        fieldErrors[key] = Array.isArray(msgs) ? msgs[0] : String(msgs);
+      });
+      step.value = "form";
+      return;
+    }
+
+    if (refusal.kind === "reason") {
+      // The message is already localized by the server; branch on the code only.
+      refusalMessage.value = refusal.message || t("changeDestination.submitFailed");
+      step.value = "form";
+
+      // The picker and the submit are separate requests, so a branch can go stale in
+      // the gap. Re-fetch the list and make the user pick again.
+      if (isStaleBranchReason(refusal.reason)) {
+        form.endBranchId = undefined;
+        await store.fetchSelectableBranches(shipmentNumber.value);
+      }
+
+      // A request already exists — re-read it so the drawer stops offering the button.
+      if (refusal.reason === "already_requested") {
+        await store.refreshRequest(shipmentNumber.value);
+        emit("success");
+        emit("update:modelValue", false);
+      }
+      return;
+    }
+
     notification.error({
       message: t("common.error"),
       description: t("changeDestination.submitFailed"),
       placement: "topRight",
     });
+    step.value = "form";
   }
 };
 
 const resetState = () => {
   step.value = "form";
-  initPhone(props.parcel?.receiver_phone_number);
-  form.receiverName = props.parcel?.receiver_name || "";
-  form.destinationBranchId = undefined;
+  clearErrors();
+  const c = current.value;
+  // Seed from eligibility, never from the tracking payload: what the form shows is what
+  // the server diffs the submission against.
+  form.receiverName = c?.receiver_name || "";
+  form.receiverTel = c?.receiver_tel || "";
+  form.endBranchId = undefined;
+  form.codAmount = c?.cod_amount ?? null;
+  form.remark = "";
 };
 
 const handleCancel = () => emit("update:modelValue", false);
@@ -330,24 +456,33 @@ const handleClose = () => emit("update:modelValue", false);
 watch(
   () => props.modelValue,
   async (open) => {
-    if (open) {
-      resetState();
-      if (!manageOrderStore.destinationBranches.length) {
-        await manageOrderStore.fetchOriginBranch();
-      }
+    if (!open) return;
+    const num = shipmentNumber.value;
+    if (!num) {
+      emit("update:modelValue", false);
+      return;
     }
+    // The drawer already loaded these, but re-read so a stale eligibility snapshot
+    // cannot seed the form with values the server has since changed.
+    await store.loadFor(num);
+    if (!store.eligibility?.can_update) {
+      resetState();
+      return;
+    }
+    resetState();
+    await store.fetchSelectableBranches(num);
   }
 );
 </script>
 
 <style scoped>
-.warning-sm :deep(.ant-alert-message) {
-  font-size: 12px;
-  line-height: 1.4;
-}
 /* Two-line branch rows need a taller option than the antd default */
 .branch-select :deep(.ant-select-item-option-content) {
   white-space: normal;
+}
+.warning-sm :deep(.ant-alert-message) {
+  font-size: 12px;
+  line-height: 1.4;
 }
 .warning-sm :deep(.ant-alert-icon) {
   margin-inline-end: 8px !important;

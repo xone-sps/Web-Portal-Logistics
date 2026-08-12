@@ -38,8 +38,9 @@ const InboundDelivered = () => import("@/pages/parcel/inboundParcel/InboundDeliv
 
 // Return Parcel pages
 const IndexReturn = () => import("@/pages/parcel/returnParcel/ReturnIndex.vue");
-const PendingReturn = () => import("@/pages/parcel/returnParcel/PendingReturn.vue");
-const Returned = () => import("@/pages/parcel/returnParcel/Returned.vue");
+const ReturnList = () => import("@/pages/parcel/returnParcel/ReturnList.vue");
+const ChangeDestinationList = () =>
+  import("@/pages/parcel/changeDestination/ChangeDestinationList.vue");
 const ParcelDetail = () => import("@/pages/parcel/ParcelDetail.vue");
 
 // Address pages
@@ -303,6 +304,17 @@ export const userRoutes: RouteRecordRaw[] = [
           },
         ],
       },
+      // change-destination requests
+      {
+        path: "change-destination",
+        name: "change-destination-list",
+        component: ChangeDestinationList,
+        meta: {
+          requiresAuth: true,
+          title: "route.changeDestinationTitle",
+          description: "",
+        },
+      },
       // return parcel route
       {
         path: "return",
@@ -310,24 +322,25 @@ export const userRoutes: RouteRecordRaw[] = [
         meta: { requiresAuth: true, title: "route.returnTitle", description: "" },
         children: [
           {
-            path: "pending",
-            name: "pending-return",
-            component: PendingReturn,
+            path: "",
+            name: "return-list",
+            component: ReturnList,
             meta: {
               requiresAuth: true,
               title: "route.returnTitle",
               description: "",
             },
           },
+          // The old tabs are now the status filter; keep the links working.
+          {
+            path: "pending",
+            name: "pending-return",
+            redirect: { name: "return-list", query: { status: "returned_processing" } },
+          },
           {
             path: "returned",
             name: "success-returned",
-            component: Returned,
-            meta: {
-              requiresAuth: true,
-              title: "route.returnTitle",
-              description: "",
-            },
+            redirect: { name: "return-list", query: { status: "returned_success" } },
           },
         ],
       },

@@ -103,9 +103,15 @@
             </router-link>
           </a-menu-item>
           <a-menu-item key="/parcel/return">
-            <router-link to="/parcel/return/pending" class="flex items-center gap-2">
+            <router-link to="/parcel/return" class="flex items-center gap-2">
               <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.returns') }}</span>
+            </router-link>
+          </a-menu-item>
+          <a-menu-item key="/parcel/change-destination">
+            <router-link to="/parcel/change-destination" class="flex items-center gap-2">
+              <img :src="box_fill" alt="Change destination Icon" class="w-6 h-6"/>
+              <span v-if="!collapsed" class="text-menu">{{ t('sidebar.changeDestination') }}</span>
             </router-link>
           </a-menu-item>
           <a-menu-item key="/report/parcel">
@@ -194,6 +200,8 @@ watchEffect(() => {
     selectedKeys.value = ["/parcel/outbound"];
   } else if (path.startsWith("/parcel/inbound")) {
     selectedKeys.value = ["/parcel/inbound"];
+  }else if (path.startsWith("/parcel/change-destination")) {
+    selectedKeys.value = ["/parcel/change-destination"];
   }else if (path.startsWith("/parcel/return")) {
     selectedKeys.value = ["/parcel/return"]; 
   }else if (path.startsWith("/profile")) {

@@ -1,4 +1,27 @@
-# Change Destination Branch — Backend API Specification
+# ⚠️ SUPERSEDED — Change Destination Branch (original frontend-side request)
+
+> **Do not implement from this file.** It was our request to the backend, written against
+> a local mock before the API existed. The backend replied with a different design, and
+> **that reply is the contract**:
+>
+> ### → `src/utils/SHIPMENT_UPDATE_REQUEST_WEB_PORTAL_INTEGRATION.md`
+>
+> What this file got wrong, in short:
+> - The feature is **"shipment update request"** — it corrects receiver name, receiver
+>   phone, destination branch **and COD amount**, not just the branch.
+> - Endpoints are `v2/auth/users/me/shipments/{billNumber}/update-request*`, keyed on the
+>   **bill number in the URL path**. The paths below do not exist.
+> - **There is no cancel endpoint and none is planned.**
+> - Status is **deliberately not** added to `GET /v1/orders/tracking/{number}` — that
+>   endpoint is public, so the status needs its own authenticated call.
+> - Statuses are `pending` / `approved` / `rejected`, not `pending_review` / `cancelled`.
+> - The window opens only **after the parcel arrives** at its destination branch.
+>
+> Kept for history: it records what the UI originally assumed and the questions we asked.
+
+---
+
+# Change Destination Branch — Backend API Specification (original request)
 
 Customer-facing feature that lets a customer request a change of the **destination branch**
 of a parcel that is already in transit, and lets them cancel that request while it is still

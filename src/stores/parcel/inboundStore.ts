@@ -181,6 +181,78 @@ export const useInboundParcelStore = defineStore("inboundStore", {
       }
     },
 
+    /**
+     * Return parcels across BOTH return statuses ("all" in the status filter).
+     *
+     * The orders endpoint takes a single `status`, and there is no value meaning
+     * "any return", so this fires one pair of calls per status and merges them.
+     * Cursor pagination cannot span two independent cursors, so the caller hides
+     * the pager in this mode and shows how many rows are on screen.
+     * Replace with a single call once the API accepts a combined return status.
+     */
+    async fetchInboundReturnCombined({
+      query = "",
+      startDate = "",
+      endDate = "",
+      sort_order = "desc",
+    } = {}) {
+      this.loading = true;
+      this.inboundList = [];
+      this.count = 0;
+
+      const statuses = ["returned_processing", "returned_success"];
+      const baseParams: Record<string, any> = {
+        q: query || this.query,
+        start_date: formatDate(startDate),
+        end_date: formatDate(endDate),
+        use_cursor: true,
+        cursor: "",
+        sort_order,
+      };
+
+      try {
+        const results = await Promise.all(
+          statuses.map(async (status) => {
+            const [countRes, dataRes] = await Promise.all([
+              api.get("v1/auth/users/me/shipments/orders", {
+                params: { ...baseParams, status, is_only_count: true },
+              }),
+              api.get("v1/auth/users/me/shipments/orders", {
+                params: { ...baseParams, status, limit: this.pagination.pageSize },
+              }),
+            ]);
+            return {
+              count: !countRes.data?.error ? countRes.data?.count || 0 : 0,
+              rows: !dataRes.data?.error ? dataRes.data?.data || [] : [],
+            };
+          })
+        );
+
+        this.count = results.reduce((sum, r) => sum + r.count, 0);
+
+        const merged = results
+          .flatMap((r) => r.rows)
+          .sort((a: any, b: any) => {
+            const key = (x: any) => x?.created_at || x?.start_date_actual || "";
+            return String(key(b)).localeCompare(String(key(a)));
+          })
+          .map((item: any) => Object.freeze(item));
+
+        this.allInboundList = merged;
+        this.inboundList = merged;
+        // No single cursor spans both statuses — the pager stays hidden here.
+        this.pagination.nextPageUrl = null;
+        this.pagination.prevPageUrl = null;
+        this.pagination.cursor = "";
+        this.pagination.currentPage = 1;
+        this.pagination.totalItems = this.count;
+      } catch (error) {
+        throw error;
+      } finally {
+        this.loading = false;
+      }
+    },
+
     // Return parcel - Fetch only data (for pagination)
     async fetchInboundDataReturn({
       status = "",

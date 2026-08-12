@@ -117,14 +117,10 @@
 
   <ViewTracking v-model="openTracking" :title="t('cod.parcelDetail')" :parcel-data="shipmentInfo"
     :tracking-events="trackingEvents" :show-nav="true" :has-prev="hasPrev" :has-next="hasNext"
-    :allow-edit-destination="true"
-    @prev="goPrevTracking" @next="goNextTracking" @edit-destination="openChangeDestination" />
-
-  <ChangeDestinationBranchModal
-    v-model="openChangeDest"
-    :parcel="changeDestParcel"
-    @success="handleChangeDestSuccess"
-  />
+    @prev="goPrevTracking" @next="goNextTracking" />
+  <!-- No change-destination entry point here: the correction only opens after the
+       parcel has ARRIVED at its destination branch, so every in-transit row would be
+       refused with `not_arrived`. The action lives on the Arrived tab. -->
 </template>
 
 <script setup lang="ts">
@@ -145,7 +141,6 @@ import { makeOutboundProcessingColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification, message } from "ant-design-vue";
 import SaveBill from "@/components/PrintBill.vue";
-import ChangeDestinationBranchModal from "@/components/modals/ChangeDestinationBranchModal.vue";
 import { downloadOutboundExcel } from "@/utils/exportOutbound";
 
 const { t } = useI18n();
@@ -237,19 +232,6 @@ const openTrackingEvent = async (trackingNumber: string) => {
     // Error handling is already done in the composable
     console.error("Tracking error:", error);
   }
-};
-
-// Change-destination-branch flow
-const openChangeDest = ref(false);
-const changeDestParcel = ref<Record<string, any> | null>(null);
-
-const openChangeDestination = (parcel: Record<string, any>) => {
-  changeDestParcel.value = parcel;
-  openChangeDest.value = true;
-};
-
-const handleChangeDestSuccess = () => {
-  handleSearch();
 };
 
 const billRef = ref<HTMLElement | null>(null);

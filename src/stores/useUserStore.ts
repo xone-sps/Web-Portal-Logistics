@@ -26,6 +26,8 @@ interface SignInResponse {
   refresh_token: string;
   authUser: User;
   permissionRole: Permission[];
+  /** Plain role names, e.g. ["generalcustomer"]. Used to gate features by role. */
+  roleUser?: string[];
 }
 
 interface RefreshTokenResponse {
@@ -38,11 +40,25 @@ interface UserState {
   token: string;
   refreshToken: string;
   permissions: Permission[];
+  roleUser: string[];
   isLoading: boolean;
   selectedProvince: { id: number; name: string } | null;
   selectedDistrict: { id: number; name: string } | null;
   selectedVillage: { id: number; name: string } | null;
 }
+
+// Read a JSON array out of localStorage without ever throwing. The store's state
+// initializer runs before loadUser()'s try/catch can help, so a corrupt value here
+// would stop the store being created at all and break every authenticated page.
+const readStoredArray = (key: string): string[] => {
+    try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+};
 
 // Get base URL from environment or use default
 const getBaseURL = (): string => {
@@ -64,6 +80,7 @@ export const useUserStore = defineStore('user', {
         token: localStorage.getItem('token') || '',
         refreshToken: localStorage.getItem('refresh_token') || '',
         permissions: [],
+        roleUser: readStoredArray('role_user'),
         isLoading: false,
         selectedProvince: null,
         selectedDistrict: null,
@@ -79,7 +96,11 @@ export const useUserStore = defineStore('user', {
         // Check if user has specific permission
         hasPermission: (state) => (permission: string) => {
             return state.permissions.some((p: Permission) => p.name === permission);
-        }
+        },
+        // Shipment update request is gated to generalcustomer|vipcustomer by middleware.
+        // A companycustomer gets a bare 403 with no `reason` to render, so the entry
+        // point has to be hidden client-side instead.
+        isCompanyAccount: (state) => state.roleUser.includes('companycustomer'),
     },
     actions: {
         // Create api instance for this store
@@ -101,18 +122,20 @@ export const useUserStore = defineStore('user', {
                 });
 
                 if (response.data) {
-                    const { access_token, refresh_token, authUser, permissionRole } = response.data;
+                    const { access_token, refresh_token, authUser, permissionRole, roleUser } = response.data;
 
                     this.token = access_token;
                     this.refreshToken = refresh_token;
                     this.user = authUser;
                     this.permissions = permissionRole;
+                    this.roleUser = Array.isArray(roleUser) ? roleUser : [];
 
                     // ✅ Save to localStorage
                     localStorage.setItem('token', access_token);
                     localStorage.setItem('refresh_token', refresh_token);
                     localStorage.setItem('user', JSON.stringify(authUser));
                     localStorage.setItem('permissions', JSON.stringify(permissionRole));
+                    localStorage.setItem('role_user', JSON.stringify(this.roleUser));
 
                     // Note: API headers are set automatically via getApi() method
                 }
@@ -129,12 +152,14 @@ export const useUserStore = defineStore('user', {
             this.refreshToken = '';
             this.user = null;
             this.permissions = [];
+            this.roleUser = [];
 
             // ✅ Clear storage
             localStorage.removeItem('token');
             localStorage.removeItem('refresh_token');
             localStorage.removeItem('user');
             localStorage.removeItem('permissions');
+            localStorage.removeItem('role_user');
 
             // Note: Authorization headers are managed automatically via getApi() method
         },
@@ -152,6 +177,7 @@ export const useUserStore = defineStore('user', {
                     this.refreshToken = refreshToken || '';
                     this.user = JSON.parse(user) as User;
                     this.permissions = JSON.parse(permissions || '[]') as Permission[];
+                    this.roleUser = readStoredArray('role_user');
 
                     // Note: Token headers are set automatically via getApi() method
                 }

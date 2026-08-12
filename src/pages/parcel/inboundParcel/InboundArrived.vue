@@ -110,16 +110,12 @@
     :show-nav="true"
     :has-prev="hasPrev"
     :has-next="hasNext"
-    :allow-edit-destination="true"
     @prev="goPrevTracking"
     @next="goNextTracking"
-    @edit-destination="openChangeDestination"
   />
-  <ChangeDestinationBranchModal
-    v-model="openChangeDest"
-    :parcel="changeDestParcel"
-    @success="handleChangeDestSuccess"
-  />
+  <!-- No change-destination entry point: inbound rows are fetched with
+       type="receive", so the portal user is the RECEIVER, and only the SENDER
+       may file a correction (every row would answer `not_sender`). -->
 </template>
 
 <script setup lang="ts">
@@ -137,7 +133,6 @@ import { makeInboundStatusColumns } from "@/utils/tableColumns";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 import ViewTracking from "@/components/modals/TrackingView.vue";
-import ChangeDestinationBranchModal from "@/components/modals/ChangeDestinationBranchModal.vue";
 
 const { t } = useI18n();
 const inboundStore = useInboundParcelStore();
@@ -157,19 +152,6 @@ const rowClassName = (record: any) =>
     : "";
 
 const columns = computed(() => makeInboundStatusColumns(t));
-
-// Change-destination-branch flow
-const openChangeDest = ref(false);
-const changeDestParcel = ref<Record<string, any> | null>(null);
-
-const openChangeDestination = (parcel: Record<string, any>) => {
-  changeDestParcel.value = parcel;
-  openChangeDest.value = true;
-};
-
-const handleChangeDestSuccess = () => {
-  handleSearch();
-};
 
 // Filter data based on search query
 const filteredData = computed(() => {
