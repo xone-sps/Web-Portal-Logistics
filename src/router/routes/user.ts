@@ -55,6 +55,13 @@ const ChangePasswordVue = () => import("@/pages/auth/ChangePassword.vue");
 // Report pages
 const ReportParcel = () => import("@/pages/reportParcel/ReportParcel.vue");
 
+// Issue report pages (ແຈ້ງບັນຫາພັດສະດຸ) — a separate module from the legacy
+// /report/parcel screen above, which is left untouched.
+const IssueIndex = () => import("@/pages/issueParcel/IssueIndex.vue");
+const IssueCreate = () => import("@/pages/issueParcel/IssueCreate.vue");
+const IssueDetail = () => import("@/pages/issueParcel/IssueDetail.vue");
+const CompensationAccount = () => import("@/pages/issueParcel/CompensationAccount.vue");
+
 // COD Report pages
 const CodReport = () => import("@/pages/reportCod/CodReport.vue");
 const CodBillList = () => import("@/pages/reportCod/CodBillList.vue");
@@ -452,6 +459,41 @@ export const userRoutes: RouteRecordRaw[] = [
         name: "report-cod-shipments",
         component: ShipmentStatusList,
         meta: { requiresAuth: true, title: "route.codReportShipmentsTitle", description: "" },
+      },
+    ],
+  },
+  // Parcel issue reports. Its own tree so the legacy /report/parcel page keeps working.
+  {
+    path: "/issue",
+    component: DefaultLayout,
+    children: [
+      {
+        path: "",
+        redirect: "/issue/list",
+      },
+      {
+        path: "list",
+        name: "issue-list",
+        component: IssueIndex,
+        meta: { requiresAuth: true, title: "route.issueListTitle", description: "" },
+      },
+      {
+        path: "create",
+        name: "issue-create",
+        component: IssueCreate,
+        meta: { requiresAuth: true, title: "route.issueCreateTitle", description: "" },
+      },
+      {
+        path: "detail/:id",
+        name: "issue-detail",
+        component: IssueDetail,
+        meta: { requiresAuth: true, title: "route.issueDetailTitle", description: "" },
+      },
+      {
+        path: "account",
+        name: "issue-account",
+        component: CompensationAccount,
+        meta: { requiresAuth: true, title: "route.issueAccountTitle", description: "" },
       },
     ],
   },

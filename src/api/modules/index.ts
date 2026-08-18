@@ -7,3 +7,4 @@ export * from './user.api';
 export * from './address.api';
 export * from './shipping.api';
 export * from './report.api';
+export * from './claim.api';

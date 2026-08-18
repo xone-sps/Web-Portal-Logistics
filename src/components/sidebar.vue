@@ -89,7 +89,12 @@
       <!-- Tracking Section -->
       <div class="!mt-4 mb-6">
         <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">{{ t('sidebar.tracking') }}</p>
-        <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
+        <a-menu
+          v-model:selectedKeys="selectedKeys"
+          v-model:openKeys="openKeys"
+          mode="inline"
+          class="!border-none"
+        >
                     <a-menu-item key="/parcel/inbound">
             <router-link to="/parcel/inbound" class="flex items-center gap-2">
               <img :src="open_box" alt="Open Box Icon" class="w-6 h-6"/>
@@ -120,6 +125,26 @@
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.reportDamage') }}</span>
             </router-link>
           </a-menu-item>
+
+          <!-- ແຈ້ງບັນຫາພັດສະດຸ — the new module. Separate from the item above, which
+               still points at the legacy /report/parcel screen. -->
+          <a-sub-menu key="/issue">
+            <template #title>
+              <span class="flex items-center gap-2">
+                <ExclamationCircleOutlined class="text-xl text-gray-600"/>
+                <span v-if="!collapsed" class="text-menu">{{ t('sidebar.issue') }}</span>
+              </span>
+            </template>
+            <a-menu-item key="/issue/list">
+              <router-link to="/issue/list">{{ t('sidebar.issueList') }}</router-link>
+            </a-menu-item>
+            <a-menu-item key="/issue/create">
+              <router-link to="/issue/create">{{ t('sidebar.issueCreate') }}</router-link>
+            </a-menu-item>
+            <a-menu-item key="/issue/account">
+              <router-link to="/issue/account">{{ t('sidebar.issueAccount') }}</router-link>
+            </a-menu-item>
+          </a-sub-menu>
         </a-menu>
       </div>
 
@@ -161,7 +186,8 @@ import {
   DownOutlined,
   SearchOutlined,
   OrderedListOutlined,
-  BarChartOutlined
+  BarChartOutlined,
+  ExclamationCircleOutlined
 } from "@ant-design/icons-vue";
 
 const { t } = useI18n();
@@ -183,6 +209,8 @@ import router from "@/router";
 const collapsed = ref(false);
 const route = useRoute();
 const selectedKeys = ref<string[]>([route.path]);
+/** Keeps the ແຈ້ງບັນຫາ submenu expanded while the user is inside it. */
+const openKeys = ref<string[]>([]);
 const userStore = useUserStore();
 const profile = computed(() => userStore.user);
 
@@ -203,7 +231,15 @@ watchEffect(() => {
   }else if (path.startsWith("/parcel/change-destination")) {
     selectedKeys.value = ["/parcel/change-destination"];
   }else if (path.startsWith("/parcel/return")) {
-    selectedKeys.value = ["/parcel/return"]; 
+    selectedKeys.value = ["/parcel/return"];
+  }else if (path.startsWith("/issue")) {
+    // Detail pages have no menu entry of their own — highlight the list they belong to.
+    selectedKeys.value = [path.startsWith("/issue/account")
+      ? "/issue/account"
+      : path.startsWith("/issue/create")
+        ? "/issue/create"
+        : "/issue/list"];
+    if (!openKeys.value.includes("/issue")) openKeys.value = [...openKeys.value, "/issue"];
   }else if (path.startsWith("/profile")) {
     selectedKeys.value = ["profile"];
   } else if (path.startsWith("/address")) {
