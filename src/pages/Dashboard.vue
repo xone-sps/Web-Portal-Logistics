@@ -124,10 +124,10 @@
             </div>
             <div class="text-right">
               <p class="text-gray-900 font-semibold leading-tight">
-                {{ formatNumber(shippingData?.in_bound.processing.qty) }}
+                {{ formatNumber(inboundProcessing.qty) }}
               </p>
               <p class="text-xs text-red-600">
-                {{ formatCurrency(shippingData?.in_bound.processing.total_freight || 0) }}
+                {{ formatCurrency(inboundProcessing.total_freight) }}
               </p>
             </div>
           </li>
@@ -196,10 +196,10 @@
             </div>
             <div class="text-right">
               <p class="text-gray-900 font-semibold leading-tight">
-                {{ formatNumber(shippingData?.out_bound.processing.qty) }}
+                {{ formatNumber(outboundProcessing.qty) }}
               </p>
               <p class="text-xs text-red-600">
-                {{ formatCurrency(shippingData?.out_bound.processing.total_freight || 0) }}
+                {{ formatCurrency(outboundProcessing.total_freight) }}
               </p>
             </div>
           </li>
@@ -268,10 +268,10 @@
             </div>
             <div class="text-right">
               <p class="text-gray-900 font-semibold leading-tight">
-                {{ formatNumber(shippingData?.reject.processing.qty) }}
+                {{ formatNumber(rejectProcessing.qty) }}
               </p>
               <p class="text-xs text-red-600">
-                {{ formatCurrency(shippingData?.reject.processing.total_freight || 0) }}
+                {{ formatCurrency(rejectProcessing.total_freight) }}
               </p>
             </div>
           </li>
@@ -398,7 +398,11 @@ import { useSeo, pageSeoConfig } from '@/composables/useSeo';
 type RangeValue = [Dayjs, Dayjs];
 import { useRouter } from "vue-router";
 import { useCodStore } from '@/stores/cod/codStore';
-import { ShippingDemandApi, type ShippingDemandData } from '@/api/shippingDemandApi';
+import {
+  ShippingDemandApi,
+  type ShippingDemandData,
+  type ShippingDemandStats,
+} from '@/api/shippingDemandApi';
 import { api } from '@/plugins/axios';
 
 const { t } = useI18n();
@@ -657,35 +661,47 @@ const returnParcel = () => {
   router.push({ name: "pending-return" });
 };
 
-const totalInbound = computed(() => {
-  const inb = shippingData.value?.in_bound;
-  if (!inb) return 0;
-  return (
-    (inb.processing?.qty || 0) +
-    (inb.arrived_destination?.qty || 0) +
-    (inb.success?.qty || 0)
-  );
+// The API's `processing` bucket still contains the parcels that already reached
+// the destination branch, while the list pages (status=processing) exclude them.
+// Subtract the arrived bucket so both screens report the same figures.
+const netProcessing = (
+  processing?: ShippingDemandStats,
+  arrived?: ShippingDemandStats
+): ShippingDemandStats => ({
+  qty: Math.max((processing?.qty || 0) - (arrived?.qty || 0), 0),
+  total_freight: Math.max(
+    (processing?.total_freight || 0) - (arrived?.total_freight || 0),
+    0
+  ),
 });
 
-const totalOutbound = computed(() => {
-  const outb = shippingData.value?.out_bound;
-  if (!outb) return 0;
-  return (
-    (outb.processing?.qty || 0) +
-    (outb.arrived_destination?.qty || 0) +
-    (outb.success?.qty || 0)
-  );
-});
+const inboundProcessing = computed(() =>
+  netProcessing(
+    shippingData.value?.in_bound.processing,
+    shippingData.value?.in_bound.arrived_destination
+  )
+);
 
-const totalReject = computed(() => {
-  const rej = shippingData.value?.reject;
-  if (!rej) return 0;
-  return (
-    (rej.processing?.qty || 0) +
-    (rej.arrived_origin?.qty || 0) +
-    (rej.success?.qty || 0)
-  );
-});
+const outboundProcessing = computed(() =>
+  netProcessing(
+    shippingData.value?.out_bound.processing,
+    shippingData.value?.out_bound.arrived_destination
+  )
+);
+
+const rejectProcessing = computed(() =>
+  netProcessing(
+    shippingData.value?.reject.processing,
+    shippingData.value?.reject.arrived_origin
+  )
+);
+
+// The header count shows only the "arrived at destination branch" bucket.
+const totalInbound = computed(() => shippingData.value?.in_bound.arrived_destination?.qty || 0);
+
+const totalOutbound = computed(() => shippingData.value?.out_bound.arrived_destination?.qty || 0);
+
+const totalReject = computed(() => shippingData.value?.reject.arrived_origin?.qty || 0);
 
 onMounted(() => {
   fetchShippingData();
