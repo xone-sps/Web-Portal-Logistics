@@ -138,12 +138,12 @@
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.returns') }}</span>
             </router-link>
           </a-menu-item>
-          <a-menu-item key="/parcel/change-destination">
+          <!-- <a-menu-item key="/parcel/change-destination">
             <router-link to="/parcel/change-destination" class="flex items-center gap-2">
               <img :src="box_fill" alt="Change destination Icon" class="w-6 h-6"/>
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.changeDestination') }}</span>
             </router-link>
-          </a-menu-item>
+          </a-menu-item> -->
           <a-menu-item key="/report/parcel">
             <router-link to="/report/parcel" class="flex items-center gap-2">
               <img :src="issue" alt="Open Box Icon" class="w-12 h-12"/>
