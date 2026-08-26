@@ -62,6 +62,15 @@ const IssueCreate = () => import("@/pages/issueParcel/IssueCreate.vue");
 const IssueDetail = () => import("@/pages/issueParcel/IssueDetail.vue");
 const CompensationAccount = () => import("@/pages/issueParcel/CompensationAccount.vue");
 
+// ແຈ້ງບິນຕ່າງປະເທດ (international bill-number notification) pages.
+// Contract: src/utils/INTEGRATION.md — customer endpoints only (§2).
+const InternationalCreate = () => import("@/pages/internationalShipment/InternationalCreate.vue");
+const InternationalBillList = () => import("@/pages/internationalShipment/InternationalBillList.vue");
+const InternationalNotificationList = () =>
+  import("@/pages/internationalShipment/InternationalNotificationList.vue");
+const InternationalNotificationDetail = () =>
+  import("@/pages/internationalShipment/InternationalNotificationDetail.vue");
+
 // COD Report pages
 const CodReport = () => import("@/pages/reportCod/CodReport.vue");
 const CodBillList = () => import("@/pages/reportCod/CodBillList.vue");
@@ -494,6 +503,42 @@ export const userRoutes: RouteRecordRaw[] = [
         name: "issue-account",
         component: CompensationAccount,
         meta: { requiresAuth: true, title: "route.issueAccountTitle", description: "" },
+      },
+    ],
+  },
+  // ແຈ້ງບິນຕ່າງປະເທດ. Its own tree: the bills here are pre-orders registered from
+  // an overseas vendor number, not the domestic bills under /parcel.
+  {
+    path: "/international",
+    component: DefaultLayout,
+    children: [
+      {
+        path: "",
+        redirect: "/international/create",
+      },
+      {
+        path: "create",
+        name: "international-create",
+        component: InternationalCreate,
+        meta: { requiresAuth: true, title: "route.internationalCreateTitle", description: "" },
+      },
+      {
+        path: "bills",
+        name: "international-bills",
+        component: InternationalBillList,
+        meta: { requiresAuth: true, title: "route.internationalBillsTitle", description: "" },
+      },
+      {
+        path: "notifications",
+        name: "international-notifications",
+        component: InternationalNotificationList,
+        meta: { requiresAuth: true, title: "route.internationalHistoryTitle", description: "" },
+      },
+      {
+        path: "notifications/:id",
+        name: "international-notification-detail",
+        component: InternationalNotificationDetail,
+        meta: { requiresAuth: true, title: "route.internationalDetailTitle", description: "" },
       },
     ],
   },

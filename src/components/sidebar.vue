@@ -42,7 +42,12 @@
       <!-- Menu Sections -->
       <div class="!mb-4 !mt-6">
         <p v-if="!collapsed" class="px-4 !mb-2 group-text-menu">{{ t('sidebar.menu') }}</p>
-        <a-menu v-model:selectedKeys="selectedKeys" mode="inline" class="!border-none">
+        <a-menu
+          v-model:selectedKeys="selectedKeys"
+          v-model:openKeys="openKeys"
+          mode="inline"
+          class="!border-none"
+        >
           <a-menu-item key="/dashboard">
             <router-link to="/dashboard" class="flex items-center gap-2">
               <img :src="dashboard_data" alt="Dashboard" class="w-6 h-6"/>
@@ -83,6 +88,26 @@
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.billList') }}</span>
             </router-link>
           </a-menu-item>
+
+          <!-- ແຈ້ງບິນຕ່າງປະເທດ — vendor numbers bought overseas, registered as
+               pre-orders. Separate from the Preorder bill list above. -->
+          <a-sub-menu key="/international">
+            <template #title>
+              <span class="flex items-center gap-2">
+                <GlobalOutlined class="text-xl text-gray-600"/>
+                <span v-if="!collapsed" class="text-menu">{{ t('sidebar.international') }}</span>
+              </span>
+            </template>
+            <a-menu-item key="/international/create">
+              <router-link to="/international/create">{{ t('sidebar.internationalCreate') }}</router-link>
+            </a-menu-item>
+            <a-menu-item key="/international/bills">
+              <router-link to="/international/bills">{{ t('sidebar.internationalBills') }}</router-link>
+            </a-menu-item>
+            <a-menu-item key="/international/notifications">
+              <router-link to="/international/notifications">{{ t('sidebar.internationalHistory') }}</router-link>
+            </a-menu-item>
+          </a-sub-menu>
         </a-menu>
       </div>
 
@@ -187,7 +212,8 @@ import {
   SearchOutlined,
   OrderedListOutlined,
   BarChartOutlined,
-  ExclamationCircleOutlined
+  ExclamationCircleOutlined,
+  GlobalOutlined
 } from "@ant-design/icons-vue";
 
 const { t } = useI18n();
@@ -209,7 +235,7 @@ import router from "@/router";
 const collapsed = ref(false);
 const route = useRoute();
 const selectedKeys = ref<string[]>([route.path]);
-/** Keeps the ແຈ້ງບັນຫາ submenu expanded while the user is inside it. */
+/** Keeps the ແຈ້ງບັນຫາ / ແຈ້ງບິນ submenus expanded while the user is inside them. */
 const openKeys = ref<string[]>([]);
 const userStore = useUserStore();
 const profile = computed(() => userStore.user);
@@ -232,6 +258,16 @@ watchEffect(() => {
     selectedKeys.value = ["/parcel/change-destination"];
   }else if (path.startsWith("/parcel/return")) {
     selectedKeys.value = ["/parcel/return"];
+  } else if (path.startsWith("/international")) {
+    // The notification detail page has no menu entry — highlight the list it came from.
+    selectedKeys.value = [path.startsWith("/international/bills")
+      ? "/international/bills"
+      : path.startsWith("/international/notifications")
+        ? "/international/notifications"
+        : "/international/create"];
+    if (!openKeys.value.includes("/international")) {
+      openKeys.value = [...openKeys.value, "/international"];
+    }
   }else if (path.startsWith("/issue")) {
     // Detail pages have no menu entry of their own — highlight the list they belong to.
     selectedKeys.value = [path.startsWith("/issue/account")

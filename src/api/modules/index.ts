@@ -8,3 +8,4 @@ export * from './address.api';
 export * from './shipping.api';
 export * from './report.api';
 export * from './claim.api';
+export * from './internationalShipment.api';
