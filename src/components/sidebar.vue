@@ -153,7 +153,9 @@
 
           <!-- ແຈ້ງບັນຫາພັດສະດຸ — the new module. Separate from the item above, which
                still points at the legacy /report/parcel screen. -->
-          <a-sub-menu key="/issue">
+
+               
+          <!-- <a-sub-menu key="/issue">
             <template #title>
               <span class="flex items-center gap-2">
                 <ExclamationCircleOutlined class="text-xl text-gray-600"/>
@@ -169,7 +171,7 @@
             <a-menu-item key="/issue/account">
               <router-link to="/issue/account">{{ t('sidebar.issueAccount') }}</router-link>
             </a-menu-item>
-          </a-sub-menu>
+          </a-sub-menu> -->
         </a-menu>
       </div>
 
