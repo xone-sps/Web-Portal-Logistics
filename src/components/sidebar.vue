@@ -138,24 +138,24 @@
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.returns') }}</span>
             </router-link>
           </a-menu-item>
-          <!-- <a-menu-item key="/parcel/change-destination">
+          <a-menu-item key="/parcel/change-destination">
             <router-link to="/parcel/change-destination" class="flex items-center gap-2">
-              <img :src="box_fill" alt="Change destination Icon" class="w-6 h-6"/>
+              <img :src="change_des" alt="Change destination Icon" class="w-6 h-6 change-des-icon"/>
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.changeDestination') }}</span>
             </router-link>
-          </a-menu-item> -->
-          <a-menu-item key="/report/parcel">
+          </a-menu-item>
+          <!-- <a-menu-item key="/report/parcel">
             <router-link to="/report/parcel" class="flex items-center gap-2">
               <img :src="issue" alt="Open Box Icon" class="w-12 h-12"/>
               <span v-if="!collapsed" class="text-menu">{{ t('sidebar.reportDamage') }}</span>
             </router-link>
-          </a-menu-item>
+          </a-menu-item> -->
 
           <!-- ແຈ້ງບັນຫາພັດສະດຸ — the new module. Separate from the item above, which
                still points at the legacy /report/parcel screen. -->
 
                
-          <!-- <a-sub-menu key="/issue">
+          <a-sub-menu key="/issue">
             <template #title>
               <span class="flex items-center gap-2">
                 <ExclamationCircleOutlined class="text-xl text-gray-600"/>
@@ -171,7 +171,7 @@
             <a-menu-item key="/issue/account">
               <router-link to="/issue/account">{{ t('sidebar.issueAccount') }}</router-link>
             </a-menu-item>
-          </a-sub-menu> -->
+          </a-sub-menu>
         </a-menu>
       </div>
 
@@ -223,6 +223,7 @@ const { t } = useI18n();
 
 import box_fill from "@/assets/icons/box-fill.svg";
 import open_box from "@/assets/icons/box-open.svg";
+import change_des from "@/assets/icons/material-des.png";
 import self_delivery from "@/assets/icons/self_delivery.svg";
 import cod from "@/assets/icons/cod.svg";
 import dashboard_data from "@/assets/icons/dashboard.svg";
@@ -376,6 +377,16 @@ a:hover {
   height: 22px !important;
   min-width: 24px;
   min-height: 24px;
+}
+
+/* change-destination PNG is red by default; force it black when not active,
+   and let the original red show through when the menu item is selected. */
+.change-des-icon {
+  filter: brightness(0);
+}
+
+.ant-menu-item-selected .change-des-icon {
+  filter: none;
 }
 
 </style>
