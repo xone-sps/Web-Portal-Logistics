@@ -147,6 +147,9 @@ export interface ShipmentStatusItem {
   start_branch: { id: number | null; name: string | null };
   end_branch: { id: number | null; name: string | null };
   total_price: number;
+  /** Bill (freight pay) type — the API may use either key */
+  shipment_pay_type?: ShipmentPayType | null;
+  paid_type?: ShipmentPayType | null;
 }
 
 export interface ShipmentStatusListResponse {

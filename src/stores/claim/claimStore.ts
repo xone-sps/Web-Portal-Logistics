@@ -10,6 +10,26 @@ import type {
   ShipmentRow,
 } from "@/types/claim";
 
+/** Newest activity first: the last tracking event, else the bill's own date. */
+function activityTime(row: ShipmentRow): number {
+  const stamp = row.latest_tracking?.created_at ?? row.created_at;
+  const time = stamp ? new Date(stamp).getTime() : 0;
+  return Number.isNaN(time) ? 0 : time;
+}
+
+/**
+ * Dedupes on `shipment_number` — a bill someone sent to themselves arrives from both
+ * sides — then sorts newest first.
+ */
+function mergeShipmentRows(rows: ShipmentRow[]): ShipmentRow[] {
+  const byNumber = new Map<string, ShipmentRow>();
+  for (const row of rows) {
+    const key = row.shipment_number || String(row.id);
+    if (!byNumber.has(key)) byNumber.set(key, row);
+  }
+  return [...byNumber.values()].sort((a, b) => activityTime(b) - activityTime(a));
+}
+
 /**
  * Claims list / detail / submission.
  *
@@ -164,10 +184,15 @@ export const useClaimStore = defineStore("claimStore", {
      * Uploading as the customer clears a pending `info_request` server-side, so the
      * claim is refetched rather than patched locally.
      */
-    async addAttachments(id: number | string, kind: string, images: File[]) {
+    async addAttachments(
+      id: number | string,
+      kind: string,
+      images: File[],
+      claimItemId?: number | null
+    ) {
       this.uploadingAttachment = true;
       try {
-        await claimApi.addAttachments(id, kind, images);
+        await claimApi.addAttachments(id, kind, images, claimItemId);
         await this.fetchDetail(id);
         return true;
       } finally {
@@ -175,21 +200,47 @@ export const useClaimStore = defineStore("claimStore", {
       }
     },
 
+    /**
+     * The bill picker's rows: the customer's OUTGOING and INCOMING bills merged.
+     *
+     * The orders endpoint answers one side per call (`type=send` / `type=receive`)
+     * with no "both", and a receiver has every right to claim a parcel sent to them.
+     * Asking only for `send` shows a receiver an empty list that reads as "you can't
+     * claim" — the bug the app had to fix (§3.2).
+     *
+     * Rules ported from the app's `_mergeParcels`:
+     *  - one side failing still shows the other side;
+     *  - a 401 on either side is a 401 for the page;
+     *  - both failing is an error.
+     */
     async fetchShipments({ page = 1, query = "" } = {}) {
       this.shipmentsLoading = true;
       try {
-        const { rows, page: meta } = await claimApi.shipments({
-          page,
-          limit: this.shipmentsPerPage,
-          query,
-        });
-        this.shipments = rows;
-        this.shipmentsPage = meta.current_page ?? page;
-        this.shipmentsLastPage = meta.last_page ?? 1;
-        // `total_qty` is what this older endpoint calls it; fall back to the page
-        // count so the pager still has something to size itself with.
-        this.shipmentsTotal =
-          meta.total ?? meta.total_qty ?? this.shipmentsLastPage * this.shipmentsPerPage;
+        const [sent, received] = await Promise.allSettled([
+          claimApi.shipments({ type: "send", page, limit: this.shipmentsPerPage, query }),
+          claimApi.shipments({ type: "receive", page, limit: this.shipmentsPerPage, query }),
+        ]);
+
+        const failures = [sent, received].filter(
+          (result): result is PromiseRejectedResult => result.status === "rejected"
+        );
+        const unauthorised = failures.find(
+          (failure) => (failure.reason as any)?.response?.status === 401
+        );
+        if (unauthorised) throw unauthorised.reason;
+        if (failures.length === 2) throw failures[0].reason;
+
+        const sides = [sent, received]
+          .filter((result): result is PromiseFulfilledResult<{ rows: ShipmentRow[]; page: any }> =>
+            result.status === "fulfilled"
+          )
+          .map((result) => result.value);
+
+        this.shipments = mergeShipmentRows(sides.flatMap((side) => side.rows));
+        this.shipmentsPage = page;
+        // Paged side by side: there is more while EITHER side has more.
+        this.shipmentsLastPage = Math.max(1, ...sides.map((side) => side.page.last_page ?? 1));
+        this.shipmentsTotal = this.shipmentsLastPage * this.shipmentsPerPage;
       } finally {
         this.shipmentsLoading = false;
       }
