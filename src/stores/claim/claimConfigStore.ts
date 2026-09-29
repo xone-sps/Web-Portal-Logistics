@@ -3,6 +3,9 @@ import { claimApi } from "@/api/modules/claim.api";
 import { STORAGE_KEY } from "@/locales";
 import type { Claim, ClaimConfig, ClaimListItem, ClaimOption } from "@/types/claim";
 
+/** Anything with an internal status — a claim, a list row, or one bill of a claim. */
+type StatusCarrier = { status: string; info_request?: string | null };
+
 /**
  * `/claims/config` — the single source of truth for claim enums, labels and limits.
  *
@@ -37,6 +40,12 @@ export const useClaimConfigStore = defineStore("claimConfigStore", {
     /** event action → localised label, for timeline rows. */
     actionLabels(state): Record<string, string> {
       const list = state.config?.actions ?? [];
+      return Object.fromEntries(list.map((item) => [item.value, item.label]));
+    },
+
+    /** outcome value → localised label. */
+    outcomeLabels(state): Record<string, string> {
+      const list = state.config?.outcomes ?? [];
       return Object.fromEntries(list.map((item) => [item.value, item.label]));
     },
 
@@ -90,7 +99,7 @@ export const useClaimConfigStore = defineStore("claimConfigStore", {
      * when `info_request` carries what staff asked for. The rule itself is published
      * by the backend rather than assumed here.
      */
-    customerTerm(claim: Claim | ClaimListItem | null | undefined): string | null {
+    customerTerm(claim: StatusCarrier | null | undefined): string | null {
       if (!claim || !this.config) return null;
 
       const rule = this.config.statuses.action_required_when;
@@ -102,7 +111,7 @@ export const useClaimConfigStore = defineStore("claimConfigStore", {
     },
 
     /** Localised label for a claim's status, or null when config is missing. */
-    statusLabel(claim: Claim | ClaimListItem | null | undefined): string | null {
+    statusLabel(claim: StatusCarrier | null | undefined): string | null {
       const term = this.customerTerm(claim);
       if (!term) return null;
       return this.termLabels[term] ?? null;
@@ -118,7 +127,22 @@ export const useClaimConfigStore = defineStore("claimConfigStore", {
     canCancel(claim: Claim | ClaimListItem | null | undefined): boolean {
       const allowed = this.config?.statuses?.claimant_cancellable;
       if (!claim || !Array.isArray(allowed) || !allowed.length) return false;
-      return allowed.includes(claim.status);
+      if (!allowed.includes(claim.status)) return false;
+      // A customer withdraws the whole claim or nothing: once ANY bill has been
+      // settled, rejected or cancelled the server answers 400, so hide the button.
+      const tally = claim.parcels;
+      if (tally && tally.open < tally.total) return false;
+      return true;
+    },
+
+    /**
+     * Label for an already-filed claim's `state` from the eligibility lookup. That
+     * value is already a customer term. `null` when config has no label for it — the
+     * caller then says nothing rather than show a raw code (§4.7).
+     */
+    coverageLabel(state: string | null | undefined): string | null {
+      if (!state) return null;
+      return this.termLabels[state] ?? null;
     },
 
     /** True when the claim is blocked waiting for documents from the customer. */

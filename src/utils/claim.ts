@@ -85,3 +85,34 @@ export function isValidClaimedAmount(value: string): boolean {
   // The server allows min:0, but a 0-kip claim is not actionable by anyone.
   return Number(value) > 0;
 }
+
+/**
+ * Adds decimal-string amounts for DISPLAY (a multi-bill total), without floats.
+ *
+ * Works in integer cents via BigInt so "0.10" + "0.20" is exactly "0.30". Never use
+ * the result to decide anything — the server's own totals are authoritative (§3.8).
+ */
+export function sumClaimAmounts(values: (string | null | undefined)[]): string {
+  let cents = 0n;
+  for (const value of values) {
+    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value ?? "").trim());
+    if (!match) continue;
+    cents += BigInt(match[1]) * 100n + BigInt((match[2] ?? "").padEnd(2, "0") || "0");
+  }
+  const whole = cents / 100n;
+  const fraction = (cents % 100n).toString().padStart(2, "0");
+  return `${whole}.${fraction}`;
+}
+
+/**
+ * The bill column for a claim: its first bill, plus how many more it holds.
+ * `shipment_number` on a list row is the FIRST bill only (§3.7).
+ */
+export function claimBillsText(
+  claim: { shipment_number?: string | null; parcels?: { total: number } | null },
+  moreText: (count: number) => string
+): string {
+  const first = claim.shipment_number || "-";
+  const extra = (claim.parcels?.total ?? 1) - 1;
+  return extra > 0 ? `${first} ${moreText(extra)}` : first;
+}

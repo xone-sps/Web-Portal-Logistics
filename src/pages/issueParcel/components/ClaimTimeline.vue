@@ -23,6 +23,10 @@
         >
           {{ row.label }}
         </p>
+        <!-- With several bills, a row without its bill number is unreadable. -->
+        <p v-if="showBill && row.shipment_number" class="text-xs text-gray-400">
+          {{ t('issue.billNumber') }}: {{ row.shipment_number }}
+        </p>
         <!-- The reason a staff member typed. On a rejection this is the line the
              customer reads most closely, so it is never truncated. -->
         <p v-if="row.reason" class="mt-0.5 text-sm text-gray-500">{{ row.reason }}</p>
@@ -61,7 +65,11 @@ import type { ClaimEvent } from "@/types/claim";
  *    internal sign-off rounds are one event to someone waiting for money;
  *  - the row's wording comes from `config.actions`, not from this app.
  */
-const props = defineProps<{ events: ClaimEvent[] | undefined | null }>();
+const props = defineProps<{
+  events: ClaimEvent[] | undefined | null;
+  /** Multi-bill claim: label rows with their bill and keep bills' steps apart. */
+  showBill?: boolean;
+}>();
 
 const { t } = useI18n();
 const config = useClaimConfigStore();
@@ -79,31 +87,39 @@ const ICONS: Record<TimelineStep, any> = {
 const rows = computed(() => {
   const events = [...(props.events ?? [])].sort((a, b) => a.id - b.id);
 
-  const collapsed: { id: number; step: TimelineStep; label: string; reason?: string | null; created_at: string }[] = [];
+  type Row = {
+    id: number;
+    step: TimelineStep;
+    label: string;
+    reason?: string | null;
+    shipment_number?: string | null;
+    item?: number | null;
+    created_at: string;
+  };
+  const collapsed: Row[] = [];
   for (const event of events) {
     const step = ACTION_TO_STEP[event.action];
     if (!step) continue;
 
     const label = config.actionLabels[event.action] || fallbackLabel(step);
-    const previous = collapsed[collapsed.length - 1];
-    if (previous && previous.step === step) {
-      // Same step in a row → keep only the latest, with its reason.
-      collapsed[collapsed.length - 1] = {
-        id: event.id,
-        step,
-        label,
-        reason: event.reason,
-        created_at: event.created_at,
-      };
-      continue;
-    }
-    collapsed.push({
+    const row: Row = {
       id: event.id,
       step,
       label,
       reason: event.reason,
+      shipment_number: event.shipment_number,
+      item: event.claim_item_id ?? null,
       created_at: event.created_at,
-    });
+    };
+    const previous = collapsed[collapsed.length - 1];
+    // Same step in a row → keep only the latest, with its reason. On a multi-bill
+    // claim only when it is the same bill: "bill A rejected" must not swallow
+    // "bill B rejected".
+    if (previous && previous.step === step && (!props.showBill || previous.item === row.item)) {
+      collapsed[collapsed.length - 1] = row;
+      continue;
+    }
+    collapsed.push(row);
   }
 
   return collapsed.reverse();

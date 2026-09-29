@@ -79,16 +79,26 @@ export const claimApi = {
    * entirely and returns a different set of bills than the tracking screen shows.
    * The search param is `q`, not `search` — the wrong name fails silently.
    *
+   * `type` picks ONE side: `send` (bills I sent) or `receive` (bills sent to me).
+   * There is no "both" value and the default is `send`, so a receiver who only gets
+   * the default sees an empty list — the store fires both and merges.
+   *
    * This list is a convenience, not an authorisation. Whether a bill can actually be
    * claimed is decided by `shipmentEligibility` alone.
    */
-  async shipments({ page = 1, limit = 20, query = "" } = {}): Promise<{
+  async shipments({
+    type = "send" as "send" | "receive",
+    page = 1,
+    limit = 20,
+    query = "",
+  } = {}): Promise<{
     rows: ShipmentRow[];
     page: any;
   }> {
     const response = await api.get("/v1/auth/users/me/shipments/orders", {
       params: {
         status: "all_status",
+        type,
         page,
         limit,
         sort_order: "desc",
@@ -135,25 +145,37 @@ export const claimApi = {
   },
 
   /**
-   * §3.6 — file a claim. Answers 200 OR 201; axios treats both as success, which
-   * matters because showing an error on 201 leads the user to submit again and get
-   * refused with "this bill already has an open claim".
+   * §3.6 — file a claim for one or more bills. Answers 200 OR 201; axios treats both
+   * as success, which matters because showing an error on 201 leads the user to
+   * submit again and get refused with "this bill already has an open claim".
+   *
+   * Always sent in the multi-bill shape (`parcels[i][...]`), even for one bill: the
+   * server accepts it for any count, and one shape keeps 422 keys uniform
+   * (`parcels.0.images`) so errors land on the right bill card. Top-level
+   * `shipment_id` / `claim_kind` / ... must NOT be sent alongside — they are
+   * `prohibited` next to `parcels` and answer 422.
+   *
+   * The request is all-or-nothing: one failing bill means no claim is created.
    *
    * Images must already be compressed under `config.intake.max_file_bytes` — going
    * over gets a 413 from nginx as HTML, with no message to show.
    */
   async create(payload: CreateClaimPayload): Promise<Claim | null> {
     const form = new FormData();
-    form.append("shipment_id", String(payload.shipment_id));
     form.append("contact_number", payload.contact_number);
     if (payload.contact_name) form.append("contact_name", payload.contact_name);
-    form.append("claim_kind", payload.claim_kind);
-    form.append("claimed_amount", payload.claimed_amount);
-    form.append("description", payload.description);
     form.append("payee_name", payload.payee_name);
     form.append("payee_bank", payload.payee_bank);
     form.append("payee_account_no", payload.payee_account_no);
-    payload.images.forEach((image) => form.append("images[]", image));
+
+    payload.parcels.forEach((parcel, i) => {
+      form.append(`parcels[${i}][shipment_id]`, String(parcel.shipment_id));
+      form.append(`parcels[${i}][claim_kind]`, parcel.claim_kind);
+      form.append(`parcels[${i}][claimed_amount]`, parcel.claimed_amount);
+      form.append(`parcels[${i}][description]`, parcel.description);
+      // Indexed per bill: a photo of a broken box is evidence for that bill only.
+      parcel.images.forEach((image) => form.append(`parcels[${i}][images][]`, image));
+    });
 
     const response = await api.post("/claims", form, { headers: MULTIPART });
     return payloadOf<Claim>(response.data);
@@ -207,14 +229,19 @@ export const claimApi = {
    * Side effect worth knowing: on a `pending` claim carrying an `info_request`, a
    * customer upload clears that request server-side, flipping the claim from
    * "waiting on you" back to "waiting on us". Callers must refetch afterwards.
+   *
+   * `claimItemId` pins the files to one bill of a multi-bill claim; without it they
+   * are filed at case level.
    */
   async addAttachments(
     claimId: number | string,
     kind: string,
-    images: File[]
+    images: File[],
+    claimItemId?: number | null
   ): Promise<boolean> {
     const form = new FormData();
     form.append("kind", kind);
+    if (claimItemId != null) form.append("claim_item_id", String(claimItemId));
     images.forEach((image) => form.append("images[]", image));
 
     await api.post(`/claims/${claimId}/attachments`, form, { headers: MULTIPART });

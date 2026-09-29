@@ -4,7 +4,7 @@
  */
 
 import type { Dayjs } from 'dayjs';
-import type { ShipmentStatusBucket, CodBillStatus } from '@/types/report';
+import type { ShipmentStatusBucket, CodBillStatus, ShipmentPayType } from '@/types/report';
 
 export interface StatusBucketMeta {
   key: ShipmentStatusBucket;
@@ -38,6 +38,14 @@ export function isExportRangeAllowed(start: Dayjs | null, end: Dayjs | null): bo
   if (!start || !end) return false;
   return end.diff(start, 'month', true) <= 1;
 }
+
+/** Label key + tag color for a shipment's bill (freight pay) type */
+export const payTypeMeta: Record<ShipmentPayType, { labelKey: string; color: string }> = {
+  origin_freight_fees: { labelKey: 'codReport.payTypeOrigin', color: 'blue' },
+  destination_freight_fees: { labelKey: 'codReport.payTypeDestination', color: 'orange' },
+  origin_freight_fees_cod: { labelKey: 'codReport.payTypeOriginCod', color: 'geekblue' },
+  destination_freight_fees_cod: { labelKey: 'codReport.payTypeDestinationCod', color: 'volcano' },
+};
 
 /** Tag color for a shipment's tracking_status_step */
 export function trackingStepColor(step: string | null): string {

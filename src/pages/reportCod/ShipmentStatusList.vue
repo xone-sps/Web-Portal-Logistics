@@ -83,8 +83,9 @@
         :data-source="store.shipments"
         :pagination="false"
         :loading="store.shipmentsLoading"
-        :scroll="{ x: 1400 }"
+        :scroll="{ x: 1600 }"
         row-key="bill_number"
+        :row-class-name="rowClassName"
       >
         <template #bodyCell="{ column, record, index }">
           <template v-if="column.key === 'index'">
@@ -99,16 +100,42 @@
             {{ record.end_branch?.name || '-' }}
           </template>
           <template v-if="column.key === 'tracking_status_text'">
-            <a-tag :color="trackingStepColor(record.tracking_status_step)">
+            <a-tag :color="trackingStepColor(record.tracking_status_step)" class="!whitespace-normal !break-words !leading-5 !py-1">
               {{ record.tracking_status_text || '-' }}
             </a-tag>
           </template>
+          <!-- Bill type column hidden: the list API doesn't send shipment_pay_type yet,
+               and COD can already be read from the goods value (ມູນຄ່າສິນຄ້າ) column.
+          <template v-if="column.key === 'bill_type'">
+            <a-tag v-if="payTypeOf(record)" :color="payTypeMeta[payTypeOf(record)!]?.color">
+              {{ t(payTypeMeta[payTypeOf(record)!]?.labelKey ?? '') || payTypeOf(record) }}
+            </a-tag>
+            <span v-else>-</span>
+          </template>
+          -->
           <template v-if="column.key === 'total_price'">
             {{ record.total_price?.toLocaleString() || 0 }} {{ t('cod.kip') }}
+          </template>
+          <template v-if="column.key === 'details'">
+            <a-button type="link" @click="openTrackingEvent(record.bill_number)">
+              <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
+            </a-button>
           </template>
         </template>
       </a-table>
     </a-card>
+
+    <ViewTracking
+      v-model="openTracking"
+      :title="t('cod.parcelDetail')"
+      :parcel-data="shipmentInfo"
+      :tracking-events="trackingEvents"
+      :show-nav="true"
+      :has-prev="hasPrev"
+      :has-next="hasNext"
+      @prev="goPrevTracking"
+      @next="goNextTracking"
+    />
 
     <ExportPreviewModal
       :open="isExportModalOpen"
@@ -122,18 +149,57 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { LeftOutlined, RightOutlined, FilePdfOutlined } from '@ant-design/icons-vue';
+import { LeftOutlined, RightOutlined, FilePdfOutlined, EyeOutlined } from '@ant-design/icons-vue';
 import Pagination from '@/components/Pagination.vue';
 import ExportPreviewModal from '@/pages/reportCod/ExportPreviewModal.vue';
 import { useCodReportStore } from '@/stores/report/codReportStore';
-import { message } from 'ant-design-vue';
-import { statusBucketMeta, bucketLabelKey, trackingStepColor, isExportRangeAllowed } from '@/pages/reportCod/reportCodMeta';
-import type { ShipmentStatusBucket } from '@/types/report';
+import { useTracking } from '@/composables/useTracking';
+import { message, notification } from 'ant-design-vue';
+import {
+  statusBucketMeta,
+  bucketLabelKey,
+  trackingStepColor,
+  isExportRangeAllowed,
+  // payTypeMeta, // bill type column hidden
+} from '@/pages/reportCod/reportCodMeta';
+import type { ShipmentStatusBucket, ShipmentStatusItem } from '@/types/report';
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = useCodReportStore();
+const {
+  openTracking,
+  shipmentInfo,
+  trackingEvents,
+  openTrackingWithNav,
+  hasPrev,
+  hasNext,
+  goPrevTracking,
+  goNextTracking,
+  currentTrackingNumber,
+} = useTracking();
+
+// Bill type column hidden — re-enable once the list API sends shipment_pay_type.
+// const payTypeOf = (record: ShipmentStatusItem): ShipmentPayType | null =>
+//   record.shipment_pay_type || record.paid_type || null;
+
+// Highlight the row whose detail is currently open (follows prev/next).
+const rowClassName = (record: ShipmentStatusItem) =>
+  record.bill_number && record.bill_number === currentTrackingNumber.value ? 'active-tracking-row' : '';
+
+const openTrackingEvent = async (billNumber: string | null) => {
+  if (!billNumber) {
+    notification.warning({
+      message: t('parcel.dataIncomplete'),
+      description: t('parcel.trackingNotFound'),
+      placement: 'topRight',
+      duration: 3,
+    });
+    return;
+  }
+  await openTrackingWithNav(billNumber, store.shipments);
+};
 
 const validBuckets = statusBucketMeta.map((meta) => meta.key);
 
@@ -154,8 +220,10 @@ const columns = computed(() => [
   { title: t('cod.columnShipmentNumber'), dataIndex: 'bill_number', key: 'bill_number', width: 170 },
   { title: t('parcel.columnReceiver'), key: 'receiver', width: 180 },
   { title: t('codReport.columnRoute'), key: 'route', width: 220 },
-  { title: t('codReport.columnTrackingStatus'), key: 'tracking_status_text', width: 240 },
+  { title: t('codReport.columnTrackingStatus'), key: 'tracking_status_text', width: 360 },
+  // { title: t('codReport.columnBillType'), key: 'bill_type', width: 170 }, // hidden: see bill_type cell
   { title: t('codReport.price'), key: 'total_price', width: 140, align: 'right' as const },
+  { title: t('cod.columnDetails'), key: 'details', width: 90, align: 'center' as const, fixed: 'right' as const },
 ]);
 
 const paginationView = computed(() => ({
@@ -195,3 +263,13 @@ onMounted(() => {
   store.fetchShipments(status.value);
 });
 </script>
+
+<style scoped>
+/* Highlight the row currently open in the tracking modal */
+:deep(.active-tracking-row > td) {
+  background-color: #fff1f0 !important;
+}
+:deep(.active-tracking-row:hover > td) {
+  background-color: #ffe2e0 !important;
+}
+</style>

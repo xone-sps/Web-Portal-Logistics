@@ -7,13 +7,14 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useClaimConfigStore } from "@/stores/claim/claimConfigStore";
 import { TERM_COLOR } from "@/constants/claim";
-import type { Claim, ClaimListItem } from "@/types/claim";
+import type { Claim, ClaimItem, ClaimListItem } from "@/types/claim";
 
 /**
  * Renders a claim's status the only way a customer is allowed to see it: mapped from
  * the internal status through `/claims/config`. The raw `status` field is never shown.
+ * Also used per bill (`ClaimItem`) — items map through the same table.
  */
-const props = defineProps<{ claim: Claim | ClaimListItem | null | undefined }>();
+const props = defineProps<{ claim: Claim | ClaimListItem | ClaimItem | null | undefined }>();
 
 const { t } = useI18n();
 const config = useClaimConfigStore();

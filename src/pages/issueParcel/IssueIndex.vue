@@ -70,11 +70,15 @@
           </template>
 
           <template v-else-if="column.key === 'bill'">
-            {{ record.shipment_number || '-' }}
+            <!-- shipment_number is the FIRST bill; say how many more there are. -->
+            {{ claimBillsText(record, (count) => t('issue.moreBills', { count })) }}
           </template>
 
           <template v-else-if="column.key === 'kind'">
-            <a-tag color="blue">{{ kindLabel(record.claim_kind) }}</a-tag>
+            <!-- null on a multi-bill claim: each bill can be a different kind. -->
+            <a-tag v-if="record.claim_kind" color="blue">{{ kindLabel(record.claim_kind) }}</a-tag>
+            <a-tag v-else-if="(record.parcels?.total ?? 0) > 1">{{ t('issue.multiKind') }}</a-tag>
+            <span v-else>-</span>
           </template>
 
           <template v-else-if="column.key === 'status'">
@@ -84,6 +88,7 @@
                 <ExclamationCircleOutlined class="text-orange-500" />
               </a-tooltip>
             </div>
+            <ClaimOutcomeLine :claim="record" class="!mt-1" />
           </template>
 
           <template v-else-if="column.key === 'amount'">
@@ -127,9 +132,10 @@ import { useClaimStore } from "@/stores/claim/claimStore";
 import { useClaimConfigStore } from "@/stores/claim/claimConfigStore";
 import { CLAIM_TABS, type ClaimTabKey } from "@/constants/claim";
 import { formatDate } from "@/utils/format";
-import { errorMessageOf, formatClaimAmount } from "@/utils/claim";
+import { claimBillsText, errorMessageOf, formatClaimAmount } from "@/utils/claim";
 import EmptyState from "@/components/EmptyState.vue";
 import ClaimStatusTag from "./components/ClaimStatusTag.vue";
+import ClaimOutcomeLine from "./components/ClaimOutcomeLine.vue";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -142,9 +148,9 @@ const columns = computed(() => [
   { title: t("issue.column.no"), key: "no", width: 70 },
   { title: t("issue.column.date"), key: "date", width: 160 },
   { title: t("issue.column.claimNo"), key: "claimNo", width: 180 },
-  { title: t("issue.column.shipmentNumber"), key: "bill", width: 180 },
+  { title: t("issue.column.shipmentNumber"), key: "bill", width: 220 },
   { title: t("issue.column.kind"), key: "kind", width: 140 },
-  { title: t("issue.column.status"), key: "status", width: 200 },
+  { title: t("issue.column.status"), key: "status", width: 220 },
   { title: t("issue.column.amount"), key: "amount", width: 160 },
   { title: t("issue.column.action"), key: "action", width: 130, fixed: "right" },
 ]);

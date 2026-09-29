@@ -16,7 +16,10 @@
               <h3 class="text-base font-semibold">{{ t('issue.currentStatus') }}</h3>
               <ClaimStatusTag :claim="claim" />
             </div>
-            <ClaimTimeline :events="claim.events" />
+            <!-- One tag cannot say "paid one bill, declined another": the outcome and
+                 the per-bill tally carry that (§4.2). -->
+            <ClaimOutcomeLine :claim="claim" class="!-mt-2 !mb-4" />
+            <ClaimTimeline :events="claim.events" :show-bill="isMultiBill" />
           </a-card>
         </div>
 
@@ -35,7 +38,7 @@
             </a-button>
           </a-card>
 
-          <a-card v-if="claim.rejection_reason" class="!mb-3 !border-red-300 !bg-red-50">
+          <a-card v-if="!items.length && claim.rejection_reason" class="!mb-3 !border-red-300 !bg-red-50">
             <h3 class="!mb-2 text-base font-semibold text-red-600">
               {{ t('issue.rejectedReason') }}
             </h3>
@@ -50,17 +53,43 @@
             </div>
             <div class="flex justify-between border-b border-gray-100 py-2">
               <span class="text-gray-500">{{ t('issue.billNumber') }}</span>
-              <span class="font-semibold">{{ claim.shipment_number || '-' }}</span>
+              <span class="font-semibold">{{ billsText }}</span>
             </div>
-            <div class="flex justify-between py-2">
+            <div class="flex justify-between py-2" :class="{ 'border-b border-gray-100': isMultiBill }">
               <span class="text-gray-500">{{ t('issue.column.date') }}</span>
               <span class="font-semibold">
                 {{ formatDate(claim.created_at, 'DD/MM/YYYY HH:mm') }}
               </span>
             </div>
+            <!-- Claim-level amounts are the sum over every bill. -->
+            <template v-if="isMultiBill">
+              <div class="flex justify-between border-b border-gray-100 py-2">
+                <span class="text-gray-500">{{ t('issue.totalClaimed') }}</span>
+                <span class="font-semibold">
+                  {{ formatClaimAmount(claim.claimed_amount) }} {{ t('issue.kip') }}
+                </span>
+              </div>
+              <div v-if="claim.amount" class="flex justify-between py-2">
+                <span class="text-gray-500">{{ t('issue.totalApproved') }}</span>
+                <span class="font-semibold text-green-600">
+                  {{ formatClaimAmount(claim.amount) }} {{ t('issue.kip') }}
+                </span>
+              </div>
+            </template>
           </a-card>
 
-          <a-card class="!mb-3">
+          <!-- items[] is the source of truth for the claim's content. Each bill has
+               its own kind, amounts, status and rejection reason. -->
+          <ClaimItemCard
+            v-for="item in items"
+            :key="item.id"
+            :claim-id="claim.id"
+            :item="item"
+            class="!mb-3"
+          />
+
+          <!-- Older responses carry no items: fall back to the single-bill mirror. -->
+          <a-card v-if="!items.length" class="!mb-3">
             <h3 class="!mb-3 text-base font-semibold">{{ t('issue.issueDetail') }}</h3>
             <div class="flex justify-between border-b border-gray-100 py-2">
               <span class="text-gray-500">{{ t('issue.kindLabel') }}</span>
@@ -95,7 +124,9 @@
           </a-card>
 
           <a-card v-if="claim.attachments?.length" class="!mb-3">
-            <h3 class="!mb-3 text-base font-semibold">{{ t('issue.images') }}</h3>
+            <h3 class="!mb-3 text-base font-semibold">
+              {{ items.length ? t('issue.caseDocuments') : t('issue.images') }}
+            </h3>
             <div class="flex flex-wrap gap-3">
               <ClaimAttachmentImage
                 v-for="attachment in claim.attachments"
@@ -148,6 +179,18 @@
         </a-select-option>
       </a-select>
 
+      <!-- On a multi-bill claim, pin the files to the bill staff asked about;
+           otherwise they pile up at case level. -->
+      <template v-if="isMultiBill">
+        <p class="!mb-2 font-medium">{{ t('issue.attachTo') }}</p>
+        <a-select v-model:value="attachmentItemId" class="!mb-4 !w-full">
+          <a-select-option :value="CASE_LEVEL">{{ t('issue.attachToCase') }}</a-select-option>
+          <a-select-option v-for="item in items" :key="item.id" :value="item.id">
+            {{ item.shipment?.shipment_number || item.id }}
+          </a-select-option>
+        </a-select>
+      </template>
+
       <p class="!mb-2 font-medium">{{ t('issue.uploadLabel') }}</p>
       <ClaimImageUploader v-model="attachmentFiles" />
     </a-modal>
@@ -169,11 +212,14 @@ import { fitAllUnderCeiling } from "@/utils/imageCompress";
 import EmptyState from "@/components/EmptyState.vue";
 import ClaimStatusTag from "./components/ClaimStatusTag.vue";
 import ClaimTimeline from "./components/ClaimTimeline.vue";
+import ClaimItemCard from "./components/ClaimItemCard.vue";
+import ClaimOutcomeLine from "./components/ClaimOutcomeLine.vue";
 import ClaimAttachmentImage from "./components/ClaimAttachmentImage.vue";
 import ClaimImageUploader from "./components/ClaimImageUploader.vue";
 import CancelClaimModal from "./components/CancelClaimModal.vue";
 import LoadingBlock from "./components/LoadingBlock.vue";
 import { joinDot } from "./components/parcelDisplay";
+import { claimBillsText } from "@/utils/claim";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -185,13 +231,26 @@ const cancelOpen = ref(false);
 const uploadOpen = ref(false);
 const attachmentKind = ref<string>(CUSTOMER_ATTACHMENT_KINDS[0]);
 const attachmentFiles = ref<File[]>([]);
+/** Select value for "the whole case" — a-select cannot hold `null` as an option. */
+const CASE_LEVEL = 0;
+const attachmentItemId = ref<number>(CASE_LEVEL);
 
 const claimId = computed(() => (route.params.id as string) ?? null);
 const claim = computed(() => store.detail);
 
-const kindLabel = computed(() =>
-  claim.value ? config.kindLabels[claim.value.claim_kind] || claim.value.claim_kind : "-"
+const items = computed(() => claim.value?.items ?? []);
+const isMultiBill = computed(
+  () => items.value.length > 1 || (claim.value?.parcels?.total ?? 0) > 1
 );
+
+const billsText = computed(() =>
+  claim.value ? claimBillsText(claim.value, (count) => t("issue.moreBills", { count })) : "-"
+);
+
+const kindLabel = computed(() => {
+  const kind = claim.value?.claim_kind;
+  return kind ? config.kindLabels[kind] || kind : "-";
+});
 
 async function reload() {
   if (!claimId.value) return;
@@ -222,9 +281,15 @@ async function sendDocuments() {
   }
 
   try {
-    await store.addAttachments(claimId.value, attachmentKind.value, images);
+    await store.addAttachments(
+      claimId.value,
+      attachmentKind.value,
+      images,
+      attachmentItemId.value === CASE_LEVEL ? null : attachmentItemId.value
+    );
     message.success(t("common.success"));
     attachmentFiles.value = [];
+    attachmentItemId.value = CASE_LEVEL;
     uploadOpen.value = false;
   } catch (error: any) {
     message.error(
