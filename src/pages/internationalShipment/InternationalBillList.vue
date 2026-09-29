@@ -5,7 +5,7 @@
         <div>
           <p class="text-lg font-semibold">
             {{ t('international.listTitle') }}
-            <a-tag color="red" class="!ml-2 !rounded-full !px-3 !py-1 !text-base !font-bold">
+            <a-tag color="red" class="!ml-2 !rounded-full !px-3 !py-1 !text-base !font-bold"> 
               {{ store.counts.all.toLocaleString() }}
             </a-tag>
           </p>
