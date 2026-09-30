@@ -6,38 +6,15 @@
 import type { RouteLocationNormalized, NavigationGuardNext } from 'vue-router';
 import { useUserStore } from '@/stores/useUserStore';
 
-// Public routes that don't require authentication
-const PUBLIC_ROUTES = [
-  '/',
-  '/login',
-  '/register',
-  '/about-us',
-  '/services',
-  '/branch',
-  '/tracking',
-  '/calculate-freight',
-  '/download-app',
-  '/news',
-  '/promotion',
-  '/parcel',
-  '/privacy',
-  '/user/customer/delete-account'
-];
-
-/**
- * Check if route is public (doesn't require authentication)
- */
-const isPublicRoute = (path: string): boolean => {
-  return PUBLIC_ROUTES.some(route => {
-    if (route === path) return true;
-    // Check if it's a dynamic route (e.g., /tracking/:id, /news/:id, /parcel/:id)
-    if (path.startsWith('/tracking/') || path.startsWith('/news/') || path.startsWith('/parcel/')) return true;
-    return false;
-  });
-};
-
 /**
  * Authentication guard middleware
+ *
+ * A route requires auth when it (or any of its matched ancestors) declares
+ * `meta.requiresAuth: true`. This is the single source of truth — public routes
+ * (marketing pages, login, and the public `/parcel/:trackingNumber` tracking view)
+ * simply omit the flag. The previous implementation whitelisted whole path prefixes
+ * (e.g. `/parcel/`), which accidentally exposed every authenticated `/parcel/*`
+ * management page.
  */
 export const authGuard = (
   to: RouteLocationNormalized,
@@ -45,7 +22,7 @@ export const authGuard = (
   next: NavigationGuardNext
 ) => {
   const userStore = useUserStore();
-  const requiresAuth = !isPublicRoute(to.path);
+  const requiresAuth = to.matched.some(record => record.meta?.requiresAuth === true);
 
   if (requiresAuth && !userStore.token) {
     // Redirect to login if authentication is required but user is not logged in

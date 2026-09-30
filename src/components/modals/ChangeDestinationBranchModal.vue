@@ -167,7 +167,7 @@
         </a-button>
       </div>
       <p v-if="!hasAnyChange" class="text-xs text-gray-400 text-right !mt-2">
-        {{ t('changeDestination.errNoChange') }}
+        {{ t('changeDestination.errRequired') }}
       </p>
     </div>
 
@@ -214,6 +214,7 @@
           type="primary"
           class="!bg-red-500 !border-red-500"
           :loading="store.submitting"
+          :disabled="store.submitting"
           @click="handleConfirm"
         >
           {{ t('changeDestination.confirmSubmit') }}
@@ -416,7 +417,12 @@ const handleConfirm = async () => {
       // the gap. Re-fetch the list and make the user pick again.
       if (isStaleBranchReason(refusal.reason)) {
         form.endBranchId = undefined;
-        await store.fetchSelectableBranches(shipmentNumber.value);
+        try {
+          await store.fetchSelectableBranches(shipmentNumber.value);
+        } catch {
+          // The refusal message is already shown; a failed re-fetch just leaves the
+          // picker empty instead of surfacing an uncaught rejection.
+        }
       }
 
       // A request already exists — re-read it so the drawer stops offering the button.
@@ -470,7 +476,16 @@ watch(
       return;
     }
     resetState();
-    await store.fetchSelectableBranches(num);
+    try {
+      await store.fetchSelectableBranches(num);
+    } catch {
+      // Non-404 failure (5xx/timeout): the picker stays empty rather than crashing.
+      notification.error({
+        message: t("common.error"),
+        description: t("common.unexpectedError"),
+        placement: "topRight",
+      });
+    }
   }
 );
 </script>

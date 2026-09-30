@@ -244,29 +244,47 @@ const openTrackingEvent = async (trackingNumber: string) => {
   }
 };
 
-const handleSearch = async () => {
-  store.listPagination.currentPage = 1;
-  await store.fetchList({
-    status: apiStatus.value,
-    query: searchQuery.value,
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
+const notifyListError = () => {
+  notification.error({
+    message: t("common.error"),
+    description: t("common.unexpectedError"),
+    placement: "topRight",
   });
 };
 
-const handlePaginate = (cursor: string, direction: "next" | "prev") => {
+const handleSearch = async () => {
+  store.listPagination.currentPage = 1;
+  try {
+    await store.fetchList({
+      status: apiStatus.value,
+      query: searchQuery.value,
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+    });
+  } catch {
+    // 404 (endpoint not built yet) is handled in the store; a real 5xx/timeout lands
+    // here and shows an error instead of an uncaught rejection.
+    notifyListError();
+  }
+};
+
+const handlePaginate = async (cursor: string, direction: "next" | "prev") => {
   if (direction === "next") {
     store.listPagination.currentPage++;
   } else {
     store.listPagination.currentPage = Math.max(1, store.listPagination.currentPage - 1);
   }
-  store.fetchList({
-    status: apiStatus.value,
-    query: searchQuery.value,
-    startDate: formatDate(startDate.value),
-    endDate: formatDate(endDate.value),
-    cursor,
-  });
+  try {
+    await store.fetchList({
+      status: apiStatus.value,
+      query: searchQuery.value,
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value),
+      cursor,
+    });
+  } catch {
+    notifyListError();
+  }
 };
 
 const handlePageSizeChange = (newSize: number) => {

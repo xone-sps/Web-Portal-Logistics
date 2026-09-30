@@ -223,7 +223,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       } catch (error) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+          description: error.response?.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 5,
         });
@@ -245,7 +245,7 @@ export const useManageOrderStore = defineStore("manageOrderStore", {
       } catch (error) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.data.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
+          description: error.response?.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 5,
         });

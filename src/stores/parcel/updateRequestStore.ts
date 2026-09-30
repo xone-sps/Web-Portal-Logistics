@@ -42,6 +42,8 @@ export const useUpdateRequestStore = defineStore("updateRequestStore", {
     loading: false,
     branchesLoading: false,
     submitting: false,
+    /** The in-flight submit, so a duplicate call dedupes onto it instead of POSTing twice. */
+    submitInFlight: null as Promise<UpdateRequest | null> | null,
 
     // --- List view (the "ປ່ຽນປາຍທາງ" page) ---
     list: [] as any[],
@@ -129,14 +131,21 @@ export const useUpdateRequestStore = defineStore("updateRequestStore", {
 
     /** Answers 201 on success. Throws on 4xx — the caller maps `reason` / `errors`. */
     async submit(shipmentNumber: string, payload: CreateUpdateRequestPayload) {
+      // Re-entrancy guard: dedupe a duplicate submit onto the in-flight request so we
+      // never POST twice (defense-in-depth behind the button's :loading/:disabled).
+      if (this.submitInFlight) return this.submitInFlight;
       this.submitting = true;
-      try {
-        const res = await api.post(base(shipmentNumber), payload);
-        this.request = res.data as UpdateRequest;
-        return this.request;
-      } finally {
-        this.submitting = false;
-      }
+      this.submitInFlight = (async () => {
+        try {
+          const res = await api.post(base(shipmentNumber), payload);
+          this.request = res.data as UpdateRequest;
+          return this.request;
+        } finally {
+          this.submitting = false;
+          this.submitInFlight = null;
+        }
+      })();
+      return this.submitInFlight;
     },
 
     /** Re-read the latest request only — used after a refusal that may have gone stale. */

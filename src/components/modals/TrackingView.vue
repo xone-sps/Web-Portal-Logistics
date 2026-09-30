@@ -45,7 +45,7 @@
       <div class="px-1 py-2">
         <!-- Change-destination status banner -->
         <div
-          v-if="changeRequest"
+          v-if="showChangeStatus"
           class="flex items-center justify-between gap-3 rounded-lg px-4 py-3 !mb-3"
           :class="isChangeApproved ? 'bg-green-50 border border-green-200' : 'bg-amber-50 border border-amber-200'"
         >
@@ -140,7 +140,7 @@
                     </span>
                     <!-- Reflects an in-flight / completed destination change -->
                     <a-tag
-                      v-if="changeRequest"
+                      v-if="showChangeStatus"
                       :color="isChangeApproved ? 'green' : 'orange'"
                       class="!mr-0 !text-[11px] !rounded-full"
                     >
@@ -307,7 +307,7 @@
     :width="440"
     @cancel="requestedInfoOpen = false"
   >
-    <div v-if="changeRequest">
+    <div v-if="showChangeStatus">
       <div class="flex items-start gap-2 !mb-4">
         <CheckCircleFilled v-if="isChangeApproved" class="!text-green-600 mt-0.5" />
         <ClockCircleFilled v-else class="!text-amber-500 mt-0.5" />
@@ -441,6 +441,14 @@ const isChangeApproved = computed(
   (): boolean => changeRequest.value?.status === "approved"
 );
 
+// Drives the status banner/tag/header. Gate on the resolved enum, NOT on
+// `changeRequest` truthiness: a rejected request is still a truthy object, and the
+// design says it must "render like never requested" (see resolveUpdateRequestUi).
+// Sharing the enum keeps the banner and the Edit button from contradicting each other.
+const showChangeStatus = computed(
+  (): boolean => uiState.value === "pending" || uiState.value === "approved"
+);
+
 // One enum drives both the button slot and the banner slot, so they cannot disagree.
 // Every failure (dark flag, 404, wrong role, network) degrades to "hidden".
 const uiState = computed((): UpdateRequestUi =>
@@ -509,6 +517,13 @@ watch(
     requestedInfoOpen.value = false;
     if (!open || !num) return;
     if (userStore.isCompanyAccount) return; // would be a bare 403
+    // Only fetch (and therefore show) the change-destination status on the surface that
+    // actually offers the edit action. Elsewhere, reset so a request loaded for a
+    // previous parcel cannot leak its banner onto this drawer (the store is a singleton).
+    if (!props.allowEditDestination) {
+      updateRequestStore.reset();
+      return;
+    }
     updateRequestStore.loadFor(String(num));
   },
   { immediate: true }

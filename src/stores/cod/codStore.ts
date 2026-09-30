@@ -142,7 +142,7 @@ export const useCodStore = defineStore("codStore", {
       } catch (error) {
         notification.error({
           message: "ຜິດພາດ!",
-          description: error.response.data.message,
+          description: error.response?.data?.message || "ກະລຸນາກວດຄືນຂໍ້ມູນຂອງທ່ານ",
           placement: "topRight",
           duration: 10, // Auto close in 5 seconds
         });
