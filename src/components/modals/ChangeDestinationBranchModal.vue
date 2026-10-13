@@ -206,7 +206,67 @@
         </div>
       </div>
 
-      <div class="flex justify-between">
+      <!-- PIN step: who confirmed the request (shared shop logins) -->
+      <div v-if="pinMode" class="border border-gray-200 rounded px-3 py-3">
+        <p class="text-sm font-semibold text-gray-700 !mb-1">
+          {{ pinMode === 'create' ? t('changeDestination.pinCreateTitle') : t('changeDestination.pinTitle') }}
+        </p>
+        <p class="text-xs text-gray-500 !mb-3">
+          {{ pinMode === 'create' ? t('changeDestination.pinCreateDesc') : t('changeDestination.pinDesc') }}
+        </p>
+        <a-alert
+          v-if="pinError"
+          type="error"
+          show-icon
+          class="!mb-3 warning-sm"
+          :message="pinError"
+        />
+        <a-form layout="vertical">
+          <!-- autocomplete="new-password": browsers ignore "off" on password fields and
+               would offer the saved LOGIN password here. -->
+          <a-form-item :label="t('changeDestination.pinLabel')" class="!mb-3">
+            <a-input-password
+              v-model:value="pinValue"
+              :maxlength="6"
+              inputmode="numeric"
+              autocomplete="new-password"
+              @change="cleanPinField"
+              @pressEnter="confirmPin"
+            />
+          </a-form-item>
+          <a-form-item
+            v-if="pinMode === 'create'"
+            :label="t('changeDestination.pinConfirmLabel')"
+            class="!mb-3"
+          >
+            <a-input-password
+              v-model:value="pinConfirmValue"
+              :maxlength="6"
+              inputmode="numeric"
+              autocomplete="new-password"
+              @change="cleanPinField"
+              @pressEnter="confirmPin"
+            />
+          </a-form-item>
+        </a-form>
+        <p class="text-xs text-gray-400 !mb-3">{{ t('changeDestination.pinForgotHint') }}</p>
+        <div class="flex justify-between">
+          <a-button :disabled="pinBusy" @click="closePin">
+            {{ t('changeDestination.back') }}
+          </a-button>
+          <a-button
+            type="primary"
+            class="!bg-red-500 !border-red-500"
+            :loading="pinBusy"
+            :disabled="pinBusy || !pinReady"
+            @click="confirmPin"
+          >
+            {{ pinMode === 'create' ? t('changeDestination.pinCreateAndSubmit') : t('changeDestination.confirmSubmit') }}
+          </a-button>
+        </div>
+      </div>
+
+      <div v-else class="flex justify-between">
         <a-button :disabled="store.submitting" @click="step = 'form'">
           {{ t('changeDestination.back') }}
         </a-button>
@@ -256,6 +316,10 @@ import { useUpdateRequestStore } from "@/stores/parcel/updateRequestStore";
 import {
   readApiRefusal,
   isStaleBranchReason,
+  isValidPin,
+  isPinInvalidReason,
+  isPinRequiredReason,
+  pinStepFor,
   type CreateUpdateRequestPayload,
 } from "@/utils/updateRequest";
 
@@ -380,25 +444,153 @@ const goToReview = () => {
   step.value = "review";
 };
 
+// --- PIN step -------------------------------------------------------------------
+// Contract: backend docs/SHIPMENT_UPDATE_REQUEST_PIN_PORTAL_HANDOFF.md. The PIN lives
+// only in these two refs while it is typed and is wiped as soon as it is sent.
+const pinMode = ref<"enter" | "create" | null>(null);
+const pinValue = ref("");
+const pinConfirmValue = ref("");
+const pinError = ref("");
+const creatingPin = ref(false);
+// Bumped whenever the PIN panel closes (Back, modal closed, reopened), so a create/pin
+// that answers late cannot go on to submit — least of all another bill's form.
+let pinAttempt = 0;
+
+const digitsOnly = (v: unknown) => String(v ?? "").replace(/\D/g, "").slice(0, 6);
+// Digits only, on screen AND in the value. Cleaning the bound value alone leaves a typed
+// letter (e.g. Lao from the number row) visible: the cleaned value equals the old one,
+// so antd never rewrites the <input>. Hence the direct write on the element too.
+const cleanPinField = (e: Event) => {
+  const el = e?.target as HTMLInputElement | null;
+  if (!el) return;
+  const clean = digitsOnly(el.value);
+  if (el.value !== clean) el.value = clean;
+};
+watch(pinValue, (v) => {
+  const clean = digitsOnly(v);
+  if (clean !== v) pinValue.value = clean;
+});
+watch(pinConfirmValue, (v) => {
+  const clean = digitsOnly(v);
+  if (clean !== v) pinConfirmValue.value = clean;
+});
+const pinBusy = computed(() => creatingPin.value || store.submitting);
+const pinReady = computed(
+  () =>
+    isValidPin(pinValue.value) &&
+    (pinMode.value !== "create" || isValidPin(pinConfirmValue.value))
+);
+
+const clearPinInputs = () => {
+  pinValue.value = "";
+  pinConfirmValue.value = "";
+};
+const openPin = (mode: "enter" | "create", message = "") => {
+  clearPinInputs();
+  pinError.value = message;
+  pinMode.value = mode;
+};
+// Backing out sends nothing and shows no error.
+const closePin = () => {
+  pinAttempt += 1;
+  clearPinInputs();
+  pinError.value = "";
+  pinMode.value = null;
+};
+
+// Send the whole form: the server diffs it and ignores anything equal to the current
+// value. `null` means "not requested" — it can never clear a field.
+const buildPayload = (): CreateUpdateRequestPayload => ({
+  receiver_name: nameChanged.value ? form.receiverName || null : null,
+  receiver_tel: telChanged.value ? form.receiverTel || null : null,
+  end_branch_id: branchChanged.value ? Number(form.endBranchId) : null,
+  cod_amount: codChanged.value ? Number(form.codAmount) : null,
+  remark: form.remark || null,
+});
+
 const handleConfirm = async () => {
   clearErrors();
+  // has_pin null/absent = PIN step off on the server: no step, no header.
+  const mode = pinStepFor(store.eligibility?.has_pin);
+  if (mode === "none") {
+    await submitRequest();
+    return;
+  }
+  openPin(mode);
+};
 
-  // Send the whole form: the server diffs it and ignores anything equal to the current
-  // value. `null` means "not requested" — it can never clear a field.
-  const payload: CreateUpdateRequestPayload = {
-    receiver_name: nameChanged.value ? form.receiverName || null : null,
-    receiver_tel: telChanged.value ? form.receiverTel || null : null,
-    end_branch_id: branchChanged.value ? Number(form.endBranchId) : null,
-    cod_amount: codChanged.value ? Number(form.codAmount) : null,
-    remark: form.remark || null,
-  };
+const confirmPin = async () => {
+  if (pinBusy.value) return;
+  pinError.value = "";
+  const pin = pinValue.value;
+  // Bind what the customer reviewed now: the continuation below runs after an await.
+  const attempt = pinAttempt;
+  const number = shipmentNumber.value;
+  const payload = buildPayload();
+  if (!isValidPin(pin)) {
+    pinError.value = t("changeDestination.pinInvalidFormat");
+    return;
+  }
 
+  if (pinMode.value === "create") {
+    if (pin !== pinConfirmValue.value) {
+      pinError.value = t("changeDestination.pinMismatch");
+      return;
+    }
+    creatingPin.value = true;
+    try {
+      await store.createPin(pin, pinConfirmValue.value);
+    } catch (error: any) {
+      if (attempt !== pinAttempt) return;
+      // 400 = the account already has a PIN (set elsewhere meanwhile): ask for it.
+      if (error?.response?.status === 400) {
+        store.setHasPin(true);
+        openPin("enter", t("changeDestination.pinAlreadyExists"));
+        return;
+      }
+      const refusal = readApiRefusal(error);
+      const fieldMsg =
+        refusal.kind === "fields" ? Object.values(refusal.errors)[0]?.[0] : undefined;
+      clearPinInputs();
+      pinError.value = fieldMsg || t("changeDestination.pinCreateFailed");
+      return;
+    } finally {
+      creatingPin.value = false;
+    }
+  }
+
+  // Closed or backed out while the PIN was being created: send nothing.
+  if (attempt !== pinAttempt) return;
+
+  clearPinInputs();
+  await submitRequest(pin, number, payload);
+};
+
+const submitRequest = async (
+  pin?: string,
+  number: string = shipmentNumber.value,
+  payload: CreateUpdateRequestPayload = buildPayload()
+) => {
   try {
-    await store.submit(shipmentNumber.value, payload);
+    await store.submit(number, payload, pin);
+    closePin();
     step.value = "success";
     emit("success");
   } catch (error: any) {
     const refusal = readApiRefusal(error);
+
+    // Wrong PIN: ask again on the same bill, keep the form as typed.
+    if (refusal.kind === "reason" && isPinInvalidReason(refusal.reason)) {
+      openPin("enter", refusal.message || t("changeDestination.pinWrong"));
+      return;
+    }
+    // No PIN on the account: create one, then the submit is retried with it.
+    if (refusal.kind === "reason" && isPinRequiredReason(refusal.reason)) {
+      store.setHasPin(false);
+      openPin("create", refusal.message);
+      return;
+    }
+    closePin();
 
     if (refusal.kind === "fields") {
       Object.entries(refusal.errors).forEach(([key, msgs]) => {
@@ -446,6 +638,7 @@ const handleConfirm = async () => {
 const resetState = () => {
   step.value = "form";
   clearErrors();
+  closePin();
   const c = current.value;
   // Seed from eligibility, never from the tracking payload: what the form shows is what
   // the server diffs the submission against.
@@ -462,7 +655,11 @@ const handleClose = () => emit("update:modelValue", false);
 watch(
   () => props.modelValue,
   async (open) => {
-    if (!open) return;
+    if (!open) {
+      // Never leave a typed PIN behind in a closed modal.
+      closePin();
+      return;
+    }
     const num = shipmentNumber.value;
     if (!num) {
       emit("update:modelValue", false);

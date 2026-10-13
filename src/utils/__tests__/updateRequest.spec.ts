@@ -4,6 +4,10 @@ import {
   readApiRefusal,
   isStaleBranchReason,
   isRetryableReason,
+  pinStepFor,
+  isValidPin,
+  isPinInvalidReason,
+  isPinRequiredReason,
   type Eligibility,
   type UpdateRequest,
 } from "../updateRequest";
@@ -146,5 +150,49 @@ describe("retry and stale-branch rules", () => {
       expect(isStaleBranchReason(r)).toBe(true);
     }
     expect(isStaleBranchReason("not_arrived")).toBe(false);
+  });
+});
+
+describe("pinStepFor", () => {
+  it("asks for the PIN when the account has one", () => {
+    expect(pinStepFor(true)).toBe("enter");
+  });
+
+  it("creates a PIN first when the account has none", () => {
+    expect(pinStepFor(false)).toBe("create");
+  });
+
+  it("shows no step when the server has the PIN step off (null) or is older (absent)", () => {
+    expect(pinStepFor(null)).toBe("none");
+    expect(pinStepFor(undefined)).toBe("none");
+  });
+});
+
+describe("isValidPin", () => {
+  it("accepts exactly 6 digits, including a leading 0", () => {
+    expect(isValidPin("123456")).toBe(true);
+    expect(isValidPin("012345")).toBe(true);
+  });
+
+  it("rejects anything else", () => {
+    for (const p of ["", "12345", "1234567", "12a456", " 12345", "12345 "]) {
+      expect(isValidPin(p)).toBe(false);
+    }
+  });
+});
+
+describe("PIN refusal reasons", () => {
+  it("tells pin_invalid and pin_required apart", () => {
+    expect(isPinInvalidReason("pin_invalid")).toBe(true);
+    expect(isPinInvalidReason("pin_required")).toBe(false);
+    expect(isPinRequiredReason("pin_required")).toBe(true);
+    expect(isPinRequiredReason("pin_invalid")).toBe(false);
+  });
+
+  it("reads a PIN refusal as a reason, not a field error", () => {
+    const refusal = readApiRefusal({
+      response: { status: 422, data: { message: "wrong", reason: "pin_invalid" } },
+    });
+    expect(refusal).toEqual({ kind: "reason", reason: "pin_invalid", message: "wrong" });
   });
 });

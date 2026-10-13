@@ -53,7 +53,33 @@ export interface Eligibility {
   message: string | null;
   /** ABSENT (not null) on every refusal — never read it when can_update is false. */
   current?: EligibilityCurrent;
+  /**
+   * The PIN step. Present on every answer, allowed or refused:
+   * null = PIN step off on the server (send no header) · false = no PIN yet (create one
+   * first) · true = ask for it. Older servers omit it — treated like null.
+   */
+  has_pin?: boolean | null;
 }
+
+/**
+ * Which PIN step to show before submitting.
+ *
+ * Contract: backend `docs/SHIPMENT_UPDATE_REQUEST_PIN_PORTAL_HANDOFF.md`.
+ */
+export type PinStep = "none" | "enter" | "create";
+
+export function pinStepFor(hasPin: boolean | null | undefined): PinStep {
+  if (hasPin === true) return "enter";
+  if (hasPin === false) return "create";
+  return "none";
+}
+
+/** The server takes exactly 6 digits, sent as a STRING so a leading 0 survives. */
+export const isValidPin = (pin: string): boolean => /^\d{6}$/.test(pin);
+
+/** `pin_invalid` → ask again; `pin_required` → the account has no PIN, create one. */
+export const isPinInvalidReason = (reason: string): boolean => reason === "pin_invalid";
+export const isPinRequiredReason = (reason: string): boolean => reason === "pin_required";
 
 export interface CreateUpdateRequestPayload {
   receiver_name?: string | null;

@@ -129,15 +129,24 @@ export const useUpdateRequestStore = defineStore("updateRequestStore", {
       }
     },
 
-    /** Answers 201 on success. Throws on 4xx — the caller maps `reason` / `errors`. */
-    async submit(shipmentNumber: string, payload: CreateUpdateRequestPayload) {
+    /**
+     * Answers 201 on success. Throws on 4xx — the caller maps `reason` / `errors`.
+     *
+     * `pin` goes out as a header on THIS call only. It is never kept in store state,
+     * storage or a log — the caller holds it for the one request.
+     */
+    async submit(shipmentNumber: string, payload: CreateUpdateRequestPayload, pin?: string) {
       // Re-entrancy guard: dedupe a duplicate submit onto the in-flight request so we
       // never POST twice (defense-in-depth behind the button's :loading/:disabled).
       if (this.submitInFlight) return this.submitInFlight;
       this.submitting = true;
       this.submitInFlight = (async () => {
         try {
-          const res = await api.post(base(shipmentNumber), payload);
+          const res = await api.post(
+            base(shipmentNumber),
+            payload,
+            pin ? { headers: { pin } } : undefined
+          );
           this.request = res.data as UpdateRequest;
           return this.request;
         } finally {
@@ -146,6 +155,24 @@ export const useUpdateRequestStore = defineStore("updateRequestStore", {
         }
       })();
       return this.submitInFlight;
+    },
+
+    /**
+     * Create the customer's PIN (the same PIN as HAL Point pay). 200 on success,
+     * 400 if one already exists, 422 `{message, errors}` on a bad body. Throws on
+     * failure — the caller maps it. Neither value is kept.
+     */
+    async createPin(pin: string, pinConfirmation: string) {
+      await api.post("create/pin", { pin, pin_confirmation: pinConfirmation });
+      this.setHasPin(true);
+    },
+
+    /**
+     * Keep the cached eligibility in step with what the server just told us (a created
+     * PIN, or a `pin_required` refusal — both mean the PIN step is on).
+     */
+    setHasPin(value: boolean) {
+      if (this.eligibility) this.eligibility.has_pin = value;
     },
 
     /** Re-read the latest request only — used after a refusal that may have gone stale. */
