@@ -1,42 +1,14 @@
 <template>
   <div class="px-3">
-    <!-- Status tabs — same four buckets the API filters on -->
+    <!-- Status tabs — the buckets the API filters on, each with its server count -->
     <a-tabs v-model:activeKey="status" class="custom-tab">
-      <a-tab-pane v-for="opt in statusOptions" :key="opt.value" :tab="opt.label" />
+      <a-tab-pane v-for="opt in statusOptions" :key="opt.value">
+        <template #tab>
+          {{ opt.label }}
+          <span v-if="store.listAvailable" class="tab-count">{{ opt.count.toLocaleString() }}</span>
+        </template>
+      </a-tab-pane>
     </a-tabs>
-
-    <!-- Filters -->
-    <a-card class="!mb-1">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center">
-          <a-date-picker
-            v-model:value="startDate"
-            :placeholder="t('cod.startDate')"
-            class="!mr-3"
-            style="width: 200px"
-            format="DD-MM-YYYY"
-          />
-          <a-date-picker
-            v-model:value="endDate"
-            :placeholder="t('cod.endDate')"
-            class="!mr-3"
-            style="width: 200px"
-            format="DD-MM-YYYY"
-            />
-          <a-button
-            type="primary"
-            class="search-button !text-white !mr-4 !bg-blue-500"
-            @click="handleSearch"
-          >
-            {{ t('common.search') }}
-          </a-button>
-          <a-button type="primary" class="clear-button" @click="clearSearch">
-            <ClearOutlined class="!mr-1" />
-            {{ t('cod.clearSearch') }}
-          </a-button>
-        </div>
-      </div>
-    </a-card>
 
     <!-- Table -->
     <a-card class="custom-table-card">
@@ -45,20 +17,16 @@
           <p class="text-lg font-semibold">
             {{ t('changeDestination.listTitle') }}
             <a-tag color="red" class="!text-base !px-3 !py-1 !rounded-full !font-bold !ml-2">
-              {{ store.listCount?.toLocaleString() || 0 }}
+              {{ store.listPagination.totalItems.toLocaleString() }}
             </a-tag>
           </p>
         </div>
-        <div class="flex items-center gap-4">
-          <Pagination
-            v-if="store.listAvailable"
-            :pagination="store.listPagination"
-            @paginate="handlePaginate"
-            @pageSizeChange="handlePageSizeChange"
-          />
+        <div class="flex items-center gap-3">
           <div class="relative w-90">
             <a-input-search
               v-model:value="searchQuery"
+              :maxlength="50"
+              allow-clear
               @search="handleSearch"
               :placeholder="t('parcel.invoicePlaceholder')"
               class="!w-full !pl-10"
@@ -73,7 +41,7 @@
         </div>
       </div>
 
-      <!-- The list endpoint is not built yet; say so instead of showing a bare empty table -->
+      <!-- 404 = the feature is switched off on the server -->
       <a-alert
         v-if="!store.listAvailable"
         type="info"
@@ -89,8 +57,9 @@
         :loading="store.listLoading"
         :pagination="false"
         :locale="{ emptyText: $emptyText() }"
-        :scroll="{ x: 1400 }"
+        :scroll="{ x: 1500 }"
         :row-class-name="rowClassName"
+        row-key="id"
       >
         <template #bodyCell="{ column, record, index }">
           <template v-if="column.key === 'index'">
@@ -130,12 +99,34 @@
           </template>
 
           <template v-if="column.key === 'details'">
-            <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
-              <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
-            </a-button>
+            <div class="flex items-center justify-center gap-1">
+              <a-button type="link" @click="openTrackingEvent(record.shipment_number)">
+                <EyeOutlined class="!text-red-500 text-xl cursor-pointer" />
+              </a-button>
+              <!-- Only a request the branch has not decided yet can be withdrawn -->
+              <a-button
+                v-if="record.status === 'pending' && record.shipment_number"
+                size="small"
+                danger
+                @click="openCancel(record.shipment_number)"
+              >
+                {{ t('changeDestination.cancelButton') }}
+              </a-button>
+            </div>
           </template>
         </template>
       </a-table>
+
+      <div v-if="store.listAvailable && store.listPagination.totalItems > 0" class="flex justify-end !mt-4">
+        <a-pagination
+          :current="store.listPagination.currentPage"
+          :page-size="store.listPagination.pageSize"
+          :total="store.listPagination.totalItems"
+          :page-size-options="['15', '30', '50', '100']"
+          show-size-changer
+          @change="handlePageChange"
+        />
+      </div>
     </a-card>
   </div>
 
@@ -150,6 +141,13 @@
     @prev="goPrevTracking"
     @next="goNextTracking"
   />
+
+  <CancelUpdateRequestModal
+    v-model="cancelOpen"
+    :shipment-number="cancelShipmentNumber"
+    @cancelled="reloadPage"
+    @refresh="reloadPage"
+  />
 </template>
 
 <script setup lang="ts">
@@ -158,15 +156,13 @@ import { useI18n } from "vue-i18n";
 import {
   EyeOutlined,
   SearchOutlined,
-  ClearOutlined,
   ArrowRightOutlined,
 } from "@ant-design/icons-vue";
-import Pagination from "@/components/Pagination.vue";
 import ViewTracking from "@/components/modals/TrackingView.vue";
+import CancelUpdateRequestModal from "@/components/modals/CancelUpdateRequestModal.vue";
 import { useRoute, useRouter } from "vue-router";
 import { useUpdateRequestStore } from "@/stores/parcel/updateRequestStore";
-import dayjs, { Dayjs } from "dayjs";
-import { formatDate } from "@/utils/format";
+import { HISTORY_STATUSES, statusLabelKey, statusTagColor } from "@/utils/updateRequest";
 import { useTracking } from "@/composables/useTracking";
 import { notification } from "ant-design-vue";
 
@@ -180,9 +176,10 @@ const store = useUpdateRequestStore();
 const ALL = "all";
 const searchQuery = ref("");
 // Seeded from ?status= so a tab can be linked to and survives a reload.
-const status = ref<string>(String(route.query.status || ALL));
-const startDate = ref<Dayjs>(dayjs().subtract(30, "day"));
-const endDate = ref<Dayjs>(dayjs());
+const initialStatus = String(route.query.status || ALL);
+const status = ref<string>(
+  (HISTORY_STATUSES as string[]).includes(initialStatus) ? initialStatus : ALL
+);
 
 // The API takes no value meaning "all" — the param is simply omitted.
 const apiStatus = computed(() => (status.value === ALL ? "" : status.value));
@@ -192,24 +189,22 @@ const {
   hasPrev, hasNext, goPrevTracking, goNextTracking, currentTrackingNumber,
 } = useTracking();
 
-// The design offers all / waiting / confirmed. `rejected` is a real backend status,
-// so it is listed too rather than being silently invisible.
+// "All" shows each bill's latest request, so its badge counts bills (`counts.all`).
 const statusOptions = computed(() => [
-  { value: ALL, label: t("changeDestination.filterAll") },
-  { value: "pending", label: t("changeDestination.filterPending") },
-  { value: "approved", label: t("changeDestination.filterApproved") },
-  { value: "rejected", label: t("changeDestination.filterRejected") },
+  { value: ALL, label: t("changeDestination.filterAll"), count: store.listCounts.all ?? 0 },
+  ...HISTORY_STATUSES.map((s) => ({
+    value: s,
+    label: t(statusLabelKey(s) as string),
+    count: store.listCounts[s] ?? 0,
+  })),
 ]);
 
-const statusLabel = (s: string) =>
-  s === "approved"
-    ? t("changeDestination.filterApproved")
-    : s === "rejected"
-    ? t("changeDestination.filterRejected")
-    : t("changeDestination.filterPending");
-
-const statusColor = (s: string) =>
-  s === "approved" ? "green" : s === "rejected" ? "red" : "orange";
+// A status this page does not know is shown as itself, never as "pending".
+const statusLabel = (s: string) => {
+  const key = statusLabelKey(s);
+  return key ? t(key) : s;
+};
+const statusColor = statusTagColor;
 
 const columns = computed(() => [
   { title: t("common.sequence"), key: "index", width: 70, fixed: "left" },
@@ -219,7 +214,7 @@ const columns = computed(() => [
   { title: t("parcel.columnReceiver"), key: "receiver", width: 200 },
   { title: t("changeDestination.codAmount"), key: "cod", width: 150 },
   { title: t("changeDestination.requestedAt"), dataIndex: "requested_at", key: "requested_at", width: 180 },
-  { title: t("cod.columnDetails"), key: "details", width: 100, fixed: "right" },
+  { title: t("cod.columnDetails"), key: "details", width: 200, fixed: "right" },
 ]);
 
 const rowClassName = (record: any) =>
@@ -244,68 +239,49 @@ const openTrackingEvent = async (trackingNumber: string) => {
   }
 };
 
-const notifyListError = () => {
-  notification.error({
-    message: t("common.error"),
-    description: t("common.unexpectedError"),
-    placement: "topRight",
-  });
-};
-
-const handleSearch = async () => {
-  store.listPagination.currentPage = 1;
+const load = async (page: number) => {
   try {
-    await store.fetchList({
-      status: apiStatus.value,
-      query: searchQuery.value,
-      startDate: formatDate(startDate.value),
-      endDate: formatDate(endDate.value),
-    });
+    await store.fetchList({ status: apiStatus.value, query: searchQuery.value, page });
   } catch {
-    // 404 (endpoint not built yet) is handled in the store; a real 5xx/timeout lands
-    // here and shows an error instead of an uncaught rejection.
-    notifyListError();
-  }
-};
-
-const handlePaginate = async (cursor: string, direction: "next" | "prev") => {
-  if (direction === "next") {
-    store.listPagination.currentPage++;
-  } else {
-    store.listPagination.currentPage = Math.max(1, store.listPagination.currentPage - 1);
-  }
-  try {
-    await store.fetchList({
-      status: apiStatus.value,
-      query: searchQuery.value,
-      startDate: formatDate(startDate.value),
-      endDate: formatDate(endDate.value),
-      cursor,
+    // 404 (feature off) is handled in the store; a real 5xx/timeout lands here and
+    // shows an error instead of an uncaught rejection.
+    notification.error({
+      message: t("common.error"),
+      description: t("common.unexpectedError"),
+      placement: "topRight",
     });
-  } catch {
-    notifyListError();
   }
 };
 
-const handlePageSizeChange = (newSize: number) => {
-  store.listPagination.pageSize = newSize;
-  handleSearch();
+const handleSearch = () => load(1);
+
+const handlePageChange = (page: number, pageSize: number) => {
+  if (pageSize !== store.listPagination.pageSize) {
+    store.listPagination.pageSize = pageSize;
+    load(1);
+    return;
+  }
+  load(page);
 };
 
-const clearSearch = () => {
-  startDate.value = <Dayjs>dayjs().subtract(30, "day");
-  endDate.value = <Dayjs>dayjs();
-  searchQuery.value = "";
-  status.value = ALL;
+// Re-read the page the customer is on (after a cancel, or a refused one that may
+// mean the request was decided meanwhile). The counts move too.
+const reloadPage = () => load(store.listPagination.currentPage);
+
+const cancelOpen = ref(false);
+const cancelShipmentNumber = ref("");
+const openCancel = (shipmentNumber: string) => {
+  cancelShipmentNumber.value = shipmentNumber;
+  cancelOpen.value = true;
 };
 
+// Clearing the box (✕ or backspace) shows everything again.
 watch(searchQuery, (v) => {
   if (!v) handleSearch();
 });
 
 // Keep the URL in step so a tab is shareable and reloads onto the same tab.
 watch(status, (next) => {
-  store.listPagination.currentPage = 1;
   router.replace({ query: next === ALL ? {} : { status: next } });
   handleSearch();
 });
@@ -323,6 +299,19 @@ onMounted(handleSearch);
   height: 3px !important;
   background-color: #e00c16 !important;
   border-radius: 2px;
+}
+
+.tab-count {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #f5f5f5;
+  color: #595959;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
 }
 
 :deep(.active-tracking-row > td) {

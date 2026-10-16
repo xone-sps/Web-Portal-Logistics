@@ -73,6 +73,23 @@ describe("resolveUpdateRequestUi", () => {
     ).toBe("canEdit");
   });
 
+  it("renders a cancelled request like never-requested — eligibility decides", () => {
+    expect(
+      resolveUpdateRequestUi({
+        eligibility: eligible(true),
+        request: request("cancelled"),
+        isCompanyAccount: false,
+      })
+    ).toBe("canEdit");
+    expect(
+      resolveUpdateRequestUi({
+        eligibility: eligible(false),
+        request: request("cancelled"),
+        isCompanyAccount: false,
+      })
+    ).toBe("blocked");
+  });
+
   it("degrades to hidden when the eligibility call 404s or fails", () => {
     expect(
       resolveUpdateRequestUi({
@@ -194,5 +211,32 @@ describe("PIN refusal reasons", () => {
       response: { status: 422, data: { message: "wrong", reason: "pin_invalid" } },
     });
     expect(refusal).toEqual({ kind: "reason", reason: "pin_invalid", message: "wrong" });
+  });
+});
+
+import { statusLabelKey, statusTagColor, HISTORY_STATUSES } from "../updateRequest";
+import en from "@/locales/en";
+import lo from "@/locales/lo";
+import zh from "@/locales/zh";
+
+describe("history status tags", () => {
+  it("cancelled has its own label and is never shown as pending", () => {
+    expect(statusLabelKey("cancelled")).toBe("changeDestination.filterCancelled");
+    expect(statusLabelKey("cancelled")).not.toBe(statusLabelKey("pending"));
+    expect(statusTagColor("cancelled")).not.toBe(statusTagColor("pending"));
+  });
+
+  it("an unknown status has no label key (shown raw) and a neutral colour", () => {
+    expect(statusLabelKey("something_new")).toBeNull();
+    expect(statusTagColor("something_new")).toBe("default");
+  });
+
+  it("every tab status has a label in all three languages", () => {
+    for (const locale of [en, lo, zh] as any[]) {
+      for (const s of HISTORY_STATUSES) {
+        const key = (statusLabelKey(s) as string).split(".")[1];
+        expect(locale.changeDestination[key], `${s}`).toBeTruthy();
+      }
+    }
   });
 });

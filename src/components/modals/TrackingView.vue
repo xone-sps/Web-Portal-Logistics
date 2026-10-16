@@ -65,8 +65,10 @@
             <a-button size="small" @click="requestedInfoOpen = true">
               {{ t('changeDestination.requestedInfo') }}
             </a-button>
-            <!-- No cancel button: the backend has no cancel endpoint, and a pending
-                 request blocks staff from signing, so the branch decides. -->
+            <!-- The sender may withdraw a request the branch has not decided yet. -->
+            <a-button v-if="uiState === 'pending'" size="small" danger @click="cancelOpen = true">
+              {{ t('changeDestination.cancelButton') }}
+            </a-button>
           </div>
         </div>
 
@@ -346,12 +348,12 @@
     </div>
   </a-modal>
 
-  <!--
-    The cancel-request dialogs (confirm -> success) lived here. They are removed
-    because the backend has no cancel endpoint and none is planned: a pending request
-    blocks staff from signing the shipment, so only the destination branch can decide.
-    Restore from git history if a cancel endpoint is ever added.
-  -->
+  <CancelUpdateRequestModal
+    v-model="cancelOpen"
+    :shipment-number="shipmentNumber"
+    @cancelled="onRequestCancelled"
+    @refresh="onCancelRefused"
+  />
 </template>
 
 <script setup lang="ts">
@@ -373,6 +375,7 @@ import { computed, ref, watch, nextTick } from "vue";
 import { useUpdateRequestStore } from "@/stores/parcel/updateRequestStore";
 import { useUserStore } from "@/stores/useUserStore";
 import { resolveUpdateRequestUi, type UpdateRequestUi } from "@/utils/updateRequest";
+import CancelUpdateRequestModal from "@/components/modals/CancelUpdateRequestModal.vue";
 
 const { t } = useI18n();
 const updateRequestStore = useUpdateRequestStore();
@@ -471,6 +474,7 @@ const blockedMessage = computed((): string =>
 );
 
 const requestedInfoOpen = ref(false);
+const cancelOpen = ref(false);
 
 // Old → new rows for the requested-details dialog. A null `new_*` means "not
 // requested", not "requested as null" — those rows are omitted entirely.
@@ -515,6 +519,7 @@ watch(
   [() => props.modelValue, shipmentNumber],
   ([open, num]) => {
     requestedInfoOpen.value = false;
+    cancelOpen.value = false;
     if (!open || !num) return;
     if (userStore.isCompanyAccount) return; // would be a bare 403
     // Only fetch (and therefore show) the change-destination status on the surface that
@@ -529,18 +534,18 @@ watch(
   { immediate: true }
 );
 
-/*
- * Cancelling a request is intentionally not available: the backend has no cancel
- * endpoint and none is planned, because a pending request blocks staff from signing
- * the shipment, so the decision belongs to the destination branch. The UI is kept
- * here (and in the locale files) in case a cancel endpoint is added later.
- *
- * const cancelModalOpen = ref(false);
- * const cancelStep = ref<"confirm" | "success">("confirm");
- * const cancelling = ref(false);
- * const openCancelRequest = () => { cancelStep.value = "confirm"; cancelModalOpen.value = true; };
- * const confirmCancelRequest = async () => { ...call the cancel endpoint... };
- */
+// Withdrawing a pending request (backend §1.5). The cancel's answer already replaced
+// the request in the store; eligibility is re-read because the bill may be filed again.
+const onRequestCancelled = () => {
+  if (shipmentNumber.value) updateRequestStore.refreshEligibility(shipmentNumber.value);
+};
+// Refused (decided meanwhile, branch started acting…): re-read both so the banner is true.
+const onCancelRefused = () => {
+  const num = shipmentNumber.value;
+  if (!num) return;
+  updateRequestStore.refreshRequest(num);
+  updateRequestStore.refreshEligibility(num);
+};
 
 // Pay type from the API — the response may use either "paid_type" or "shipment_pay_type".
 const payType = computed((): string => {
