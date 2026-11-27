@@ -114,7 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, inject, onMounted } from "vue";
+import { ref, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { LockOutlined, PhoneOutlined, ArrowLeftOutlined } from "@ant-design/icons-vue";
 import logo from "@/assets/images/logo_hal.png";
@@ -170,10 +170,6 @@ const onSubmit = async () => {
 const goBack = () => {
   router.push('/');
 };
-
-onMounted(() => {
-  console.log('✅ BASE API URL:', import.meta.env.VITE_BASE_API_URL);
-});
 </script>
 
 <style scoped>

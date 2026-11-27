@@ -26,7 +26,7 @@
               <h3 class="text-xl font-semibold text-gray-900 !mb-3 line-clamp-2">{{ news.title }}</h3>
               <p class="text-gray-600 line-clamp-3">{{ news.description }}</p>
               <p class="text-gray-600 py-2">{{ new Date(news.created_at).toLocaleDateString('lo-LA') }}</p>
-              <a-button v-if="news.url" :href="news.url" target="_blank" class="!text-red-600 !my-2 !border-none" @click.stop>ອ່ານເພີ່ມເຕີມ</a-button>
+              <a-button v-if="safeUrl(news.url)" :href="safeUrl(news.url)" target="_blank" rel="noopener noreferrer" class="!text-red-600 !my-2 !border-none" @click.stop>ອ່ານເພີ່ມເຕີມ</a-button>
             </div>
           </div>
         </div>
@@ -58,7 +58,7 @@
             <p class="text-gray-600 mb-8">{{ selectedEvent.description }}</p>
             <div class="flex justify-between items-center text-sm text-gray-500 mb-4">
               <span>ວັນທີ: {{ new Date(selectedEvent.created_at).toLocaleDateString('lo-LA') }}</span>
-              <a-button v-if="selectedEvent.url" :href="selectedEvent.url" target="_blank" type="primary" danger>
+              <a-button v-if="safeUrl(selectedEvent.url)" :href="safeUrl(selectedEvent.url)" target="_blank" rel="noopener noreferrer" type="primary" danger>
                 ອ່ານເພີ່ມເຕີມ
               </a-button>
             </div>
@@ -74,6 +74,7 @@
 import Breadcrumb from "@/components/breadcrumb.vue";
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/plugins/axios';
+import { safeUrl } from '@/utils/safeUrl';
 
 
 const DEFAULT_NEWS_IMAGE = '/icons/news-placeholder.png'; // Using a placeholder image from your public folder

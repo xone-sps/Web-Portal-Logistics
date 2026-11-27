@@ -21,7 +21,7 @@
               <p class="text-gray-600 leading-relaxed">{{ new Date(promotion.created_at).toLocaleDateString('lo-LA') }}</p>
               <h2 class="text-2xl font-bold text-gray-900 line-clamp-2">{{ promotion.title }}</h2>
               <p class="text-gray-600 leading-relaxed line-clamp-2">{{ promotion.description }}</p>
-              <a-button v-if="promotion.url" :href="promotion.url" target="_blank" class="!text-red-600 !mt-2 !border-none" @click.stop>ອ່ານເພີ່ມເຕີມ</a-button>
+              <a-button v-if="safeUrl(promotion.url)" :href="safeUrl(promotion.url)" target="_blank" rel="noopener noreferrer" class="!text-red-600 !mt-2 !border-none" @click.stop>ອ່ານເພີ່ມເຕີມ</a-button>
             </div>
           </div>
         </div>
@@ -53,7 +53,7 @@
             <p class="text-gray-600 mb-8">{{ selectedEvent.description }}</p>
             <div class="flex justify-between items-center text-sm text-gray-500 mb-4">
               <span>ວັນທີ: {{ new Date(selectedEvent.created_at).toLocaleDateString('lo-LA') }}</span>
-              <a-button v-if="selectedEvent.url" :href="selectedEvent.url" target="_blank" type="primary" danger>
+              <a-button v-if="safeUrl(selectedEvent.url)" :href="safeUrl(selectedEvent.url)" target="_blank" rel="noopener noreferrer" type="primary" danger>
                 ອ່ານເພີ່ມເຕີມ
               </a-button>
             </div>
@@ -69,6 +69,7 @@
 import Breadcrumb from "@/components/breadcrumb.vue";
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/plugins/axios';
+import { safeUrl } from '@/utils/safeUrl';
 
 const DEFAULT_NEWS_IMAGE = "/src/assets/images/news-default.jpeg";
 
